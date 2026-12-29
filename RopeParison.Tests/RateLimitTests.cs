@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using RopeParison.Api;
 using RopeParison.Logic.Services;
 using RopeParison.Protocol.Http.V1;
@@ -41,6 +44,49 @@ public sealed partial class SqlApprovalTests
         Assert.Equal("127.0.0.1", V1RateLimiting.ClientKey(context));
         context.Connection.RemoteIpAddress = null;
         Assert.Equal("unknown-peer", V1RateLimiting.ClientKey(context));
+    }
+
+    [Theory]
+    [InlineData(true, null, "203.0.113.7:50123", "203.0.113.7")]
+    [InlineData(true, null, "198.51.100.9, 203.0.113.7:50123", "203.0.113.7")] // The caller wrote the first entry.
+    [InlineData(true, null, "[2001:db8::7]:50123", "2001:db8::7")]
+    [InlineData(true, null, null, "169.254.130.1")]
+    [InlineData(true, null, "not-an-address", "169.254.130.1")]
+    [InlineData(true, "true", "203.0.113.7", "169.254.130.1")] // The platform switch handles it; do not run twice.
+    [InlineData(false, null, "203.0.113.7", "169.254.130.1")]
+    public async Task App_Service_client_address_uses_only_the_entry_added_by_the_proxy(bool appService, string? platformSwitch, string? header, string expected)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["WEBSITE_SITE_NAME"] = appService ? "test-site" : null, ["FORWARDEDHEADERS_ENABLED"] = platformSwitch
+        }).Build();
+        using var services = new ServiceCollection().AddLogging().BuildServiceProvider();
+        var app = new ApplicationBuilder(services);
+        app.UseAppServiceClientAddress(configuration);
+        string? key = null;
+        app.Run(c => { key = V1RateLimiting.ClientKey(c); return Task.CompletedTask; });
+        var context = new DefaultHttpContext { RequestServices = services };
+        context.Connection.RemoteIpAddress = IPAddress.Parse("169.254.130.1"); // Not loopback, so trust must be explicit.
+        if (header != null) context.Request.Headers["X-Forwarded-For"] = header;
+        await app.Build()(context);
+        Assert.Equal(expected, key);
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public async Task Http_rate_budgets_belong_to_each_visitor_on_App_Service(bool appService)
+    {
+        await using var host = await HttpHost.Start(limits: new() { ReadPermits = 2 }, appService: appService);
+        async Task<int> Read(string forwarded)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/api/v1/metadata");
+            request.Headers.Add("X-Forwarded-For", forwarded);
+            using var response = await host.Client.SendAsync(request);
+            return (int)response.StatusCode;
+        }
+        Assert.Equal(200, await Read("203.0.113.7:1001"));
+        Assert.Equal(200, await Read("198.51.100.1, 203.0.113.7:1002"));
+        Assert.Equal(429, await Read("198.51.100.2, 203.0.113.7:1003")); // Invented entries and new ports gain nothing.
+        Assert.Equal(appService ? 200 : 429, await Read("203.0.113.8:1001"));
     }
 
     [Fact]

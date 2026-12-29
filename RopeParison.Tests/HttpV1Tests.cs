@@ -25,7 +25,7 @@ public sealed partial class SqlApprovalTests
         private readonly WebApplication app;
         public HttpClient Client { get; }
         private HttpHost(WebApplication app) { this.app = app; Client = new() { BaseAddress = new Uri(app.Urls.Single()) }; }
-        public static async Task<HttpHost> Start(SqlFixture? fixture = null, IRopeService? service = null, V1RateLimitSettings? limits = null)
+        public static async Task<HttpHost> Start(SqlFixture? fixture = null, IRopeService? service = null, V1RateLimitSettings? limits = null, bool appService = false)
         {
             var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
             builder.Logging.ClearProviders();
@@ -37,7 +37,9 @@ public sealed partial class SqlApprovalTests
             }
             if (service != null) builder.Services.AddSingleton(service);
             builder.Services.AddV1RateLimiting(limits ?? new V1RateLimitSettings { ReadPermits = 1000, SubmissionPermits = 1000, ModerationPermits = 1000 });
+            if (appService) builder.Configuration["WEBSITE_SITE_NAME"] = "test-site";
             var app = builder.Build();
+            app.UseAppServiceClientAddress(app.Configuration);
             app.UseRouting();
             app.UseRateLimiter();
             app.MapV1Api();
