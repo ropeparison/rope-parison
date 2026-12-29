@@ -2,7 +2,7 @@
 
 ## Start here
 
-Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the pending-edit cap. This branch is local only. Switching to main or starting from a fresh clone would lose the cleanup work from view.
+Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the no-change edit message. The branch is under review in a pull request to main. Until it merges, main does not contain this work.
 
 - **Live** — PR #17, `eefa9f8` on remote main. The production database has migration 14. The local main branch is older. Do not merge or publish the earlier private development history.
 - **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md) and [legacy table removal](reviews/LEGACY_CALCULATION_TABLE.md). The last full Release build had zero warnings and errors. All 340 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.

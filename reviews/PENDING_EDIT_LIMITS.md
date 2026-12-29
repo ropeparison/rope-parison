@@ -34,6 +34,8 @@ With at most about 20 fields per edit, one rope can no longer reach the 5,000-ch
 
 Three SQL cases cover the boundary, eight simultaneous submissions and the HTTP response. In Edge, the 50th edit was accepted and the 51st was refused with the form kept.
 
+Submitting an edit with no changes used to say "Edit submitted" and clear the form, although nothing was saved. It now says "Nothing has changed" and keeps the form.
+
 ## Verification of the read limits
 
 - Isolated Release build: zero warnings and errors. **323 tests pass with SQL enabled**, none skipped (252 unit, 71 SQL).

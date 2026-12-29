@@ -85,7 +85,8 @@ public partial class RopeOperationPage
 
     private Task Suggest(RopeDto model) => RunWrite(async () =>
     {
-        await RopeService.SubmitRopeEditSuggestionAsync(rope, model, writes.Token);
+        if (!await RopeService.SubmitRopeEditSuggestionAsync(rope, model, writes.Token))
+            throw new InvalidOperationException("Nothing has changed. Edit at least one value before submitting.");
         selectedId = 0;
         ResetModels();
     }, "Edit submitted.");
