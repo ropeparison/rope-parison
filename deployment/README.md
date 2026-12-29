@@ -1,5 +1,7 @@
 # Production release preparation
 
+[29 December production release](PRODUCTION_RELEASE_20261229.md) completed through GitHub Actions. The deployment switch is off.
+
 ## GitHub application release
 
 The owner has applied [migration 13](COMPUTED_MEASUREMENTS.md) in production. Review the PR into main and require the application build and infrastructure checks to pass. SQL integration tests run separately on local SQL Express. Keep the production switch off during review.
