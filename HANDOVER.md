@@ -5,16 +5,16 @@ Start here when continuing the shareable comparison branch.
 ## Intent and working agreement
 
 - Keep Blazor Server and the existing HTTP API. Angular is deferred. Prioritize comparison usability and correctness.
-- The coordinated `major-update` release was deployed on 14 October. Follow-up work is now on `codex/shareable-urls`, renamed from the unused Angular-pilot branch at the user's request. Validate, document and commit locally after every stage; further deployments require authorization.
+- The December release is on main. Use the latest reviewed main as the base for new application work. Validate, document and commit locally after every stage; further deployments require authorization.
 - Individual sign-in is a required later improvement, explicitly deferred by the user. Google accounts are a possible provider, not a chosen implementation. Retain backend shared-password enforcement in the meantime.
 - The December release is live. Do not infer authorization to push, merge, enable production workflows, change hosting, migrate production SQL or deploy from authorization to continue local development.
 - The user allows updates to the existing untracked `CLAUDE.md`. Keep it uncommitted. Do not include private inputs, state, plans, credentials or logs in commits.
 
 ## Repository and chat locations
 
-Public review branch: `codex/comparison-release`. Local development branch: `codex/shareable-urls`. `major-update` retains release-record checkpoint `f310b0d`. Remote: `https://github.com/ropeparison/rope-parison`.
+PR #17 merged into main. Keep the original local development branches private. Remote: `https://github.com/ropeparison/rope-parison`.
 
-The current local stage is shareable comparisons. See [the comparison contract and release checklist](reviews/SHAREABLE_URLS.md). Verify Git status before editing.
+Infrastructure housekeeping is complete. Next address dependencies and code cleanup, then database and performance, then individual sign-in and durable moderation history. See [the comparison contract and release checklist](reviews/SHAREABLE_URLS.md). Verify Git status before editing.
 
 ## Completed work and evidence
 
@@ -69,10 +69,10 @@ Blazor calls services directly. API limits are process-local and apply to HTTP r
 
 - Account sign-in/authorization policies and durable submission/decision history remain outstanding. Approval/rejection removes suggestion rows; grouping is not an audit log.
 - HTTP and Blazor rope commands/uniqueness checks now use async I/O; synchronous compatibility methods and maintenance helpers remain. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. The HTTP moderator page preflights/bounds child changes; legacy suggestion-inclusive Blazor reads still bound only parents. Production load/concurrency budgets have not been established.
-- Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. Existing build warnings and legacy measurement-label inconsistencies remain. HTTP v1 routes, integration tests and generated client types are complete locally.
+- Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. Existing build warnings and legacy measurement-label inconsistencies remain. HTTP v1 routes are live. Integration tests and generated client types are in the repository.
 - [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are live. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The GitHub deployment passed live checks.
 - Replace the archived Blazored validation adapter/move to a supported compatible validation version in a tested stage. Review Community License eligibility and open-source registration separately from key validity.
-- The manual deployment workflow and restore rehearsal still need verification. Preserve the existing credentials and private rollback artifacts.
+- GitHub application deployment succeeded. See [infrastructure checks](infra/README.md) and [recovery steps](deployment/README.md). A restore rehearsal remains outstanding.
 
 ## Infrastructure ownership and safe continuation
 
@@ -85,8 +85,8 @@ Subscription `RopeParisonSubscription`, resource group `RopeParison`. Shared SQL
 
 The old `tfstate/production.tfstate` is a retained historical copy. Bootstrap is owner-operated and excluded from automated applies. Read [state operations](infra/STATE_OPERATIONS.md) and [stable desired SQL inputs](infra/README.md) before any authenticated planning; do not regenerate desired settings from live Azure and silently accept drift. State/plan files can contain secrets; retain ignored private storage and protected access.
 
-Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free checks use `infra/Test-Infrastructure.ps1`. Workflows are `.github/workflows/main_ropeparison.yml`, `infrastructure-checks.yml` and manual `infrastructure-production.yml`. The main application YAML was retained and updated, not deleted. Application dispatch and Azure sign-in succeeded on main. Planning permits `main`/`major-update`; apply and app deployment require `main`, environment approval and their separate explicit write opt-ins. Do not merge solely to test the workflow without a release decision.
+Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free checks use `infra/Test-Infrastructure.ps1`. Workflows are `.github/workflows/main_ropeparison.yml`, `infrastructure-checks.yml` and manual `infrastructure-production.yml`. The main application YAML was retained and updated, not deleted. Application deployment and the [plan-only verification](infra/README.md) succeeded on main. Terraform reported zero managed changes and skipped apply. The old app publishing profile was invalidated and its GitHub secret removed. Planning permits `main`/`major-update`; apply and app deployment require `main`, environment approval and their separate explicit write opt-ins. Do not merge solely to test the workflow without a release decision.
 
 ## Prompt for the next chat
 
-> Read HANDOVER.md and reviews/SHAREABLE_URLS.md on codex/shareable-urls. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.
+> Read HANDOVER.md and confirm the latest branch and release record before starting dependency and code cleanup. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.

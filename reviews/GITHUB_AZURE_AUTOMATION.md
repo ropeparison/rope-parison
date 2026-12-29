@@ -1,5 +1,7 @@
 # GitHub and Azure automation
 
+**December follow-up.** [Production verification](../infra/README.md) supersedes the original pending deployment, publishing profile and planning notes below. The infrastructure apply path remains untested.
+
 ## Publication checkpoint — 13 October 2026
 
 The infrastructure changes were pushed with user authorization through `7dc432d`. Credential-free GitHub CI passed in [run 38280291954](https://github.com/ropeparison/rope-parison/actions/runs/38280291954), including the Linux provider-lock correction. The following application commits remain local: `21dade6`, `da44311`, `366ffab`. This checkpoint uses the local remote-tracking ref and recorded prior run evidence; it is not a fresh GitHub/Azure inventory. Credentialed runner/OIDC execution remains pending, both write opt-ins remain at their last verified false values, and no production app/runtime/SQL release has occurred. See [handover](../HANDOVER.md).
