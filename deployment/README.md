@@ -10,6 +10,15 @@ Before deploying, verify the .NET 10 rollback package and set the Azure App Serv
 
 After merge, with release approval, set the repository variable `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` to `true`, dispatch the app workflow on main and review the Production environment approval. Confirm the selected SHA. Return the variable to false after the run. Verify the [live comparisons](../reviews/SHAREABLE_URLS.md) and [measurements](COMPUTED_MEASUREMENTS.md). Follow the reconciliation steps there before reverting the app.
 
+## Recovery checklist
+
+- For an application regression, pause rope writes, check the target version and package checksum and follow [legacy reconciliation](COMPUTED_MEASUREMENTS.md) before starting an older reader. Keep deployment packages private. Verify the grid, API and moderation queue before resuming writes.
+- For data loss, record the incident time in UTC. Verify the live earliest restore point and retention policy. The December housekeeping check found the shared database online with seven days of short-term retention and zone-redundant backup storage. This check did not rehearse a restore.
+- Coordinate with SimpleBugTracker before any shared database recovery. With cost approval, use [Azure SQL point-in-time restore](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql) to a separately named database. Keep both apps on the original while inspecting the copy. Verify migration history, rope counts, pending submissions and the other application's records. Reconcile changes since the chosen time before a targeted repair or coordinated cutover.
+- For a rehearsal, record elapsed time and validation results, then remove the temporary database with owner approval. Follow the [state recovery guide](../infra/STATE_OPERATIONS.md) separately for Terraform state.
+
+## Historical preparation notes
+
 **Released 14 October 2026:** see [production release record](PRODUCTION_RELEASE_20261014.md). Preparation statements below retain their checkpoint dates; live hosting is now .NET 10 and both reviewed migrations are applied.
 
 Prepared 13 October 2026 for `major-update`. The user accepts downtime and does not want a paid dev environment. Use the existing site for a coordinated maintenance-window release; no Azure dev resources are required. This document does not authorize production writes.

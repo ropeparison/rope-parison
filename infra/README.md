@@ -1,7 +1,13 @@
 # Azure inventory and Terraform adoption
 
-Current application/release status and continuation instructions: [major-update handover](../HANDOVER.md), updated 13 October 2026. Infrastructure setup evidence below retains its original verification dates; no Azure refresh was performed for the handover.
+See the [handover](../HANDOVER.md) for the current application and release status.
 
+
+## Production verification on 29 December 2026
+
+[GitHub plan-only run 52561011379](https://github.com/ropeparison/rope-parison/actions/runs/52561011379) on main at eefa9f8 authenticated through Terraform-Plan, saved a private bundle and reported **zero managed changes**. Apply was skipped. Both production switches were false. Terraform-Apply authentication remains untested. A clean plan covers managed settings only.
+
+After the successful [application deployment](../deployment/PRODUCTION_RELEASE_20261229.md) and plan, the operator reset the [app-specific publishing credentials](https://learn.microsoft.com/azure/app-service/deploy-configure-credentials) for RopeParison and removed the matching legacy GitHub repository secret. The live API returned the expected thickness for rope 1035 afterwards. Do not reuse old publishing profiles. The Terraform settings still allow basic publishing for FTP and SCM. Disabling those protocols requires a separate reviewed change and deployment compatibility check.
 
 ## Completed baseline
 
@@ -81,15 +87,15 @@ Run the offline helper/deployment regressions with PowerShell 7:
 ./tests/Test-InfraHelpers.ps1
 ```
 
-The application workflow's deploy job requires the repository variable `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` to equal `true` and the `main` ref. Leave the variable unset/false during release preparation. The job now uses OIDC, with `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` provided through protected environment variables (nonsecret IDs). The scoped Azure identity, exact environment federation and required-reviewer/branch protections are configured. Both release opt-ins remain false; actual GitHub runner authentication has not yet been exercised.
+The application workflow's deploy job requires the repository variable `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` to equal `true` and the `main` ref. Leave the variable unset/false during release preparation. The job now uses OIDC, with `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` provided through protected environment variables (nonsecret IDs). The scoped Azure identity, exact environment federation and required-reviewer/branch protections are configured. The production application and Terraform planning jobs have both authenticated successfully.
 
-Before deployment, the workflow verifies the signed-in subscription and compares the published artifact's framework versions with both the Terraform stack and Azure's live `linuxFxVersion`. Changing HCL alone cannot bypass the live-runtime check. These checks do not prove schema compatibility or application health. Coordinate the runtime, artifact, migrations and rollback before enabling deployment. The former publish-profile path is removed from this workflow; revoke its unused credential after verifying the OIDC replacement, as a separate operational step.
+Before deployment, the workflow verifies the signed-in subscription and compares the published artifact's framework versions with both the Terraform stack and Azure's live `linuxFxVersion`. Changing HCL alone cannot bypass the live-runtime check. These checks do not prove schema compatibility or application health. Coordinate the runtime, artifact, migrations and rollback before enabling deployment. The former publish-profile credential has been retired.
 
 ## Preserved settings and limits
 
 SQL retains its existing Basic tier, 2 GiB capacity, Zone backup storage, collation, TLS/network settings, encryption, Entra administrator, SQL login, firewall rules, seven-day short-term retention and disabled long-term retention. The existing SQL password is unknown and excluded from management. This configuration does not provide credentials for rebuilding a deleted server. SQL tables, rows and schema migrations remain application-owned.
 
-App settings, connection strings, authentication settings and tags are preserved through lifecycle exclusions. Narrow exclusions also preserve Azure's unset network defaults and Key Vault identity sentinel. These areas are not fully managed or drift-checked yet, and the configuration alone cannot recover app secrets. Hosting remains .NET 7.0 even though the local application is upgraded to .NET 10; runtime and deployment changes need a separate reviewed plan. The deployment gate prevents accidental release while these stacks differ.
+App settings, connection strings, authentication settings and tags are preserved through lifecycle exclusions. Narrow exclusions also preserve Azure's unset network defaults and Key Vault identity sentinel. These areas are not fully managed or drift-checked yet, and the configuration alone cannot recover app secrets. The deployed runtime and managed application stack are both .NET 10.
 
 State storage uses Entra authentication, HTTPS/TLS 1.2, no anonymous or Shared Key access, blob versioning, and 30-day blob/container soft deletion. The applied `state-bootstrap/retention.tf` policy expires only previous versions older than 90 days from creation under the three reserved state prefixes; current state is preserved. Private plan bundles have a separate seven-day lifecycle rule with the same 30-day soft-delete protection. The authenticated endpoint is accessible over the public network. Storage and operations are billable. LRS is within one region; no destructive recovery rehearsal or cost estimate was performed.
 
