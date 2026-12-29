@@ -16,6 +16,7 @@ public static class V1ErrorMapper
         SubmissionTargetMismatchException => Problem(409, "Conflict", "submission_target_mismatch", "Refresh the submission and its target rope.", traceId),
         RopeNotFoundException => Problem(404, "Not found", "not_found", "The requested record was not found.", traceId),
         RopeConflictException => Problem(409, "Conflict", "stale_version", "Refresh the rope and review its current values before trying again.", traceId),
+        PendingEditLimitException => Problem(409, "Conflict", "pending_edit_limit", "This rope has too many edits waiting for review. Try again after a moderator has reviewed some of them.", traceId),
         DuplicateRopeNameException => Problem(409, "Conflict", "duplicate_name", "A rope with this name already exists.", traceId),
         RopeReadLimitException => Problem(422, "Selection too large", "read_limit_exceeded", "Narrow the selection; no partial result was returned.", traceId),
         _ => Problem(500, "Request failed", "internal_error", "The request could not be completed.", traceId)

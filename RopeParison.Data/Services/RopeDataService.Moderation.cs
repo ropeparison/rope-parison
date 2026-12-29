@@ -18,7 +18,7 @@ public partial class RopeDataService
     public async Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, CancellationToken cancellationToken = default)
     {
         page.Validate();
-        return await ReadSuggestionsConsistentlyAsync(async db =>
+        return await RunSerializableAsync(async db =>
         {
             var query = CreateReadQuery(db).Where(r => r.RopeEditSuggestions.Any());
             var count = await query.CountAsync(cancellationToken);
@@ -30,8 +30,8 @@ public partial class RopeDataService
     }
 
     // One serializable transaction keeps parent versions, group membership and the child count consistent.
-    // Its shared locks can deadlock with an approval or rejection. The read has written nothing, so rerun it.
-    private async Task<T> ReadSuggestionsConsistentlyAsync<T>(Func<DataContext, Task<T>> read, CancellationToken cancellationToken)
+    // Its locks can deadlock with an approval or rejection. SQL Server undoes the whole transaction, so rerun it.
+    private async Task<T> RunSerializableAsync<T>(Func<DataContext, Task<T>> work, CancellationToken cancellationToken)
     {
         const int maximumAttempts = 3;
         for (var attempt = 1; ; attempt++)
@@ -40,7 +40,7 @@ public partial class RopeDataService
             {
                 await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
                 await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
-                var result = await read(db);
+                var result = await work(db);
                 await transaction.CommitAsync(cancellationToken);
                 return result;
             }
@@ -55,7 +55,7 @@ public partial class RopeDataService
     private static bool IsDeadlock(Exception ex) => (ex as SqlException ?? ex.InnerException as SqlException)?.Number == 1205;
 
     // Count before loading: an oversized backlog is rejected whole, never truncated.
-    // Call inside ReadSuggestionsConsistentlyAsync.
+    // Call inside RunSerializableAsync.
     private static async Task AttachSuggestionsAsync(IReadOnlyCollection<Rope> ropes, IQueryable<RopeEditSuggestion> children, CancellationToken cancellationToken)
     {
         children = children.AsNoTracking();

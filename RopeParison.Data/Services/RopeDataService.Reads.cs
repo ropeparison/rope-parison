@@ -21,7 +21,7 @@ public partial class RopeDataService
     // Both suggestion-inclusive lists contain every rope that has a pending edit,
     // so their child set is the whole suggestion table.
     private Task<List<RopeDto>> ReadCompleteWithSuggestionsAsync(Func<IQueryable<Rope>, IQueryable<Rope>> select, CancellationToken cancellationToken) =>
-        ReadSuggestionsConsistentlyAsync(async db =>
+        RunSerializableAsync(async db =>
         {
             var ropes = await ReadCompleteRowsAsync(select(CreateReadQuery(db)), cancellationToken);
             await AttachSuggestionsAsync(ropes, db.RopeEditSuggestions, cancellationToken);
@@ -54,7 +54,7 @@ public partial class RopeDataService
     }
 
     public Task<RopeDto> GetRopeById_IncEditSuggestionsAsync(int ropeId, CancellationToken cancellationToken = default) =>
-        ReadSuggestionsConsistentlyAsync(async db =>
+        RunSerializableAsync(async db =>
         {
             var rope = await CreateReadQuery(db).FirstOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken)
                 ?? throw new RopeNotFoundException(ropeId);
