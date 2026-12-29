@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\RopeParison.Protocol\RopeParison.Protocol.csproj" />
     <ProjectReference Include="..\RopeParison.Security\RopeParison.Security.csproj" />
   </ItemGroup>
