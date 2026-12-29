@@ -83,79 +83,156 @@ a, .btn-link {
 
 
 .maincontent {
-    height: 90vh; /*Account for appbar*/
+    height: max(390px, calc(100dvh - 84px));
+    overflow: auto;
+}
+
+.comparison-body {
+    min-width: 0;
+}
+
+.e-sidebar.e-open.e-push ~ .comparison-body {
+    padding-left: 1rem;
+}
+
+.comparison-title {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    margin-bottom: .55rem;
+}
+
+.comparison-title h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #163656;
+    margin: 0 auto 0 0;
+}
+
+.comparison-title button {
+    text-decoration: none;
+    color: #145ba4;
 }
 
 .grid-dimensions {
-    height: calc(90vh - 12vh - 1px); /*Need the px to make this an absolute height, datagrid needs an absolute height in surrouding container to use 100% height in grid*/
+    display: block;
+    height: max(300px, calc(100dvh - 174px));
 }
 
-.inline-element {
-    display: inline-block;
+.grid-dimensions .e-grid .e-headercell {
+    background: #f3f6fa;
+    color: #253e58;
+    vertical-align: middle;
 }
 
-.title-header {
-    font-size: 18px;
+.grid-dimensions .e-grid .e-headercell .e-headertext {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    line-height: 1.35;
 }
 
-.right {
-    float: right;
+.grid-dimensions .e-grid .e-rowcell {
+    font-variant-numeric: tabular-nums;
 }
 
-.sidebar-width {
-    max-width: 250px;
+#rope-table .e-row-responsive .e-rowcell[data-cell]:not(.e-hide) {
+    display: grid;
+    grid-template-columns: 55% minmax(0, 1fr);
+    padding-left: 12px;
+    overflow-wrap: anywhere;
+}
+
+#rope-table .e-row-responsive .e-rowcell[data-cell]::before {
+    position: static;
+    width: auto;
+    height: auto;
+    white-space: normal;
+    line-height: 1.4;
+    color: #354960;
+}
+
+.sort-hint {
+    color: #52677c;
+    font-size: .8rem;
+    margin: .6rem 0 0;
+}
+
+.sidebar-width.e-sidebar {
     overflow-x: hidden;
+    padding: 0 12px 16px;
+    background: #f7f9fc;
+    color: #253e58;
+    border: 1px solid #dce3ea;
+    border-radius: .5rem;
 }
 
-.sidebar-row-buttongroup {
-    margin-bottom: 5px;
+.sidebar-width .title-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #52677c;
+    font-weight: 600;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    min-height: 36px;
 }
 
-.sidebar-row-multiselect {
-    margin-bottom: 4px;
-    margin-left: 2px;
+.sidebar-width .title-header button {
+    color: inherit;
+    font-size: 1.15rem;
+    line-height: 1;
 }
 
-.sidebar-row-select {
-    margin-bottom: 4px;
-    margin-left: 2px;
+.sidebar-width .h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 .6rem;
 }
 
-.sidebar-row-checkbox {
-    font-size: 14px;
-    padding-left: 2px;
+.sidebar-width .h5:not(.selection-heading) {
+    border-top: 1px solid #dce3ea;
+    margin-top: .85rem;
+    padding-top: .85rem;
 }
 
-.sidebar-range-slider {
-    margin-left: 10px;
+.sidebar-width .row {
+    --bs-gutter-x: 0;
+    margin-inline: 0;
+}
+
+.sidebar-width .sidebar-row-checkbox {
+    align-items: center;
+    min-height: 25px;
+}
+
+.sidebar-width .sidebar-content p {
+    font-size: .85rem;
+    margin-bottom: .5rem;
+}
+
+.sidebar-row-buttongroup, .sidebar-row-multiselect, .sidebar-row-select {
+    margin-bottom: .55rem;
 }
 
 .sidebar-row-range-slider {
-    margin-bottom: -13px; /*Needed to account for space in the slider componenet which allows for ticks to go below slider. In this they are above slider and space below is wasted.*/
+    padding-inline: 12px;
+    margin-bottom: -7px;
 }
 
-.sidebar-content {
-    margin-right: 20px;
+.sidebar-row-range-slider > :is(label, span) {
+    margin-left: -12px;
 }
 
 .sidebar-subheader {
-    font-size: 14px;
-}
-
-.sidebar-label {
+    font-size: .85rem;
+    font-weight: 500;
     margin-bottom: 4px;
 }
 
-.sidebar-header {
-    margin-top: 5px;
-}
-
-.e-grid .e-columnheader .e-headercell.vertical-header .e-headercelldiv {
-    transform: rotate(90deg);
-    position: absolute;
-    bottom: 10px;
-}
-
-.clickable-text {
-    color: blue;
+@media (max-width: 700px) {
+    .grid-dimensions { height: max(300px, calc(100dvh - 143px)); }
+    .comparison-title h3 { font-size: 1.12rem; }
+    .comparison-title button { padding-inline: .4rem; }
 }

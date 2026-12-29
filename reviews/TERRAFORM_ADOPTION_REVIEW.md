@@ -8,7 +8,7 @@ This review repeated Terraform format and validation checks successfully for bot
 
 ## Resolution status
 
-The fixes completed later on 12 October are recorded in [Terraform adoption fixes](TERRAFORM_ADOPTION_FIXES.md). R1, R3 and R4 are fixed and verified; R5's 90-day previous-version policy is applied. R2 now has an explicit deployment/runtime gate; the actual production .NET 10 release and federation/environment setup remain pending. The findings and initial next-stage sequence below preserve the reviewed baseline rather than current unresolved status.
+The fixes completed later on 12 October are recorded in [Terraform adoption fixes](TERRAFORM_ADOPTION_FIXES.md). R1, R3 and R4 are fixed and verified; R5's 90-day previous-version policy is applied. R2 now has an explicit deployment/runtime gate; federation/environment setup has since been completed, while authenticated runner execution and the actual production .NET 10 release remain pending. See [automation checkpoint](GITHUB_AZURE_AUTOMATION.md). The findings and initial next-stage sequence below preserve the reviewed baseline rather than current unresolved status.
 
 ## Findings and resolution plan
 

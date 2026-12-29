@@ -1,0 +1,9 @@
+@page "/deleteRope/{deleteInt:int?}"
+@page "/deleteRope/{deleteInt:int?}/{ropeId:int?}"
+
+<RopeOperationPage Operation="@(deleteInt > 0 ? RopeOperation.Delete : RopeOperation.Add)" RopeId="@(ropeId ?? 0)" />
+
+@code {
+    [Parameter] public int? deleteInt { get; set; }
+    [Parameter] public int? ropeId { get; set; }
+}

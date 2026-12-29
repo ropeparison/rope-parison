@@ -1,0 +1,34 @@
+@foreach (var submission in Rope.RopeEditSuggestions.GroupBy(s => s.SubmissionId?.ToString() ?? $"legacy-{s.RopeEditSuggestionId}").OrderBy(g => g.Min(s => s.RopeEditSuggestionId)))
+{
+    var first = submission.OrderBy(s => s.RopeEditSuggestionId).First();
+    <section class="card mb-3" @key="submission.Key">
+        <div class="card-body">
+            <h4>Submission #@first.RopeEditSuggestionId</h4>
+            @if (first.SubmissionId == null) { <p>Existing single-field suggestion</p> }
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th scope="col">Property</th><th scope="col">Current</th><th scope="col">Proposed</th></tr></thead>
+                    <tbody>
+                        @foreach (var change in submission.OrderBy(s => s.RopeProperty))
+                        {
+                            <tr><th scope="row">@RopeFormDisplay.Label(change)</th><td>@RopeFormDisplay.CurrentValue(Rope, change)</td><td>@RopeFormDisplay.ProposedValue(change)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Moderating)
+            {
+                <button type="button" class="btn btn-primary mr-2" disabled="@Busy" @onclick="() => Approve.InvokeAsync(first.RopeEditSuggestionId)">Approve submission</button>
+                <button type="button" class="btn btn-outline-danger" disabled="@Busy" @onclick="() => Reject.InvokeAsync(first.RopeEditSuggestionId)">Reject submission</button>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+    [Parameter] public bool Moderating { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<int> Approve { get; set; }
+    [Parameter] public EventCallback<int> Reject { get; set; }
+}

@@ -1,5 +1,8 @@
 # Azure inventory and Terraform adoption
 
+Current application/release status and continuation instructions: [major-update handover](../HANDOVER.md), updated 13 October 2026. Infrastructure setup evidence below retains its original verification dates; no Azure refresh was performed for the handover.
+
+
 ## Completed baseline
 
 On 12 October 2026, the existing resources in subscription `RopeParisonSubscription` (`ad052b7b-2015-4933-93eb-0b857cabccae`) and resource group `RopeParison` were adopted into Terraform. Terraform 1.16.5 and the signed HashiCorp AzureRM 4.81.0 provider were used; provider lock files are included and automatic provider registration remains disabled.

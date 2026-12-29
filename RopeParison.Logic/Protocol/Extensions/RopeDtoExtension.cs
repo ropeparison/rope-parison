@@ -1,116 +1,18 @@
-﻿using RopeParison.Protocol;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using RopeParison.Protocol;
 
-namespace RopeParison.Logic.Protocol.Extensions
+namespace RopeParison.Logic.Protocol.Extensions;
+
+public static class RopeDtoExtension
 {
-    public static class RopeDtoExtension
-    {
-        public static bool Has_ImpactForce55kgOneStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] { 
-                Category.HalfTwin,
-                Category.Half,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_ImpactForce80kgOneStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] { 
-                Category.Single,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_ImpactForce80kgTwoStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.HalfTwin,
-                Category.Twin,
-                Category.Triple 
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_StaticElongation80kgOneStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.Single,
-                Category.HalfTwin,
-                Category.Half,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_StaticElongation80kgTwoStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.HalfTwin,
-                Category.Twin,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_DynamicElongation55kgOneStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.HalfTwin,
-                Category.Half,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-        public static bool Has_DynamicElongation80kgOneStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.Single,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-
-
-        public static bool Has_DynamicElongation80kgTwoStrand(this RopeDto rope)
-        {
-            if (rope == null || rope.Category == null)
-                return false;
-
-            var test = new[] {
-                Category.HalfTwin,
-                Category.Twin,
-                Category.Triple
-                }.Any(x => x == rope.Category.Category);
-            return test;
-        }
-    }
+    public static bool Has_ImpactForce55kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.ImpactForce55kgOneStrand);
+    public static bool Has_ImpactForce80kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.ImpactForce80kgOneStrand);
+    public static bool Has_ImpactForce80kgTwoStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.ImpactForce80kgTwoStrand);
+    public static bool Has_StaticElongation80kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.StaticElongation80kgOneStrand);
+    public static bool Has_StaticElongation80kgTwoStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.StaticElongation80kgTwoStrand);
+    public static bool Has_DynamicElongation55kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DynamicElongation55kgOneStrand);
+    public static bool Has_DynamicElongation80kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DynamicElongation80kgOneStrand);
+    public static bool Has_DynamicElongation80kgTwoStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DynamicElongation80kgTwoStrand);
+    public static bool Has_DropsBeforeBreak55kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DropsBeforeBreak55kgOneStrand);
+    public static bool Has_DropsBeforeBreak80kgOneStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DropsBeforeBreak80kgOneStrand);
+    public static bool Has_DropsBeforeBreak80kgTwoStrand(this RopeDto? rope) => CategoryRules.Supports(rope?.Category?.Category, RopeProperty.DropsBeforeBreak80kgTwoStrand);
 }

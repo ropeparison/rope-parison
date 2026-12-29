@@ -1,4 +1,4 @@
-﻿@using RopeParison.Logic.Services;
+@using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq
 
@@ -18,8 +18,6 @@
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
-    [Inject]
-    private IRopeService ropeService { get; set; }
     //-----------------------------------------------
     //ServicesEND
     //-----------------------------------------------
@@ -45,9 +43,9 @@
     //**********************************************************************************************************************************************************************************************
 
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
-        ropeAttributeListChoose = ropeService.GetRopePropertyInformationList();
+        ropeAttributeListChoose = new RopePropertyInformationsDto().All.ToList();
 
         if (numericOnly)
         {
@@ -57,7 +55,7 @@
         ropeAttributeName = initialValue;
     }
 
-    public async void ProcessAttributeSelection(ChangeEventArgs<string, RopePropertyInformationDto> args)
+    public async Task ProcessAttributeSelection(ChangeEventArgs<string, RopePropertyInformationDto> args)
     {
         ropeAttributeSelected = args.ItemData;
         await AttributeSelectionChanged.InvokeAsync(ropeAttributeSelected);

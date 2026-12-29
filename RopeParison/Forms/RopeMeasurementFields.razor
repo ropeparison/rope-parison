@@ -1,0 +1,54 @@
+    <RopeNumberField TValue="double" Id="@(Prefix + "Diameter")" Label="Diameter (mm)" @bind-Value="Rope.Diameter" Step="0.1" Format="0.0 'mm'" Decimals="1" Enabled="Enabled" />
+    <RopeNumberField TValue="double" Id="@(Prefix + "MassPerUnitLength")" Label="Weight (g/m)" @bind-Value="Rope.MassPerUnitLength" Step="0.1" Format="0.0 'g/m'" Decimals="1" Enabled="Enabled" />
+    <RopeNumberField TValue="double?" Id="@(Prefix + "SheathPercentage")" Label="Sheath Percentage (%)" @bind-Value="Rope.SheathPercentage" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+    <RopeNumberField TValue="double?" Id="@(Prefix + "SheathSlippage")" Label="Sheath Slippage (%)" @bind-Value="Rope.SheathSlippage" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.ImpactForce55kgOneStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "ImpactForce55kgOneStrand")" Label="Impact Force [55kg, 1 Strand] (kN)" @bind-Value="Rope.ImpactForce55kgOneStrand" Step="0.1" Format="0.0 'kN'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.ImpactForce80kgOneStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "ImpactForce80kgOneStrand")" Label="Impact Force [80kg, 1 Strand] (kN)" @bind-Value="Rope.ImpactForce80kgOneStrand" Step="0.1" Format="0.0 'kN'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.ImpactForce80kgTwoStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "ImpactForce80kgTwoStrand")" Label="Impact Force [80kg, 2 Strand] (kN)" @bind-Value="Rope.ImpactForce80kgTwoStrand" Step="0.1" Format="0.0 'kN'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.StaticElongation80kgOneStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "StaticElongation80kgOneStrand")" Label="Static Elongation [80kg, 1 Strand] (%)" @bind-Value="Rope.StaticElongation80kgOneStrand" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.StaticElongation80kgTwoStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "StaticElongation80kgTwoStrand")" Label="Static Elongation [80kg, 2 Strand] (%)" @bind-Value="Rope.StaticElongation80kgTwoStrand" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DynamicElongation55kgOneStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "DynamicElongation55kgOneStrand")" Label="Dynamic Elongation [55kg, 1 Strand] (%)" @bind-Value="Rope.DynamicElongation55kgOneStrand" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DynamicElongation80kgOneStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "DynamicElongation80kgOneStrand")" Label="Dynamic Elongation [80kg, 1 Strand] (%)" @bind-Value="Rope.DynamicElongation80kgOneStrand" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DynamicElongation80kgTwoStrand))
+{
+    <RopeNumberField TValue="double?" Id="@(Prefix + "DynamicElongation80kgTwoStrand")" Label="Dynamic Elongation [80kg, 2 Strand] (%)" @bind-Value="Rope.DynamicElongation80kgTwoStrand" Step="0.1" Format="0.0 '%'" Decimals="1" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DropsBeforeBreak55kgOneStrand))
+{
+    <RopeNumberField TValue="int?" Id="@(Prefix + "DropsBeforeBreak55kgOneStrand")" Label="Drops Before Break [55kg, 1 Strand]" @bind-Value="Rope.DropsBeforeBreak55kgOneStrand" Step="1" Format="#0" Decimals="0" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DropsBeforeBreak80kgOneStrand))
+{
+    <RopeNumberField TValue="int?" Id="@(Prefix + "DropsBeforeBreak80kgOneStrand")" Label="Drops Before Break [80kg, 1 Strand]" @bind-Value="Rope.DropsBeforeBreak80kgOneStrand" Step="1" Format="#0" Decimals="0" Enabled="Enabled" />
+}
+@if (CategoryRules.Supports(Rope.Category?.Category, RopeProperty.DropsBeforeBreak80kgTwoStrand))
+{
+    <RopeNumberField TValue="int?" Id="@(Prefix + "DropsBeforeBreak80kgTwoStrand")" Label="Drops Before Break [80kg, 2 Strand]" @bind-Value="Rope.DropsBeforeBreak80kgTwoStrand" Step="1" Format="#0" Decimals="0" Enabled="Enabled" />
+}
+
+@code {
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+    [Parameter] public string Prefix { get; set; } = "";
+    [Parameter] public bool Enabled { get; set; } = true;
+}

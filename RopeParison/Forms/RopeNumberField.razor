@@ -1,0 +1,21 @@
+@typeparam TValue
+@using System.Linq.Expressions
+
+<div class="form-group">
+    <label for="@Id">@Label</label>
+    <SfNumericTextBox TValue="TValue" ID="@Id" Value="@Value" ValueChanged="@ValueChanged" ValueExpression="@ValueExpression"
+                      Width="250px" Placeholder="@Label" Step="@Step" Format="@Format" Decimals="@Decimals" Enabled="@Enabled" />
+    <ValidationMessage For="@ValueExpression" />
+</div>
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public TValue Value { get; set; } = default!;
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public Expression<Func<TValue>> ValueExpression { get; set; } = default!;
+    [Parameter] public TValue Step { get; set; } = default!;
+    [Parameter] public string Format { get; set; } = "0.0";
+    [Parameter] public int Decimals { get; set; } = 1;
+    [Parameter] public bool Enabled { get; set; } = true;
+}

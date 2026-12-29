@@ -1,0 +1,188 @@
+@page "/"
+@page "/ropes"
+@page "/scatter"
+@page "/line"
+@page "/bubble"
+@using RopeParison.Sharing
+@using Microsoft.AspNetCore.Components.Sections
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<SfMediaQuery @bind-ActiveBreakPoint="breakpoint" />
+<SectionContent SectionName="comparison-header">
+    <nav aria-label="Comparison views" class="view-links">
+        @foreach (var item in Views)
+        {
+            var current = ComparisonNavigation.Path(Navigation.Uri) == item.Path;
+            <a aria-current="@(current ? "page" : null)" href="@Link(item.Path)">@item.Title</a>
+        }
+    </nav>
+    <button class="mobile-view" type="button" popovertarget="view-picker">
+        @(Views.FirstOrDefault(x => x.Path == ComparisonNavigation.Path(Navigation.Uri)).Title) ▾
+    </button>
+    <nav popover="auto" id="view-picker" aria-label="Switch view" onclick="this.hidePopover()">
+        @foreach (var item in Views)
+        {
+            <a href="@Link(item.Path)">@item.Title</a>
+        }
+    </nav>
+    <div class="view-actions">
+        <button type="button" aria-controls="comparison-options" aria-expanded="@sidebarOpen"
+                @onclick="() => sidebarOpen = !sidebarOpen">@(sidebarOpen ? "Hide Options" : "Show Options")</button>
+        <button type="button" aria-label="Reset comparison" @onclick="Reset">Reset</button>
+        <button type="button" class="share" @onclick="CopyLink">Copy link</button>
+    </div>
+</SectionContent>
+<SectionContent SectionName="comparison-mobile">
+    <div class="mobile-actions">
+        <button type="button" @onclick="() => sidebarOpen = !sidebarOpen">@(sidebarOpen ? "Hide Options" : "Show Options")</button>
+        <button type="button" @onclick="Reset">Reset comparison</button>
+        <hr />
+    </div>
+</SectionContent>
+<div class="comparison-share">
+    @if (session.View.TableFilters.Length > 0 && ComparisonNavigation.Path(Navigation.Uri) == "/ropes")
+    {
+        <small>Column filters apply to the table only. Graphs use the sidebar selection.</small>
+    }
+    @if (copyMessage != null) { <span role="status">@copyMessage</span> }
+    @if (warning != null) { <div class="alert alert-warning" role="alert">@warning</div> }
+    @if (copyFallback != null) { <label>Comparison link <input aria-label="Comparison link" readonly value="@copyFallback" style="width:100%" /></label> }
+</div>
+<CascadingValue Value="session" IsFixed="true">
+    <SfSidebar ID="comparison-options" class="default-sidebar sidebar-width" Width="264px"
+               Target=".maincontent" CloseOnDocumentClick="@IsSmall" EnableGestures="@IsSmall"
+               ShowBackdrop="@IsSmall" Type="@(IsSmall ? SidebarType.Over : SidebarType.Push)"
+               @bind-IsOpen="sidebarOpen">
+        <ChildContent>
+            <div class="title-header">
+                <span>Options</span>
+                <button type="button" class="btn btn-sm right" aria-label="Close options" @onclick="() => sidebarOpen = false">×</button>
+            </div>
+            <SectionOutlet SectionName="comparison-options" />
+        </ChildContent>
+    </SfSidebar>
+    <div class="maincontent">
+        <div class="comparison-body">
+            <div @key="revision">
+                @switch (new Uri(Navigation.Uri).AbsolutePath.TrimEnd('/').ToLowerInvariant())
+                {
+                    case "/scatter": <ScatterGraph /> break;
+                    case "/bubble": <BubbleGraph /> break;
+                    case "/line": <RopeXMultiYGraph /> break;
+                    default: <Ropes IsSmall="@IsSmall" /> break;
+                }
+            </div>
+        </div>
+    </div>
+</CascadingValue>
+
+@code {
+    private string breakpoint = "";
+    private bool IsSmall => breakpoint == "Small";
+    private bool sidebarOpen = true;
+    private static readonly (string Path, string Title)[] Views =
+        [("/ropes", "Table"), ("/scatter", "Scatter"), ("/line", "Line"), ("/bubble", "Bubble")];
+    private readonly ComparisonNavigation links = new();
+
+
+    private string? Link(string path)
+    {
+        try { return links.Link(Navigation.Uri, session.View, path); }
+        catch (FormatException) { return null; }
+    }
+
+    private void RememberView()
+    {
+        links.Remember(Navigation.Uri, session.View);
+    }
+
+    private void Reset()
+    {
+        links.Reset();
+        var path = new Uri(Navigation.Uri).GetLeftPart(UriPartial.Path);
+        if (Navigation.Uri != path) Navigation.NavigateTo(path);
+        else { Restore(); revision++; }
+    }
+
+    private readonly ComparisonSession session = new();
+    private long revision;
+    private string? ownNavigation;
+    private string? warning;
+    private string? copyMessage;
+    private string? copyFallback;
+    private long copyRevision;
+    protected override void OnInitialized()
+    {
+        Restore();
+        session.Changed = Publish;
+        session.Loaded = () => { RememberView(); _ = InvokeAsync(StateHasChanged); };
+        session.Notice = message => { warning = message; _ = InvokeAsync(StateHasChanged); };
+        Navigation.LocationChanged += LocationChanged;
+    }
+    private void Restore()
+    {
+        session.View = ComparisonUrl.Read(Navigation.Uri, out warning);
+        RememberView();
+        ClearCopy();
+    }
+    private void LocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        if (ownNavigation == args.Location) { ownNavigation = null; return; }
+        _ = InvokeAsync(() => { Restore(); revision++; StateHasChanged(); });
+    }
+    private void ClearCopy()
+    {
+        copyRevision++;
+        copyMessage = null;
+        copyFallback = null;
+    }
+
+    private void Publish()
+    {
+        warning = null;
+        PublishCore();
+        RememberView();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private string? PublishCore()
+    {
+        ClearCopy();
+        try
+        {
+            var uri = ComparisonUrl.Write(Navigation.Uri, session.View);
+            if (uri != Navigation.Uri)
+            {
+                ownNavigation = uri;
+                Navigation.NavigateTo(uri, new NavigationOptions { ReplaceHistoryEntry = false });
+            }
+            return uri;
+        }
+        catch (FormatException)
+        {
+            warning = "This selection is too large or contains settings that cannot be shared. Narrow the selection before copying a link.";
+            return null;
+        }
+    }
+
+    private async Task CopyLink()
+    {
+        var uri = PublishCore();
+        if (uri == null) return;
+        var attempt = copyRevision;
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", uri);
+            if (attempt == copyRevision) copyMessage = "Link copied.";
+        }
+        catch (JSException) when (attempt == copyRevision)
+        {
+            copyMessage = "Copy the comparison link below.";
+            copyFallback = uri;
+        }
+        catch (JSException) when (attempt != copyRevision) { }
+    }
+    public void Dispose() { Navigation.LocationChanged -= LocationChanged; session.Changed = null; session.Notice = null; session.Loaded = null; }
+}

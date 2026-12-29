@@ -1,0 +1,72 @@
+@using Syncfusion.Blazor.Data
+@using RopeParison.Protocol
+@using RopeParison.Logic.Services
+@using System.Globalization
+
+@inherits DataAdaptor
+
+@code {
+    [Inject] private IRopeService RopeService { get; set; } = default!;
+    private readonly RopeParison.ReadHelpers.LatestRead pageReads = new();
+    private readonly RopeParison.ReadHelpers.LatestRead choiceReads = new();
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { pageReads.Dispose(); choiceReads.Dispose(); }
+        base.Dispose(disposing);
+    }
+
+    public override async Task<object> ReadAsync(DataManagerRequest request, string? key = null)
+    {
+        using var read = (request.Select?.Count == 1 ? choiceReads : pageReads).Begin();
+        if (request.Params == null || !request.Params.TryGetValue("ropeFilter", out var value))
+            throw new InvalidOperationException("Missing table selection query.");
+        var filter = System.Text.Json.JsonSerializer.Deserialize<RopeFilterADto>(Convert.ToString(value, CultureInfo.InvariantCulture)!)
+            ?? throw new InvalidOperationException("Invalid table selection query.");
+        var query = new RopeTableQuery
+        {
+            Skip = request.Skip,
+            Take = request.Select?.Count == 1 ? 50 : request.Take == 0 ? 50 : request.Take,
+            Sorts = request.Sorted?.Select(s => new RopeSort(s.Name, s.Direction == "descending")).ToList() ?? new(),
+            Filters = request.Where?.Select(ToFilter).ToList() ?? new()
+        };
+        // The page owns persisted predicates. Filter/clear events refresh this snapshot;
+        // apply the same complete grouping for initial loads and subsequent row reads.
+        // Distinct choices retain the grid query, which omits the active column's
+        // own predicate so previously excluded values can be selected again.
+        if (request.Select?.Count != 1 && request.Params.TryGetValue("sharedTableFilters", out var sharedFilters))
+        {
+            var filters = System.Text.Json.JsonSerializer.Deserialize<RopeParison.Sharing.ViewFilter[]>(Convert.ToString(sharedFilters, CultureInfo.InvariantCulture)!) ?? [];
+            query.Filters.Clear();
+            query.Filters.AddRange(RopeParison.Sharing.SharedTableFilters.ToQuery(filters));
+        }
+        if (request.Search?.Count > 0 || request.Group?.Count > 0 || request.Aggregates?.Count > 0)
+            throw new InvalidOperationException("This table does not support search, grouping or aggregates.");
+
+        // Excel filter choices are DISTINCT SQL values from the whole filtered
+        // query, never just the current page or a full set of materialized ropes.
+        if (request.Select?.Count == 1)
+        {
+            var field = request.Select[0];
+            var values = await RopeService.GetRopeColumnValuesAsync(filter, query, field, read.Token);
+            read.Token.ThrowIfCancellationRequested();
+            var rows = values.OrderBy(v => v, Comparer<object?>.Default).Select(v => RopeParison.ReadHelpers.GridChoiceRows.Create(field, v)).ToList();
+            return request.RequiresCounts ? new DataResult { Result = rows, Count = rows.Count } : rows;
+        }
+
+        var page = await RopeService.GetRopesPageAsync(filter, query, read.Token);
+        read.Token.ThrowIfCancellationRequested();
+        return request.RequiresCounts ? new DataResult { Result = page.Items, Count = page.TotalCount } : page.Items;
+    }
+
+    private static RopeColumnFilter ToFilter(WhereFilter filter) => new()
+    {
+        Field = filter.Field,
+        Operator = filter.Operator ?? "equal",
+        Value = filter.value == null ? null : Convert.ToString(filter.value, CultureInfo.InvariantCulture),
+        IgnoreCase = filter.IgnoreCase,
+        Condition = filter.Condition ?? "and",
+        Children = filter.IsComplex ? filter.predicates?.Select(ToFilter).ToList() ?? new() : null
+    };
+
+}

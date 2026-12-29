@@ -1,0 +1,29 @@
+<div class="form-group">
+    <label for="@(Prefix + identityId + "category")">Category</label>
+    <SfDropDownList TValue="CategoryDto" TItem="CategoryDto" ID="@(Prefix + identityId + "category")" @bind-Value="Rope.Category" @bind-Value:after="() => CategoryChanged.InvokeAsync()" DataSource="Categories" Width="250px" Placeholder="Category" Enabled="Enabled">
+        <DropDownListFieldSettings Text="DisplayName" />
+    </SfDropDownList>
+    <ValidationMessage For="@(() => Rope.Category)" />
+</div>
+<div class="form-group">
+    <label for="@(Prefix + identityId + "name")">Name</label>
+    <SfTextBox ID="@(Prefix + identityId + "name")" @bind-Value="Rope.Name" Width="250px" Placeholder="Name" Enabled="Enabled" />
+    <ValidationMessage For="@(() => Rope.Name)" />
+</div>
+<div class="form-group">
+    <label for="@(Prefix + identityId + "brand")">Brand</label>
+    <SfDropDownList TValue="BrandDto" TItem="BrandDto" ID="@(Prefix + identityId + "brand")" @bind-Value="Rope.Brand" DataSource="Brands" Width="250px" Placeholder="Brand" Enabled="Enabled">
+        <DropDownListFieldSettings Text="Name" />
+    </SfDropDownList>
+    <ValidationMessage For="@(() => Rope.Brand)" />
+</div>
+
+@code {
+    private readonly string identityId = Guid.NewGuid().ToString("N") + "-";
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+    [Parameter] public List<CategoryDto> Categories { get; set; } = new();
+    [Parameter] public List<BrandDto> Brands { get; set; } = new();
+    [Parameter] public EventCallback CategoryChanged { get; set; }
+    [Parameter] public string Prefix { get; set; } = "";
+    [Parameter] public bool Enabled { get; set; } = true;
+}

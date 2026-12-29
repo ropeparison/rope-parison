@@ -1,6 +1,4 @@
-﻿using RopeParison.Data;
-using RopeParison.Data.Model;
-using RopeParison.Data.Services;
+using RopeParison.Protocol.Persistence;
 using RopeParison.Protocol;
 
 namespace RopeParison.Logic.Services
@@ -8,9 +6,9 @@ namespace RopeParison.Logic.Services
 
     public interface IBrandService
     {
-        List<BrandDto> GetAllBrands();
-        BrandDto GetBrandById(int brandId);
-        BrandDto GetBrandByName(string brandName);
+        Task<List<BrandDto>> GetAllBrandsAsync(CancellationToken cancellationToken = default);
+        Task<BrandDto> GetBrandByIdAsync(int brandId, CancellationToken cancellationToken = default);
+        Task<BrandDto> GetBrandByNameAsync(string brandName, CancellationToken cancellationToken = default);
         void AddBrand(BrandDto brand);
         void UpdateBrand(BrandDto brand);
         void RemoveBrand(int brandId);
@@ -27,20 +25,11 @@ namespace RopeParison.Logic.Services
         }
         //-------------------------------------------------------------------------
 
-        public List<BrandDto> GetAllBrands()
-        {
-            return _brandDataService.GetAllBrands();
-        }
+        public Task<List<BrandDto>> GetAllBrandsAsync(CancellationToken cancellationToken = default) => _brandDataService.GetAllBrandsAsync(cancellationToken);
 
-        public BrandDto GetBrandById(int brandId)
-        {
-           return _brandDataService.GetBrandById(brandId);
-        }
+        public Task<BrandDto> GetBrandByIdAsync(int brandId, CancellationToken cancellationToken = default) => _brandDataService.GetBrandByIdAsync(brandId, cancellationToken);
 
-        public BrandDto GetBrandByName(string brandName)
-        {
-            return _brandDataService.GetBrandByName(brandName);
-        }
+        public Task<BrandDto> GetBrandByNameAsync(string brandName, CancellationToken cancellationToken = default) => _brandDataService.GetBrandByNameAsync(brandName, cancellationToken);
 
         public void AddBrand(BrandDto brandDto)
         {

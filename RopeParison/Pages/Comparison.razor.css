@@ -1,0 +1,72 @@
+.view-links, .view-actions {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+    font-size: .9rem;
+}
+.view-links { margin-right: auto; align-self: stretch; }
+.view-links a, .view-actions button {
+    color: #354960;
+    background: transparent;
+    border: 0;
+    text-decoration: none;
+    padding: .55rem .75rem;
+    border-radius: .4rem;
+}
+.view-links a {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    border-radius: 0;
+}
+.view-links a:hover, .view-actions button:hover { background: #eef4fa; }
+.view-links a[aria-current] {
+    box-shadow: inset 0 -3px #1868bc;
+    color: #155da6;
+    font-weight: 600;
+}
+.view-actions .share { background: #1868bc; color: white; }
+.view-actions .share:hover { background: #114f92; }
+.comparison-share:not(:empty) { margin-bottom: .6rem; }
+@media (max-width: 850px) {
+    .view-links, .view-actions { font-size: .82rem; gap: 0; }
+    .view-links a, .view-actions button { padding: .5rem; }
+}
+.mobile-view, .mobile-actions { display: none; }
+#view-picker {
+    inset: 3.25rem auto auto 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: .4rem;
+    border: 1px solid #dce3ea;
+    border-radius: .6rem;
+    box-shadow: 0 8px 24px #16365624;
+}
+#view-picker a, .mobile-actions button {
+    display: block;
+    background: transparent;
+    text-align: left;
+    padding: .65rem .8rem;
+    width: 100%;
+    border: none;
+    color: #213a50;
+    text-decoration: none;
+    font-size: .9rem;
+    min-width: 9rem;
+}
+@media (max-width: 700px) {
+    .mobile-actions { display: block; }
+    .mobile-view, .view-actions .share { white-space: nowrap; }
+    .mobile-actions hr { margin: .3rem 0; }
+    .mobile-view {
+        display: block;
+        border: none;
+        background: #edf5ff;
+        color: #145ba4;
+        font-size: .85rem;
+        border-radius: .4rem;
+        padding: .5rem;
+    }
+    .view-links, .view-actions { display: contents; }
+    .view-links a, .view-actions button:not(.share) { display: none; }
+}

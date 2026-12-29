@@ -20,4 +20,26 @@ function getWindowDimensions() {
         width: window.innerWidth,
         height: window.innerHeight
     };
-}; 
+};
+
+// Syncfusion measures the chart on window resize. Opening a push sidebar
+// changes only the available content width, including during its transition.
+customElements.define('comparison-chart', class extends HTMLElement {
+    connectedCallback() {
+        this.observer = new ResizeObserver(() => {
+            cancelAnimationFrame(this.frame);
+            this.frame = requestAnimationFrame(() => {
+                const chart = this.querySelector('svg[id$="_svg"]');
+                if (chart && Math.abs(chart.getBoundingClientRect().width - this.clientWidth) > 1) {
+                    window.dispatchEvent(new Event('resize'));
+                }
+            });
+        });
+        this.observer.observe(this);
+    }
+
+    disconnectedCallback() {
+        this.observer.disconnect();
+        cancelAnimationFrame(this.frame);
+    }
+});

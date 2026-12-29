@@ -2,17 +2,22 @@
 @using RopeParison.Protocol;
 @using System.Linq
 
-<div class="h5">
+<div class="h5 selection-heading">
     Rope Selection
-    <SfButton ID="ToggleRopeSelectionMode" CssClass="e-flat e-round e-outline" @onclick="ToggleRopeSelectionMode" IconCss="fa-solid fa-shuffle"></SfButton>
-    <SfTooltip Target="#ToggleRopeSelectionMode" Content="Toggle rope selection mode" OpensOn="Hover" OpenDelay="500" Position="Syncfusion.Blazor.Popups.Position.TopCenter"></SfTooltip>
+    <button type="button" @onclick="() => SetSelectionMode(!useFilters)"
+            title="@(useFilters ? "Select individual ropes" : "Switch to filters")">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="@(useFilters ? "m2 5 2 2 3-4m3 2h8M2 14l2 2 3-4m3 2h8" : "M2 3h16l-6 7v5l-4 2v-7z")" />
+        </svg>
+        @(useFilters ? "Pick ropes" : "Filters")
+    </button>
 </div>
-@if (!inc_OptionA)
+@if (!useFilters)
 {
     <div class="sidebar-content">
         <p>Select ropes to display. An empty selection shows no ropes.</p>
         <div class="row sidebar-row-multiselect">
-            <SfMultiSelect TValue="List<int>" @bind-Value="@inc_RopeListSelectedId" @bind-Value:after="ProcessRopeInclusion" TItem="RopeDto" DataSource="@inc_RopeListChooseFrom" Placeholder="Ropes">
+            <SfMultiSelect Mode="VisualMode.Box" TValue="List<int>" @bind-Value="@inc_RopeListSelectedId" @bind-Value:after="ProcessRopeInclusion" TItem="RopeOptionDto" DataSource="@inc_RopeListChooseFrom" Placeholder="Ropes">
                 <MultiSelectFieldSettings Value="RopeId" Text="Name"></MultiSelectFieldSettings>
             </SfMultiSelect>
         </div>
@@ -35,7 +40,7 @@ else
             </SfButtonGroup>
         </div>
         <div class="row sidebar-row-multiselect">
-            <SfMultiSelect TValue="List<int>" @bind-Value="@inc_BrandListSelectedId" @bind-Value:after="ProcessRopeInclusion" TItem="BrandDto" DataSource="@inc_BrandListChooseFrom" Placeholder="Brands">
+            <SfMultiSelect Mode="VisualMode.Box" TValue="List<int>" @bind-Value="@inc_BrandListSelectedId" @bind-Value:after="ProcessRopeInclusion" TItem="BrandDto" DataSource="@inc_BrandListChooseFrom" Placeholder="Brands">
                 <MultiSelectFieldSettings Value="BrandId" Text="Name"></MultiSelectFieldSettings>
             </SfMultiSelect>
         </div>
@@ -51,7 +56,7 @@ else
         <div class="row sidebar-row-range-slider front-3">
             <label class="sidebar-subheader sidebar-label">Weight (g/m)</label>
             <SfSlider @bind-Value=inc_RangeMassPerUnitLength Type="SliderType.Range" Min="20" Max="100" Step="5" CssClass="sidebar-range-slider">
-                <SliderTicks Placement="Placement.Before" Format="N0" ShowSmallTicks="true" LargeStep="10" SmallStep="5"></SliderTicks>
+                <SliderTicks Placement="Placement.Before" Format="N0" ShowSmallTicks="true" LargeStep="20" SmallStep="5"></SliderTicks>
                 <SliderTooltip IsVisible="true" ShowOn="TooltipShowOn.Hover" Format="N0" Placement="TooltipPlacement.Before"></SliderTooltip>
                 <!--<SliderLimits Enabled="true" MinStart="6" MaxEnd="12"></SliderLimits>--><!--MaxStart="10" MinEnd="7"-->
                 <SliderEvents TValue="double[]" ValueChange="@ProcessRopeInclusion"></SliderEvents> <!--OnChange triggers while slider is being slid, ValueChange triggers after slide complete and mouse up-->
@@ -59,14 +64,14 @@ else
         </div>
         <div class="row sidebar-row-range-slider front-4">
             <span>
-                <label class="sidebar-subheader sidebar-label">Sheath Percentage</label>
+                <label class="sidebar-subheader sidebar-label" for="ToggleSheathPercentageFilter">Sheath (%)</label>
                 <SfCheckBox ID="ToggleSheathPercentageFilter" @bind-Checked="@inc_IncRangeSheathPercentage" @bind-Checked:after="ProcessRopeInclusion"></SfCheckBox>
                 <SfTooltip Target="#ToggleSheathPercentageFilter" Content="Toggle Sheath Percentage filter on/off. Note that some ropes do not specify sheath percentage and they will be excluded from results when the filter is on." OpensOn="Hover" OpenDelay="500" Position="Syncfusion.Blazor.Popups.Position.TopCenter" CssClass="front-5"></SfTooltip>
                 <!--Tooltip does not appear to be showing. Raise bug with syncfusion-->
             </span>
-            <SfSlider @bind-Value=inc_RangeSheathPercentage Type="SliderType.Range" Min="0.2" Max="0.7" Step="0.05" CssClass="sidebar-range-slider" Enabled="@inc_IncRangeSheathPercentage">
-                <SliderTicks Placement="Placement.Before" Format="P0" ShowSmallTicks="true" LargeStep="0.1" SmallStep="0.05"></SliderTicks>
-                <SliderTooltip IsVisible="true" ShowOn="TooltipShowOn.Hover" Format="P0" Placement="TooltipPlacement.Before"></SliderTooltip>
+            <SfSlider @bind-Value=inc_RangeSheathPercentage Type="SliderType.Range" Min="20" Max="70" Step="5" CssClass="sidebar-range-slider" Enabled="@inc_IncRangeSheathPercentage">
+                <SliderTicks Placement="Placement.Before" Format="N0" ShowSmallTicks="true" LargeStep="10" SmallStep="5"></SliderTicks>
+                <SliderTooltip IsVisible="true" ShowOn="TooltipShowOn.Hover" Format="N0" Placement="TooltipPlacement.Before"></SliderTooltip>
                 <!--<SliderLimits Enabled="true" MinStart="6" MaxEnd="12"></SliderLimits>--><!--MaxStart="10" MinEnd="7"-->
                 <SliderEvents TValue="double[]" ValueChange="@ProcessRopeInclusion"></SliderEvents> <!--OnChange triggers while slider is being slid, ValueChange triggers after slide complete and mouse up-->
             </SfSlider>
@@ -74,15 +79,18 @@ else
         <div class="row sidebar-row-checkbox front-5">
             <SfCheckBox @bind-Checked="@inc_IncludeUnverified" @bind-Checked:after="inc_IncludeUnverifiedChanged">Include Unverified Ropes</SfCheckBox>
         </div>
-        <div class="row sidebar-row-range-slider front-5">
-            <!--<hr>-->
-            <br/>
-        </div>
     </div>
 }
 
 
+@implements IDisposable
+
+@if (selectionError != null) { <div role="alert" class="alert alert-warning">@selectionError</div> }
+
 @code {
+    [CascadingParameter] public RopeParison.Sharing.ComparisonSession? Share { get; set; }
+    private bool initialRead = true;
+
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
@@ -100,22 +108,28 @@ else
     private List<RopeDto> ropes { get; set; } = new List<RopeDto>();
 
     private bool inc_IncludeUnverified = false;
-    private bool inc_SelectedSingle = true;
+    private bool inc_SelectedSingle;
     private bool inc_SelectedHalf = false;
     private bool inc_SelectedTwin = false;
     private bool inc_SelectedHalfTwin = false;
     private bool inc_SelectedTriple = false;
-    private double[] inc_RangeDiameter = { 6.5, 11.5 };
-    private double[] inc_RangeMassPerUnitLength = { 30, 90 };
-    private double[] inc_RangeSheathPercentage = { 0.25, 0.6 };
+    private double[] inc_RangeDiameter = [];
+    private double[] inc_RangeMassPerUnitLength = [];
+    private double[] inc_RangeSheathPercentage = [];
     private bool inc_IncRangeSheathPercentage = false;
 
     private List<BrandDto> inc_BrandListChooseFrom = new List<BrandDto>();
     private List<int> inc_BrandListSelectedId = new List<int>();
-    private List<RopeDto> inc_RopeListChooseFrom = new List<RopeDto>();
+    private List<RopeOptionDto> inc_RopeListChooseFrom = new();
     private List<int> inc_RopeListSelectedId = new List<int>();
 
-    private bool inc_OptionA = true;
+    private bool useFilters = true;
+    [Parameter] public EventCallback<RopeFilterADto> FilterChanged { get; set; }
+    private readonly RopeParison.ReadHelpers.LatestRead reads = new();
+    private string? selectionError;
+    private bool brandsLoaded;
+    private bool? optionsIncludeUnverified;
+    public void Dispose() => reads.Dispose();
 
     //**********************************************************************************************************************************************************************************************
     //DeclarationsEND
@@ -124,55 +138,84 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        inc_BrandListChooseFrom = brandService.GetAllBrands();
-        GetRopeListChooseFrom();  
-
+        var f = Share?.View.Filter ?? RopeParison.Sharing.ComparisonView.DefaultFilter();
+        useFilters = f.RopeIds == null;
+        inc_RopeListSelectedId = f.RopeIds?.ToList() ?? new();
+        inc_BrandListSelectedId = f.BrandIds.ToList();
+        inc_SelectedSingle = f.Categorys?.Contains(Category.Single) ?? true;
+        inc_SelectedHalf = f.Categorys?.Contains(Category.Half) ?? true;
+        inc_SelectedTwin = f.Categorys?.Contains(Category.Twin) ?? true;
+        inc_SelectedHalfTwin = f.Categorys?.Contains(Category.HalfTwin) ?? true;
+        inc_SelectedTriple = f.Categorys?.Contains(Category.Triple) ?? true;
+        inc_IncludeUnverified = f.IncludeUnverified;
+        inc_RangeDiameter = new[] { f.DiameterMin ?? 6, f.DiameterMax ?? 12 };
+        inc_RangeMassPerUnitLength = new[] { f.MassPerUnitLengthMin ?? 20, f.MassPerUnitLengthMax ?? 100 };
+        inc_IncRangeSheathPercentage = f.SheathPercentageMin.HasValue;
+        inc_RangeSheathPercentage = new[] { f.SheathPercentageMin ?? 25, f.SheathPercentageMax ?? 60 };
         await ProcessRopeInclusion();
+        initialRead = false;
     }
 
-    private void GetRopeListChooseFrom()
-    {
-        if (inc_IncludeUnverified)
-            inc_RopeListChooseFrom = ropeService.GetRopes_All();
-        else
-            inc_RopeListChooseFrom = ropeService.GetRopes_Verified(true);
-        var availableIds = inc_RopeListChooseFrom.Select(r => r.RopeId).ToHashSet();
-        inc_RopeListSelectedId = (inc_RopeListSelectedId ?? new List<int>()).Where(availableIds.Contains).ToList();
-    }
-
-    private async Task inc_IncludeUnverifiedChanged()
-    {
-        GetRopeListChooseFrom();
-        await ProcessRopeInclusion();
-    }
+    private Task inc_IncludeUnverifiedChanged() => ProcessRopeInclusion();
 
     private async Task ProcessRopeInclusion()
     {
-        RopeFilterADto filter = new RopeFilterADto();
-        filter.IncludeUnverified = inc_IncludeUnverified;
-
-        if (inc_OptionA)
+        using var read = reads.Begin();
+        selectionError = null;
+        try
         {
-            filter.Categorys = GetIncCategorys();
-            filter.BrandIds = inc_BrandListSelectedId;
-            filter.DiameterMin = inc_RangeDiameter[0];
-            filter.DiameterMax = inc_RangeDiameter[1];
-            filter.MassPerUnitLengthMin = inc_RangeMassPerUnitLength[0];
-            filter.MassPerUnitLengthMax = inc_RangeMassPerUnitLength[1];
-            if (inc_IncRangeSheathPercentage)
+            var brands = brandsLoaded ? inc_BrandListChooseFrom : await brandService.GetAllBrandsAsync(read.Token);
+            var includeUnverified = inc_IncludeUnverified;
+            var options = optionsIncludeUnverified == includeUnverified ? inc_RopeListChooseFrom : await ropeService.GetRopeOptionsAsync(includeUnverified ? RopeLookupMode.All : RopeLookupMode.Verified, read.Token);
+            if (!read.IsCurrent) return;
+            inc_BrandListChooseFrom = brands;
+            brandsLoaded = true;
+            optionsIncludeUnverified = includeUnverified;
+            inc_RopeListChooseFrom = options;
+            var availableIds = options.Select(r => r.RopeId).ToHashSet();
+            var requestedIds = inc_RopeListSelectedId ?? new();
+            var missingIds = requestedIds.Where(id => !availableIds.Contains(id)).ToList();
+            inc_RopeListSelectedId = requestedIds.Where(availableIds.Contains).Distinct().ToList();
+            var filter = new RopeFilterADto { IncludeUnverified = inc_IncludeUnverified };
+            if (useFilters)
             {
-                filter.SheathPercentageMin = inc_RangeSheathPercentage[0] * 100;
-                filter.SheathPercentageMax = inc_RangeSheathPercentage[1] * 100;
+                filter.Categorys = GetIncCategorys();
+                filter.BrandIds = inc_BrandListSelectedId.ToList();
+                filter.DiameterMin = inc_RangeDiameter[0];
+                filter.DiameterMax = inc_RangeDiameter[1];
+                filter.MassPerUnitLengthMin = inc_RangeMassPerUnitLength[0];
+                filter.MassPerUnitLengthMax = inc_RangeMassPerUnitLength[1];
+                if (inc_IncRangeSheathPercentage)
+                {
+                    filter.SheathPercentageMin = inc_RangeSheathPercentage[0];
+                    filter.SheathPercentageMax = inc_RangeSheathPercentage[1];
+                }
+            }
+            else filter.RopeIds = inc_RopeListSelectedId.ToList();
+
+            if (Share != null)
+            {
+                Share.View.Filter = filter;
+                if (initialRead) Share.Loaded?.Invoke();
+                else Share.Publish();
+            }
+            if (missingIds.Count > 0) Share?.Notice?.Invoke("Some selected ropes are missing or unavailable with the current publication setting. Available ropes are still shown.");
+            if (FilterChanged.HasDelegate) await FilterChanged.InvokeAsync(filter);
+            else
+            {
+                var result = await ropeService.GetRopes_FilteredAAsync(filter, read.Token);
+                if (!read.IsCurrent) return;
+                ropes = result;
+                await RopeSelectionChanged.InvokeAsync(result);
             }
         }
-        else
+        catch (OperationCanceledException) when (read.Token.IsCancellationRequested) { }
+        catch (RopeReadLimitException ex)
         {
-            filter.RopeIds = inc_RopeListSelectedId ?? new List<int>();
+            if (!read.IsCurrent) return;
+            selectionError = ex.Message;
+            if (!FilterChanged.HasDelegate) await RopeSelectionChanged.InvokeAsync(new List<RopeDto>());
         }
-
-        ropes = ropeService.GetRopes_FilteredA(filter);
-
-        await RopeSelectionChanged.InvokeAsync(ropes);
     }
 
     private List<Category> GetIncCategorys()
@@ -191,15 +234,21 @@ else
 
         return categoryList;
     }
-    private async Task ToggleRopeSelectionMode()
+    private async Task SetSelectionMode(bool filters)
     {
-        inc_OptionA = !inc_OptionA;
-        GetRopeListChooseFrom();
+        if (useFilters == filters) return;
+        useFilters = filters;
         await ProcessRopeInclusion();
     }
 }
 
 <style>
+    /* Display chips directly without deferred overflow-count callbacks on a disposed picker. */
+    .sidebar-row-multiselect .e-chips-collection {
+        max-height: 8rem;
+        overflow-y: auto;
+    }
+
     .front-5 {
         position: relative;
         z-index: 5;

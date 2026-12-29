@@ -1,0 +1,14 @@
+<div class="table-responsive">
+    <table class="table table-sm">
+        <tbody>
+            @foreach (var field in RopeFormDisplay.Fields(Rope))
+            {
+                <tr><th scope="row">@field.Label()</th><td>@RopeFormDisplay.Value(Rope, field.LogicalName)</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+}

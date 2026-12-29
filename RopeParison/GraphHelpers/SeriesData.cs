@@ -1,10 +1,10 @@
-﻿using RopeParison.Protocol;
+using RopeParison.Protocol;
 
 namespace RopeParison.GraphHelpers
 {
     public class SeriesData
     {
-        public List<RopeDto> DataSource { get; set; }
+        public List<ChartPoint> DataSource { get; set; }
 
         public string Name { get; set; }
         public string XName { get; set; }

@@ -1,12 +1,31 @@
 # RopeParison: architecture review and major-update plan
 
 Reviewed: 17 September 2026\
-Repository: `C:\Users\Luke\source\repos\rope-parison`\
+Repository: `.`\
 Branch: `major-update`, created from `main`\
 Baseline commit: `4e5659dd81b65fa6605eaa259686f51268c1306f`\
-Scope: original review and proposed resolution plan. Subsequent progress: regression tests added and the .NET 10 upgrade completed locally; see [upgrade evidence and remaining limitations](reviews/DOTNET10_UPGRADE.md). On 18 September the initial validation, edit, calculation and transactional approval fixes passed all 47 tests; see [fixes and remaining limits](reviews/DEFECT_FIXES.md). Backend shared-password enforcement is now implemented; individual sign-in is required but explicitly deferred, with Google accounts also under consideration. See [authorization implementation and deferred sign-in](reviews/BACKEND_AUTHORIZATION.md). Missing-record handling, SQL name uniqueness and rowversion checks have also been implemented and migrated locally; see [record integrity results](reviews/RECORD_INTEGRITY.md). Grouped edit submission and approval is now implemented, including category changes with dependent measurements; see [grouped submission results](reviews/GROUPED_EDIT_SUBMISSIONS.md). Filtering and selection fixes (F13/F18) are now verified, including callback ordering, empty selections and mode changes; see [filtering and selection results](reviews/FILTERING_AND_SELECTION.md). Azure state storage is now created and both Terraform states use protected Blob backends. Nine existing app/shared SQL resources were imported without infrastructure changes; fresh plans for both configurations show no changes. Follow-up Terraform review fixes now protect stable SQL inputs, support first use, guard deployment and bound previous state versions; see [fix verification](reviews/TERRAFORM_ADOPTION_FIXES.md). Credential-free infrastructure CI is now implemented and locally verified; see [CI evidence and limits](reviews/INFRASTRUCTURE_CI.md). Federation, trusted plans and reviewed applies remain pending. See [Azure inventory and Terraform adoption](infra/AZURE_INVENTORY.md). Findings below describe the reviewed baseline unless stated otherwise.
+Scope: original review and resolution plan, with later progress recorded separately. The findings, reproduction evidence and baseline line references below describe the original source unless explicitly marked as progress.
 
-## Assessment
+## Current checkpoint — 13 October 2026
+
+See [the handover](HANDOVER.md) for current branch/publication status, local commands, infrastructure ownership and remaining work. The latest application stage implements the HTTP v1 boundary and generated client (the commit containing this checkpoint), after `006bf6c` (contract baseline), `b161b0a` (forms), `228e0b5` (display) and `9195efc` (ports). **264 C# cases pass with SQL enabled**, plus six generated-client Node cases including live local reads. Release build passes with zero errors; existing Blazor grid/edit form browser smoke checks pass. The routes are registered locally; see [the reference](api/v1/README.md) and [verification](reviews/HTTP_V1_ENDPOINTS.md). Async rope commands and awaited form validation are complete; see [evidence](reviews/ASYNC_WRITES.md). Configurable API rate/concurrency limits are now complete; see [evidence](reviews/API_RATE_LIMITING.md). The Angular read-only pilot is next; individual authorization remains deferred.
+
+| Findings | Current resolution status |
+| --- | --- |
+| F01–F02 | Application targets .NET 10 and build/deployment workflow is updated. Production runtime upgrade and coordinated release remain pending. |
+| F03 | Backend shared-password enforcement implemented; individual sign-in and credential replacement explicitly deferred. |
+| F04–F07, F09–F11 | Application validation, normalization, atomic approval, no-op suggestions, verified mapping, missing records and SQL uniqueness implemented with regressions. |
+| F08 | Radial formula corrected and pure calculator extracted. Stored-data repair/domain assumption confirmation remains pending. |
+| F12 | SQL rowversion and grouped transactional moderation implemented; durable history and load testing remain pending. |
+| F13, F18 | SQL filtering, publication and selection semantics fixed and browser-verified. |
+| F14–F15 | Async/cancellable bounded reads, SQL paging and chart callback/state cleanup implemented. Visibility/form callbacks and toast timing are cleaned up; rope command I/O is now async; synchronous compatibility paths and load budgets remain separate work. |
+| F16–F17 | Chart state separated, category policy consolidated and pure calculator completed. Persistence ports extracted into Protocol; client column display and operation forms extracted; HTTP v1 contracts, registered routes and generated OpenAPI/TypeScript clients are implemented and tested; Angular pilot remains pending. |
+| F19 | Regression suite and credential-free GitHub checks implemented; SQL integration tests are opt-in locally and not part of hosted CI. |
+
+Terraform adopted nine application/shared-SQL resources and configured protected state, scoped federation and reviewed saved-plan automation. Credential-free GitHub CI passed for the last pushed infrastructure checkpoint. Credentialed workflow/OIDC execution and the production .NET 10 release remain pending; no infrastructure refresh or deployment was performed for this checkpoint. See [calculator results](reviews/PURE_CALCULATOR.md), [category/chart results](reviews/SHARED_CATEGORY_RULES_AND_CHART_STATE.md), [read results](reviews/ASYNC_READS_AND_PAGING.md), and [infrastructure status](infra/README.md).
+
+
+## Assessment of the reviewed baseline
 
 The project is small enough to improve incrementally. Keep the C# backend and make its application operations safe and independent of the UI before building Angular against them. Add Angular alongside Blazor first, then decide whether to retain both after a representative feature has reached parity.
 
@@ -28,7 +47,7 @@ Executed:
 
 ```powershell
 dotnet build RopeParison.sln --configuration Release --nologo -v minimal
-dotnet list C:\Users\Luke\source\repos\rope-parison\RopeParison.sln package --vulnerable --include-transitive --format json
+dotnet list .\RopeParison.sln package --vulnerable --include-transitive --format json
 ```
 
 - Release build: **passed, 117 warnings, 0 errors**, using installed SDK 8.0.200 to build the existing .NET 7 targets. Warnings include nullability, unawaited calls, and component-parameter usage.
@@ -41,7 +60,7 @@ Code references below are repository-relative paths and baseline line numbers; t
 
 ## GitHub/Azure automation checkpoint — 12 October 2026
 
-Scoped planning, infrastructure apply and app deployment identities/federation are configured, together with required-reviewer/branch protections. Production state is isolated from owner-operated bootstrap state. A manual workflow stores private plans and validates digests, provenance and expiry before applying the exact reviewed file. Forty offline infrastructure/helper/integrity checks pass. Both write opt-ins remain false; no app release, hosting upgrade or SQL mutation is part of this stage. GitHub runner execution waits for authorized publication and availability of the workflow on the default branch. See [setup, permission limits and review procedure](reviews/GITHUB_AZURE_AUTOMATION.md).
+Scoped planning, infrastructure apply and app deployment identities/federation are configured, together with required-reviewer/branch protections. Production state is isolated from owner-operated bootstrap state. A manual workflow stores private plans and validates digests, provenance and expiry before applying the exact reviewed file. Forty offline infrastructure/helper/integrity checks pass. Both write opt-ins remain false; no app release, hosting upgrade or SQL mutation is part of this stage. The infrastructure checkpoint has since been pushed with authorization and credential-free GitHub CI passed. Credentialed manual workflow/OIDC execution still waits for availability on the default branch and the coordinated release decision. See [setup, permission limits and review procedure](reviews/GITHUB_AZURE_AUTOMATION.md).
 
 ## Priority guide
 
@@ -230,6 +249,8 @@ Scoped planning, infrastructure apply and app deployment identities/federation a
 
 ### F15 — UI paging hides synchronous, unbounded database work
 
+**Progress, 12 October 2026:** read ports now use async EF and cancellation; tables page in SQL with stable ordering; lookups project IDs/names; charts have a complete-series contract and explicit 5,000-row limit. All 131 tests pass, including SQL and late-request tests, and Blazor smoke checks pass. Transactional writes, searchable large option sets and measured performance budgets remain separate follow-up work. See [implementation evidence](reviews/ASYNC_READS_AND_PAGING.md).
+
 **Evidence:** data-service methods return `List<T>` and call synchronous `ToList`/`SaveChanges` (`RopeDataService.cs:13–29,131–168,440–461`). `Ropes.razor:64–68` pages a materialized list. `RP_RopeSelection.razor:126–139` initially loads the entire chooser dataset and then queries filtered data. Read queries track full entities and map them after materialization. `UpdateRopeBrand` opens another context to validate one FK (`RopeDataService.cs:537–547`).
 
 **Impact:** work, database I/O blocking, and per-circuit memory grow with the dataset and number of users. The current dataset size was not measured, so this is a scaling limitation rather than a measured performance outage.
@@ -239,6 +260,8 @@ Scoped planning, infrastructure apply and app deployment identities/federation a
 **Acceptance:** list endpoints cap page size and sort deterministically; chart completeness/limits are explicit; representative load tests meet agreed latency/query-count/memory budgets.
 
 ### F16 — Existing DTOs are not suitable as a durable Angular API
+
+**Progress, 12 October 2026:** plotting coordinates, formatting, tooltip text and reflection access have moved from `RopeDto` into immutable Blazor chart projections. Public API read/write/moderator contracts remain pending. See [structural-stage evidence](reviews/SHARED_CATEGORY_RULES_AND_CHART_STATE.md).
 
 **Evidence:** startup maps only the Blazor hub and Razor fallback (`Program.cs:77–78`). `RopeDto.cs:7–34` combines input/output/derived/moderation fields, while lines 37–79 add chart coordinates, formatted strings, tooltip text, and reflection-based property access. `GraphService.cs:55–118` mutates those DTOs; `PointData.cs:52–75` serializes/deserializes tooltip JSON. `RopePropertyInformationDto.cs:19` also carries per-view visibility state.
 
@@ -250,11 +273,13 @@ Scoped planning, infrastructure apply and app deployment identities/federation a
 
 ### F17 — Project layering does not establish clear ownership of rules
 
+**Progress, 13 October 2026:** a pure category policy owns applicability for metadata, form checks, validation and normalization. Category metadata no longer depends on a database-facing service. A pure calculator now accepts immutable measurements and returns immutable derived values; the write service maps results while preserving calculation-record identity. DTO-based persistence ports now live in Protocol and Logic no longer references Data; column display/formatting now belong to client snapshots and immutable measurement metadata; operation-specific forms and typed shared controls are extracted; HTTP v1 contracts, registered routes and generated OpenAPI/TypeScript clients are implemented and tested; Angular pilot remains pending. See [form-stage evidence](reviews/OPERATION_FORMS.md). See [client-display evidence](reviews/CLIENT_COLUMN_DISPLAY.md). See [persistence-port evidence](reviews/PERSISTENCE_PORTS.md). See [category/chart evidence](reviews/SHARED_CATEGORY_RULES_AND_CHART_STATE.md) and [calculator evidence](reviews/PURE_CALCULATOR.md), with historical per-stage test evidence; the current checkpoint has 240 passing cases with SQL enabled.
+
 **Evidence:** Logic directly references Data and Security; repository abstractions live with their implementations in Data. `CategoryService.cs:86–152` and `RopeDtoExtension.cs:12–112` repeat applicability rules, while `RopeService.cs:312–498` implements column visibility. `RopeAdd.razor` spans 1,467 lines and multiple operations; `OnInitialized` and `OnParametersSet` both call `OnInit` (`1026–1034`), repeating initialization reads. `CategoryDataService.cs:17–28` requires a database factory just to enumerate enum metadata.
 
 **Impact:** another front end will encourage copying rules that should remain authoritative in one place. Changes to one category or measurement require coordinated edits in multiple components. The number of projects alone does not prevent presentation concepts from entering application services.
 
-**Resolution:** extract a pure category/measurement policy and pure calculator; have validation, normalization, and API metadata use them. Put application-facing persistence interfaces next to the use cases they serve. Move UI visibility/formatting to the clients. Split the large form by operation and reusable measurement controls. Start within existing projects; introduce a separate Domain project only if it provides a useful dependency boundary. Remove the unused security-database registration and mandatory connection string when replacing the password subsystem.
+**Resolution:** extract a pure category/measurement policy and pure calculator; have validation, normalization, and API metadata use them. Keep DTO-based application persistence interfaces in the shared Protocol boundary. Move UI visibility/formatting to the clients. Split the large form by operation and reusable measurement controls. Start within existing projects; introduce a separate Domain project only if it provides a useful dependency boundary. Remove the unused security-database registration and mandatory connection string when replacing the password subsystem.
 
 **Acceptance:** adding one measurement/category does not require duplicating its rules in both clients; use cases can be tested without Blazor or a database; form initialization queries run once per intended parameter change.
 
@@ -304,7 +329,7 @@ flowchart LR
     EF --> DB[(SQL Server)]
 ```
 
-This diagram shows runtime calls. For source dependencies, place persistence interfaces and domain inputs/results with Logic; Data implements those interfaces and depends inward. The web host references implementations for dependency registration. Protocol becomes a clean contract assembly. A separate API host can be introduced later if independent deployment is useful, but is not required to start.
+This diagram shows runtime calls. For source dependencies, persistence interfaces live in Protocol alongside their DTOs, while pure calculation inputs/results live in Logic. Data implements the Protocol interfaces; Logic and Data both reference Protocol. The web host references implementations for dependency registration. Protocol becomes a clean contract assembly. A separate API host can be introduced later if independent deployment is useful, but is not required to start.
 
 Blazor Server can continue invoking the same application operations in process; it need not make HTTP calls back into its own server. It must use the same authorization, validation, and concurrency rules as API requests. Angular uses HTTP because it executes in the browser. Neither client controls transactions or writes directly to SQL.
 
@@ -355,7 +380,7 @@ If replacing Blazor, switch routes gradually behind a feature flag or explicit e
 
 ## Terraform adoption for the existing Azure deployment
 
-Update 12 October 2026: state storage and remote-state migration are complete. Nine existing app/shared SQL resources were imported with zero additions, changes or deletions, and normal plans for both configurations show no changes. Infrastructure CI/OIDC and intentional hosting upgrades remain pending. See [current Terraform status](infra/README.md) and [state operations](infra/STATE_OPERATIONS.md). The sequence below records the adoption plan.
+Update 12 October 2026: state storage and remote-state migration are complete. Nine existing app/shared SQL resources were imported with zero additions, changes or deletions, and normal plans for both configurations show no changes. Infrastructure CI passes and OIDC configuration is complete; credentialed workflow execution from main and intentional hosting upgrades remain pending. See [current Terraform status](infra/README.md) and [state operations](infra/STATE_OPERATIONS.md). The sequence below records the adoption plan.
 
 Terraform is part of the major-update plan. The working assumption, based on the owner's recollection, is that the Azure resources were created manually. The live subscription has now been inventoried and the existing app/shared SQL baseline adopted; new capacity, cost and deployment changes still require separate review.
 
@@ -471,7 +496,7 @@ The diagnostic writes used a recording data-service substitute. The missing-ID c
 
 ### Source and method
 
-- Supplied file: `C:\Users\Luke\Downloads\ropeparisondata260917.bacpac` (17,731 bytes).
+- Supplied file: `%USERPROFILE%\Downloads\ropeparisondata260917.bacpac` (17,731 bytes).
 - SHA-256: `4F825D3E94D0852D160D5FE63E5BE2337BD728A0C7A0099C7D492C4768EFE55D`.
 - Export metadata identifies Microsoft SQL Azure and an export start of `2026-09-17T12:57:20.8473144+01:00`. This identifies the export source technology, not its subscription/resource IDs, service tier, or backup policy; those still require the Terraform inventory.
 - Imported successfully with the installed SqlPackage into the previously unused local database `RopeParison_Review_20260917` on `localhost\SQLEXPRESS` (SQL Server 2022 Express, 16.0.1000.6).
@@ -536,3 +561,12 @@ The pending suggestion is ID 83 for rope 1060 (`Wall Master VI`), proposing diam
 5. Preserve a clean snapshot fixture for migration/recalculation tests, using an additional disposable database for mutation tests. The import demonstrates BACPAC portability into local SQL Server; it is not evidence of automated Azure backup recovery or a successful .NET upgrade.
 
 The audit found a manageable dataset and a specific existing repair requirement. No data was corrected during this review, and no assertions were made about manufacturer accuracy or climbing-standard compliance.
+
+
+## Follow-up: shareable comparisons (15 October 2026)
+
+The coordinated .NET 10 release was deployed on 14 October. New local work is on codex/shareable-urls: versioned comparison state, browser history restoration and Copy link across table/scatter/line/bubble. 284 C# tests and local browser checks passed; no production follow-up was deployed. See [scope and evidence](reviews/SHAREABLE_URLS.md).
+
+## Comparison refinement follow-up
+
+Readable v1 links, shared sidebar selection, separate view settings, reset, typed filter checks and local browser regression coverage are complete on codex/shareable-urls. See [current behaviour and release checks](reviews/SHAREABLE_URLS.md). The earlier Angular roadmap is deferred.

@@ -1,0 +1,9 @@
+@page "/editRope/{editInt:int?}"
+@page "/editRope/{editInt:int?}/{ropeId:int?}"
+
+<RopeOperationPage Operation="@(editInt > 0 ? RopeOperation.SuggestEdit : RopeOperation.Add)" RopeId="@(ropeId ?? 0)" />
+
+@code {
+    [Parameter] public int? editInt { get; set; }
+    [Parameter] public int? ropeId { get; set; }
+}

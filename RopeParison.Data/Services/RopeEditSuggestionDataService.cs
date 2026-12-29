@@ -17,14 +17,11 @@ namespace RopeParison.Data.Services
     public class RopeEditSuggestionDataService : IRopeEditSuggestionDataService
     {
         private IDbContextFactory<DataContext> _dbContextFactory;
-        private IBrandDataService _brandDataService;
 
-        public RopeEditSuggestionDataService(IDbContextFactory<DataContext> dbContextFactory,
-            IBrandDataService brandDataService)
+        public RopeEditSuggestionDataService(IDbContextFactory<DataContext> dbContextFactory)
         {
             _dbContextFactory = dbContextFactory;
 
-            _brandDataService = brandDataService;
         }
 
         public void AddRopeEditSuggestion(RopeEditSuggestionDto ropeEditSuggestionDto)
@@ -100,7 +97,7 @@ namespace RopeParison.Data.Services
 
                 dto.Name = model.Name;
                 dto.BrandId = model.BrandId;
-                dto.Brand = model.Brand != null ? _brandDataService.ToDto(model.Brand) : null;
+                dto.Brand = model.Brand != null ? BrandMapping.ToDto(model.Brand) : null;
                 dto.Category = model.Category.ToDto();
 
                 dto.Diameter = model.Diameter;

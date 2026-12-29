@@ -1,0 +1,43 @@
+@using RopeParison.Logic.Protocol.Validators
+@inject IRopeService RopeService
+<h3>Edit Rope</h3>
+<p>Submit corrections for an admin to review. Changes in a submission are approved or rejected together.</p>
+<h4>Current rope details</h4>
+<RopeDetails Rope="Current" />
+@if (Current.RopeEditSuggestions.Any())
+{
+    <h4>Already proposed edits</h4>
+    <RopeSubmissionList Rope="Current" />
+}
+<h4>Proposed details</h4>
+<EditForm Model="Proposed" OnSubmit="HandleSubmit">
+    <FluentValidationValidator @ref="formValidation" Validator="validator" />
+    <ValidationSummary />
+    <RopeIdentityFields Rope="Proposed" CategoryChanged="RefreshMeasurements" Brands="Brands" Categories="Categories" Prefix="proposal-" Enabled="@(!(Busy || validating))" />
+    <RopeMeasurementFields Rope="Proposed" Prefix="proposal-" Enabled="@(!(Busy || validating))" />
+    <button type="submit" class="btn btn-primary" disabled="@(Busy || validating)">Submit Edit Suggestion</button>
+</EditForm>
+
+@code {
+    private FluentValidationValidator? formValidation;
+    private bool validating;
+    private async Task HandleSubmit()
+    {
+        if (Busy || validating || formValidation == null) return;
+        validating = true;
+        try
+        {
+            if (await formValidation.ValidateAsync()) await Submit.InvokeAsync(Proposed);
+        }
+        finally { validating = false; }
+    }
+    private RopeDtoValidator validator = default!;
+    protected override void OnInitialized() => validator = new(RopeService, asynchronousUniqueness: true);
+    private void RefreshMeasurements() => StateHasChanged();
+    [Parameter, EditorRequired] public RopeDto Current { get; set; } = default!;
+    [Parameter, EditorRequired] public RopeDto Proposed { get; set; } = default!;
+    [Parameter] public List<BrandDto> Brands { get; set; } = new();
+    [Parameter] public List<CategoryDto> Categories { get; set; } = new();
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<RopeDto> Submit { get; set; }
+}

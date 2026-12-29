@@ -1,6 +1,4 @@
-﻿@using RopeParison.Logic.Services;
-@using RopeParison.Protocol;
-@using System.Linq
+﻿@using RopeParison.Protocol;
 
 <div class="h5 sidebar-header">
     Column Visibility
@@ -8,68 +6,54 @@
 <div class="sidebar-content">
     <div class="row sidebar-row-buttongroup">
         <SfButtonGroup Mode="Syncfusion.Blazor.SplitButtons.SelectionMode.Multiple" CssClass="e-small e-flat e-round-corner">
-            <!-- Note: @onclick registering twice (v24.1.47). Changed to @onchange. -->
-            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedSingle ? "e-primary" : "")" @onchange="@ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedSingle">Single</ButtonGroupButton>
-            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedHalf ? "e-primary" : "")" @onchange="@ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedHalf">Half</ButtonGroupButton>
-            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedTwin ? "e-primary" : "")" @onchange="@ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedTwin">Twin</ButtonGroupButton>
+            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedSingle ? "e-primary" : "")" @bind-Selected:after="ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedSingle">Single</ButtonGroupButton>
+            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedHalf ? "e-primary" : "")" @bind-Selected:after="ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedHalf">Half</ButtonGroupButton>
+            <ButtonGroupButton CssClass="@(columnVisibilityFilter.SelectedTwin ? "e-primary" : "")" @bind-Selected:after="ProcessColumnVisibility" @bind-Selected="@columnVisibilityFilter.SelectedTwin">Twin</ButtonGroupButton>
         </SfButtonGroup>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowId" @onchange="ProcessColumnVisibility">Rope Id</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowId" @bind-Checked:after="ProcessColumnVisibility">Name and brand</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowCategory" @onchange="ProcessColumnVisibility">Category</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowCategory" @bind-Checked:after="ProcessColumnVisibility">Category</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowBasic" @onchange="ProcessColumnVisibility">Basic</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowBasic" @bind-Checked:after="ProcessColumnVisibility">Basic</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowImpactForce" @onchange="ProcessColumnVisibility">Impact Force</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowImpactForce" @bind-Checked:after="ProcessColumnVisibility">Impact Force</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowStaticElongation" @onchange="ProcessColumnVisibility">Static Elongation</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowStaticElongation" @bind-Checked:after="ProcessColumnVisibility">Static Elongation</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowDynamicElongation" @onchange="ProcessColumnVisibility">Dynamic Elongation</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowDynamicElongation" @bind-Checked:after="ProcessColumnVisibility">Dynamic Elongation</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowDropsBeforeBreak" @onchange="ProcessColumnVisibility">Drops Before Break</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowDropsBeforeBreak" @bind-Checked:after="ProcessColumnVisibility">Drops Before Break</SfCheckBox>
     </div>
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowExtraPhysicalProperties" @onchange="ProcessColumnVisibility">Extra Properties</SfCheckBox>
+        <SfCheckBox @bind-Checked="@columnVisibilityFilter.ShowExtraPhysicalProperties" @bind-Checked:after="ProcessColumnVisibility">Extra Properties</SfCheckBox>
     </div>
 </div>
 
 @code {
-    //-----------------------------------------------
-    //Services
-    //-----------------------------------------------
-    [Inject]
-    private IRopeService ropeService { get; set; }
-    //-----------------------------------------------
-    //ServicesEND
-    //-----------------------------------------------
+    [CascadingParameter] public RopeParison.Sharing.ComparisonSession? Share { get; set; }
 
     [Parameter]
-    public EventCallback<RopePropertyInformationsDto> ColumnVisibilityChanged { get; set; }
+    public EventCallback<RopeColumns> ColumnVisibilityChanged { get; set; }
 
-    public ColumnVisibilityFilterDto columnVisibilityFilter { get; set; } = new ColumnVisibilityFilterDto();
+    private ColumnVisibilitySettings columnVisibilityFilter = new();
 
-    public RopePropertyInformationsDto rPrIn { get; set; } = new RopePropertyInformationsDto();
-
-    //**********************************************************************************************************************************************************************************************
-    //DeclarationsEND
-    //**********************************************************************************************************************************************************************************************
-
-
-    protected override void OnInitialized()
+    protected override Task OnInitializedAsync()
     {
-        ProcessColumnVisibility();
+        columnVisibilityFilter = Share?.View.Columns ?? new();
+        return ColumnVisibilityChanged.InvokeAsync(new RopeColumns(columnVisibilityFilter));
     }
 
-    public async void ProcessColumnVisibility()
+    private Task ProcessColumnVisibility()
     {
-        rPrIn = ropeService.GetRopePropertyInformations(columnVisibilityFilter);
-        await ColumnVisibilityChanged.InvokeAsync(rPrIn);
+        if (Share != null) { Share.View.Columns = columnVisibilityFilter; Share.View.VisibleFields = null; Share.Publish(); }
+        return ColumnVisibilityChanged.InvokeAsync(new RopeColumns(columnVisibilityFilter));
     }
 }

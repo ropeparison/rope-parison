@@ -7,7 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\RopeParison.Data\RopeParison.Data.csproj" />
     <ProjectReference Include="..\RopeParison.Protocol\RopeParison.Protocol.csproj" />
     <ProjectReference Include="..\RopeParison.Security\RopeParison.Security.csproj" />
   </ItemGroup>

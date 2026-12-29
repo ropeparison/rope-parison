@@ -1,0 +1,51 @@
+@implements IDisposable
+
+<SfToast @ref="toast" Timeout="5000" ShowCloseButton="true">
+    <ToastPosition X="Right" />
+</SfToast>
+<div class="maincontent">
+    @if (recordError != null) { <div role="alert" class="alert alert-warning">@recordError</div> }
+    @if (Operation != RopeOperation.Add)
+    {
+        @if (rope.RopeId <= 0)
+        {
+            <h3>@(Operation switch { RopeOperation.SuggestEdit => "Edit Rope", RopeOperation.Verify => "Verify Rope", RopeOperation.Delete => "Delete Rope", _ => "Process Rope Edit Suggestions" })</h3>
+        }
+        <div class="form-group">
+            <label for="@selectorId">Rope</label>
+            <SfDropDownList TValue="int" TItem="RopeOptionDto" ID="@selectorId" @bind-Value="selectedId" @bind-Value:after="SelectionChanged" DataSource="options" Placeholder="Rope" AllowFiltering="true" Width="250px" Enabled="@(!busy && !isLoading)">
+                <DropDownListFieldSettings Value="RopeId" Text="Name" />
+            </SfDropDownList>
+        </div>
+        @if (Operation is RopeOperation.Verify or RopeOperation.Delete or RopeOperation.Moderate)
+        {
+            <ModeratorPassword @key="Operation" @bind-Value="password" Disabled="@(busy || isLoading)" />
+        }
+        @if (!isLoading && rope.RopeId <= 0) { <p>Select a rope to continue.</p> }
+    }
+    @if (isLoading)
+    {
+        <p role="status">Loading rope data…</p>
+    }
+    else
+    {
+        @switch (Operation)
+        {
+            case RopeOperation.Add:
+                <AddRopeForm @key="rope" Rope="rope" Brands="brands" Categories="categories" Busy="busy" Submit="Add" />
+                break;
+            case RopeOperation.SuggestEdit when rope.RopeId > 0:
+                <SuggestRopeEditForm @key="proposal" Current="rope" Proposed="proposal" Brands="brands" Categories="categories" Busy="busy" Submit="Suggest" />
+                break;
+            case RopeOperation.Verify when rope.RopeId > 0:
+                <VerifyRopeForm @key="rope" Rope="rope" Busy="busy" Submit="Verify" />
+                break;
+            case RopeOperation.Delete when rope.RopeId > 0:
+                <DeleteRopeForm @key="rope" Rope="rope" Busy="busy" Submit="Delete" />
+                break;
+            case RopeOperation.Moderate when rope.RopeId > 0:
+                <ModerateRopeEdits @key="rope" Rope="rope" Busy="busy" Approve="Approve" Reject="Reject" />
+                break;
+        }
+    }
+</div>

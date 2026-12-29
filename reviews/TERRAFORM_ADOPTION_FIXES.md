@@ -26,7 +26,7 @@ The application workflow continues building and testing. It also runs the offlin
 
 The workflow replaces its publish-profile path with an OIDC login using protected `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID` inputs. Only the deploy job receives `id-token: write`. The deploy job checks the signed-in subscription and retrieves the live host stack before the runtime guard. There is no publish-profile fallback. The guard checks the framework-dependent artifact's ASP.NET/Core target, the declared Terraform stack and Azure's live stack. A runtime upgrade in HCL without a corresponding live change cannot pass the guard.
 
-No GitHub settings, Azure federated identities, new access grants or application deployments were created by these fixes. OIDC/environment setup is still the next stage. Existing production hosting remains .NET 7.0; the application targets .NET 10. The unsafe deployment path is now blocked in the changed workflow, but the actual runtime upgrade remains a coordinated release task. These locally committed workflow changes take effect in GitHub only after they are pushed and used by the workflow. After validating the OIDC replacement, revoke the former publish-profile credential separately; it was not accessed or revoked here. [Azure Login documentation](https://github.com/Azure/login)
+No GitHub settings, Azure federated identities, new access grants or application deployments were created by these fixes. OIDC/environment setup has since been completed; credentialed runner verification remains pending. Existing production hosting remains .NET 7.0; the application targets .NET 10. The unsafe deployment path is now blocked in the changed workflow, but the actual runtime upgrade remains a coordinated release task. These locally committed workflow changes take effect in GitHub only after they are pushed and used by the workflow. After validating the OIDC replacement, revoke the former publish-profile credential separately; it was not accessed or revoked here. [Azure Login documentation](https://github.com/Azure/login)
 
 ## Applied retention policy
 
@@ -45,8 +45,8 @@ Current state is preserved. Previous-version age is measured from creation, so a
 - Both configurations passed format/validation checks. The state-storage plan reported **no changes** after the single retention-policy apply.
 - No SQL mutation, EF migration, host runtime change, GitHub workflow dispatch or application deployment was performed. Existing application tests were not repeated because no application source changed.
 
-## Next stage
+## Following stages and remaining release work
 
-Add credential-free infrastructure PR checks, then configure restricted GitHub-to-Azure federation, protected reviewed SQL inputs, trusted plan jobs and a reviewed apply path. Keep production deployment disabled until the coordinated .NET 10 runtime/schema/application release is ready. Shared SQL remains owned by this single Terraform configuration. Angular follows those infrastructure and release prerequisites.
+Credential-free infrastructure checks, restricted GitHub-to-Azure federation, protected desired SQL inputs, private trusted plans and reviewed apply gates have since been completed. Credential-free GitHub CI passed; authenticated runner/OIDC execution remains pending. See [automation checkpoint](GITHUB_AZURE_AUTOMATION.md) and [current handover](../HANDOVER.md). Keep production deployment disabled until the coordinated .NET 10 runtime/schema/application release is ready. Shared SQL remains owned by this single Terraform configuration. Angular follows those infrastructure and release prerequisites.
 
 Changes are recorded in local commits on `major-update`; private input files, plans, JSON/state exports and verification metadata remain ignored.

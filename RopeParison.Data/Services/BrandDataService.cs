@@ -1,24 +1,11 @@
-﻿using RopeParison.Data;
+using RopeParison.Protocol.Persistence;
+using RopeParison.Data;
 using RopeParison.Data.Model;
 using Microsoft.EntityFrameworkCore;
 using RopeParison.Protocol;
 
 namespace RopeParison.Data.Services
 {
-
-    public interface IBrandDataService
-    {
-        List<BrandDto> GetAllBrands();
-        BrandDto GetBrandById(int brandId);
-        BrandDto GetBrandByName(string brandName);
-        void AddBrand(BrandDto brand);
-        void UpdateBrand(BrandDto brand);
-        void RemoveBrand(int brandId);
-        bool IsBrandNameUnique(string name);
-        BrandDto ToDto(Brand brand);
-        void UpdateBrand(Brand brand, BrandDto brandDto);
-
-    }
 
     public class BrandDataService : IBrandDataService
     {
@@ -29,44 +16,45 @@ namespace RopeParison.Data.Services
             _dbContextFactory = dbContextFactory;
         }
 
-        public List<BrandDto> GetAllBrands()
+        public async Task<List<BrandDto>> GetAllBrandsAsync(CancellationToken cancellationToken = default)
         {
-            using (var db = _dbContextFactory.CreateDbContext())
+            await using (var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken))
             {
-                IQueryable<Brand> brands = db.Brands;
-                brands = brands.OrderBy(b => b.Name); //Default order alphabetically.
+                IQueryable<Brand> brands = db.Brands.AsNoTracking();
+                brands = brands.OrderBy(b => b.Name).ThenBy(b => b.BrandId); //Default order alphabetically.
 
-                var brandList = brands.ToList();
+                var brandList = await brands.Take(RopeReadLimits.MaximumChoiceRows + 1).ToListAsync(cancellationToken);
                 
-                return brandList.Select(x => ToDto(x)).ToList();
+                if (brandList.Count > RopeReadLimits.MaximumChoiceRows) throw new RopeReadLimitException();
+                return brandList.Select(x => BrandMapping.ToDto(x)).ToList();
             }
         }
 
-        public BrandDto GetBrandById(int brandId)
+        public async Task<BrandDto> GetBrandByIdAsync(int brandId, CancellationToken cancellationToken = default)
         {
-            using (var db = _dbContextFactory.CreateDbContext())
+            await using (var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken))
             {
-                var brand = db.Brands.FirstOrDefault(r => r.BrandId == brandId);
+                var brand = await db.Brands.AsNoTracking().FirstOrDefaultAsync(r => r.BrandId == brandId, cancellationToken);
                 if (brand == null)
                 {
                     brand = new Brand();
                     brand.BrandId = 0;
                 }
-                return ToDto(brand);
+                return BrandMapping.ToDto(brand);
             }
         }
 
-        public BrandDto GetBrandByName(string brandName)
+        public async Task<BrandDto> GetBrandByNameAsync(string brandName, CancellationToken cancellationToken = default)
         {
-            using (var db = _dbContextFactory.CreateDbContext())
+            await using (var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken))
             {
-                var brand = db.Brands.FirstOrDefault(r => r.Name == brandName);
+                var brand = await db.Brands.AsNoTracking().FirstOrDefaultAsync(r => r.Name == brandName, cancellationToken);
                 if (brand == null)
                 {
                     brand = new Brand();
                     brand.BrandId = 0;
                 }
-                return ToDto(brand);
+                return BrandMapping.ToDto(brand);
             }
         }
 
@@ -75,7 +63,7 @@ namespace RopeParison.Data.Services
             using(var db = _dbContextFactory.CreateDbContext())
             {
                 var brand = new Brand();
-                UpdateBrand(brand, brandDto);
+                BrandMapping.UpdateBrand(brand, brandDto);
 
                 db.Brands.Add(brand);
                 db.SaveChanges();
@@ -88,7 +76,7 @@ namespace RopeParison.Data.Services
             {
                 var brand = db.Brands.First(r => r.BrandId == brandDto.BrandId);
 
-                UpdateBrand(brand, brandDto);
+                BrandMapping.UpdateBrand(brand, brandDto);
 
                 db.SaveChanges();
             }
@@ -121,23 +109,5 @@ namespace RopeParison.Data.Services
         }
 
 
-        public void UpdateBrand(Brand brand, BrandDto dto)
-        {
-            brand.BrandId = dto.BrandId;
-            brand.Name = dto.Name;
-        }
-
-        public Protocol.BrandDto ToDto(Brand brand)
-        {
-            var dto = new Protocol.BrandDto();
-
-            dto.BrandId = brand.BrandId;
-            dto.Name = brand.Name;
-
-            return dto;
-        }
-
-
     }
-
 }

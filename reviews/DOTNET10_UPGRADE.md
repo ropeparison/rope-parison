@@ -2,6 +2,10 @@
 
 Implemented on `major-update`. All six projects, including tests, target `net10.0`. The app retains its existing Blazor Server hosting model; this does not introduce WebAssembly, Angular, or new render modes.
 
+## Current checkpoint — 13 October 2026
+
+The upgrade verification below is the historical 17 September baseline, not current failing-test status. All original failing cases have since been fixed and their exclusions removed from CI. The latest full local suite passes **168 cases including 37 SQL integration cases**, and the Release application build passes with zero errors and 98 existing warnings. Terraform adoption and protected automation are now implemented; production hosting remains a coordinated release task. See [current handover](../HANDOVER.md) and [test instructions](../RopeParison.Tests/README.md).
+
 ## Versions
 
 | Component | Version |
@@ -19,12 +23,13 @@ The Blazored adapter is archived. FluentValidation remains on the compatible 11.
 
 ## Local use
 
-The SDK was installed side by side at `C:\Users\Luke\.dotnet`; the system installation and PATH were not changed. In PowerShell, from the repository root:
+The SDK was installed side by side at `%USERPROFILE%\.dotnet`; the system installation and PATH were not changed. In PowerShell, from the repository root:
 
 ```powershell
 $dotnet10 = "$env:USERPROFILE\.dotnet\dotnet.exe"
 & $dotnet10 build RopeParison.sln -c Release
-& $dotnet10 test RopeParison.Tests/RopeParison.Tests.csproj -c Release --filter 'Category!=KnownDefect'
+& $dotnet10 test RopeParison.Tests/RopeParison.Tests.csproj -c Release
+# For the complete local SQL suite, set ROPEPARISON_SQL_TESTS=1 as described in the test README.
 
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ConnectionStrings__dataConnection = 'Server=localhost\SQLEXPRESS;Database=RopeParison_Local;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;'
@@ -34,7 +39,7 @@ $env:ConnectionStrings__securityConnection = $env:ConnectionStrings__dataConnect
 
 The existing local instance must be stopped before starting another instance on port 5169. On another machine, install the SDK specified in `global.json` and use its `dotnet` executable. Use an IDE version that supports that SDK; the previously installed Visual Studio 2022 is not the build environment verified here.
 
-## Verification
+## Historical upgrade verification — 17 September 2026
 
 - Release build: passed, 115 warnings, zero errors. Existing nullability, async and component-parameter warnings remain; they were not suppressed.
 - Release publish of the web project: passed. The passing-only test command separately passed all 15 cases.
@@ -44,7 +49,7 @@ The existing local instance must be stopped before starting another instance on 
 - Database schema and data repairs are outside this change. No migration was applied.
 - Read-only EF check: no pending model changes, no pending migrations, 164 ropes in the local database.
 
-The GitHub workflow now reads `global.json`, runs the passing baseline, publishes only the web project, and uses supported v4 artifact actions and v3 Azure deploy action. It still deliberately excludes the known-defect tests from its passing gate; remove that filter when all defects are fixed. No workflow was dispatched and nothing was deployed to Azure. Confirm the App Service .NET 10 stack and Syncfusion license before deployment. Terraform adoption remains later work.
+At the upgrade checkpoint, the GitHub workflow read `global.json`, ran the passing baseline, published only the web project, and used v4 artifact actions and the v3 Azure deploy action. It excluded known-defect tests at that checkpoint; those exclusions have since been removed. No workflow was dispatched and nothing was deployed to Azure. Confirm the App Service .NET 10 stack and Syncfusion license before deployment. Terraform adoption has since been completed; authenticated workflow verification and the coordinated production release remain pending.
 
 ## References
 

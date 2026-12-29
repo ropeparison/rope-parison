@@ -30,10 +30,10 @@ public sealed class GroupedSubmissionTests
 
 public sealed partial class SqlApprovalTests
 {
-    private static int SubmitHalfCategory(SqlFixture fixture)
+    private static async Task<int> SubmitHalfCategoryAsync(SqlFixture fixture)
     {
-        var original = fixture.Data.GetRopeById(fixture.RopeId);
-        var edited = fixture.Data.GetRopeById(fixture.RopeId);
+        var original = (await fixture.Data.GetRopeByIdAsync(fixture.RopeId));
+        var edited = (await fixture.Data.GetRopeByIdAsync(fixture.RopeId));
         edited.Category = Category.Half.ToDto();
         edited.ImpactForce55kgOneStrand = 6;
         edited.DynamicElongation55kgOneStrand = 30;
@@ -47,11 +47,11 @@ public sealed partial class SqlApprovalTests
     }
 
     [SqlServerFact]
-    public void Category_and_required_measurements_are_approved_together()
+    public async Task Category_and_required_measurements_are_approved_together()
     {
         using var f = new SqlFixture();
-        var id = SubmitHalfCategory(f);
-        var dto = f.Data.GetRopeById_IncEditSuggestions(f.RopeId);
+        var id = await SubmitHalfCategoryAsync(f);
+        var dto = (await f.Data.GetRopeById_IncEditSuggestionsAsync(f.RopeId));
         Assert.Contains(dto.RopeEditSuggestions, s => s.SubmissionId.HasValue);
         f.Service.ApproveRopeEditSuggestion(id, f.RopeId, f.Version, TestFixture.EditPassword);
         using var db = f.CreateDbContext();
@@ -66,19 +66,19 @@ public sealed partial class SqlApprovalTests
     }
 
     [SqlServerFact]
-    public void Failure_during_submission_rolls_back_every_field()
+    public async Task Failure_during_submission_rolls_back_every_field()
     {
         using var f = new SqlFixture();
         f.Failure.Enabled = true;
-        Assert.Throws<InjectedFailure>(() => SubmitHalfCategory(f));
+        await Assert.ThrowsAsync<InjectedFailure>(() => SubmitHalfCategoryAsync(f));
         f.AssertUnchanged();
     }
 
     [SqlServerFact]
-    public void Failure_during_group_approval_preserves_entire_submission()
+    public async Task Failure_during_group_approval_preserves_entire_submission()
     {
         using var f = new SqlFixture();
-        var id = SubmitHalfCategory(f);
+        var id = await SubmitHalfCategoryAsync(f);
         using var before = f.CreateDbContext();
         var count = before.RopeEditSuggestions.Count();
         f.Failure.Enabled = true;
@@ -89,12 +89,12 @@ public sealed partial class SqlApprovalTests
     }
 
     [SqlServerFact]
-    public void Rejecting_group_preserves_other_submissions_and_legacy_rows()
+    public async Task Rejecting_group_preserves_other_submissions_and_legacy_rows()
     {
         using var f = new SqlFixture();
-        var id = SubmitHalfCategory(f);
-        var original = f.Data.GetRopeById(f.RopeId);
-        var edit = f.Data.GetRopeById(f.RopeId);
+        var id = await SubmitHalfCategoryAsync(f);
+        var original = (await f.Data.GetRopeByIdAsync(f.RopeId));
+        var edit = (await f.Data.GetRopeByIdAsync(f.RopeId));
         edit.Diameter = 11;
         f.Service.SubmitRopeEditSuggestion(original, edit);
         f.Service.DeleteRopeEditSuggestion(id, TestFixture.EditPassword);
@@ -106,10 +106,10 @@ public sealed partial class SqlApprovalTests
     }
 
     [SqlServerFact]
-    public void Invalid_group_cannot_be_partially_approved()
+    public async Task Invalid_group_cannot_be_partially_approved()
     {
         using var f = new SqlFixture();
-        var id = SubmitHalfCategory(f);
+        var id = await SubmitHalfCategoryAsync(f);
         using var db = f.CreateDbContext();
         var invalid = db.RopeEditSuggestions.Single(s => s.RopeProperty == RopeProperty.DropsBeforeBreak55kgOneStrand);
         invalid.DropsBeforeBreak55kgOneStrand = 0;
@@ -121,11 +121,11 @@ public sealed partial class SqlApprovalTests
     }
 
     [SqlServerFact]
-    public void Stale_submission_is_rejected_without_saving_any_fields()
+    public async Task Stale_submission_is_rejected_without_saving_any_fields()
     {
         using var f = new SqlFixture();
-        var original = f.Data.GetRopeById(f.RopeId);
-        var edit = f.Data.GetRopeById(f.RopeId);
+        var original = (await f.Data.GetRopeByIdAsync(f.RopeId));
+        var edit = (await f.Data.GetRopeByIdAsync(f.RopeId));
         edit.Diameter = 11;
         using (var db = f.CreateDbContext())
         {

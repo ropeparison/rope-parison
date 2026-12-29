@@ -36,7 +36,15 @@ namespace RopeParison.Data.Model
 
         public double? SheathSlippage { get; set; } //Nullable. Often not specified.
 
-        public virtual RopeCalculatedParameterSet RopeCalculatedParameterSet { get; set; }
+        // Virtual SQL columns. The legacy relationship remains for rollback only.
+        public double? Area { get; private set; }
+        public double? CoreArea { get; private set; }
+        public double? CoreDiameter { get; private set; }
+        public double? Density { get; private set; }
+        public double? SheathArea { get; private set; }
+        public double? SheathThickness { get; private set; }
+
+        public virtual RopeCalculatedParameterSet? RopeCalculatedParameterSet { get; set; }
 
         public bool Verified { get; set; }
 

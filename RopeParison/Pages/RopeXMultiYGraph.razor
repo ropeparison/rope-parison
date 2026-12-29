@@ -1,46 +1,11 @@
-﻿@page "/line"
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq
 @using RopeParison.GraphHelpers
-@using RopeParison.SidebarHelpers
+@using Microsoft.AspNetCore.Components.Sections
 
 
-<SfMediaQuery @ref="mediaQuery" @bind-ActiveBreakPoint="activeBreakpoint"></SfMediaQuery>
-@if (activeBreakpoint == "Small")
-{
-    isSmall = true;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetChartSettings(isInit);
-}
-//else if (activeBreakpoint == "Medium")
-else
-{
-    isSmall = false;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetChartSettings(isInit);
-}
-
-<SfSidebar class="default-sidebar sidebar-width"
-    Width="250px"
-    Target=".maincontent"
-    CloseOnDocumentClick="@sidebarCloseOnDocumentClick"
-    EnableGestures="@sidebarEnableGestures"
-    ShowBackdrop="@sidebarShowBackdrop"
-    Type="@sidebarType"
-    @bind-IsOpen="sidebarOpen"
-    Changed="() => sidebarService.SidebarSetToggleText(out sidebarToggleText, sidebarOpen, hideOptionsText, showOptionsText)">
-        
-    <ChildContent>
-
-        <div class="title-header">
-            <div class="inline-element">Options </div>
-            <SfButton CssClass="right e-flat e-round" @onclick="() => sidebarService.CloseSidebar(out sidebarOpen)" IconCss="fa-solid fa-xmark"></SfButton>
-            
-        </div>
-
+<SectionContent SectionName="comparison-options">
         <RP_RopeSelection RopeSelectionChanged="@OnRopeSelectionChanged"></RP_RopeSelection>
 
         <div class="h5">
@@ -49,24 +14,20 @@ else
         <RP_AttributePicker AttributeSelectionChanged="(x => OnChartYAxisAttributeChanged(x, 0))" initialValue="@chartYAxisRoPrInList[0].LogicalName" numericOnly="true"></RP_AttributePicker>
         <RP_AttributePicker AttributeSelectionChanged="(x => OnChartYAxisAttributeChanged(x, 1))" initialValue="@chartYAxisRoPrInList[1].LogicalName" numericOnly="true"></RP_AttributePicker>
         <RP_AttributePicker AttributeSelectionChanged="(x => OnChartYAxisAttributeChanged(x, 2))" initialValue="@chartYAxisRoPrInList[2].LogicalName" numericOnly="true"></RP_AttributePicker>
-        <RP_AttributePicker AttributeSelectionChanged="(x => OnChartYAxisAttributeChanged(x, 3))" numericOnly="true"></RP_AttributePicker>
+        <RP_AttributePicker AttributeSelectionChanged="(x => OnChartYAxisAttributeChanged(x, 3))" initialValue="@chartYAxisRoPrInList[3].LogicalName" numericOnly="true"></RP_AttributePicker>
 
 
 
-    </ChildContent>
-</SfSidebar>
+</SectionContent>
 
-<div class="maincontent">
-    <div><!--This div seems pointless, but is the only way so far to make the sidebar push feature succesfully push all content in the target div. It only seems to push the first div inside the target div.-->
-        <div>
-            <h3 class="inline-element">Line</h3>
-            <SfButton IsToggle="true" @onclick="() => sidebarService.SidebarToggleOpen(ref sidebarOpen)" CssClass="right e-flat" IsPrimary="true" Content="@sidebarToggleText"></SfButton>
+<div>
+    <div>
+        <div class="comparison-title">
+            <h3>Line</h3>
         </div>
 
-        <div class="grid-dimensions">
-            @if (chartDisplay)
-            {
-                <SfChart Width="90%">
+        <comparison-chart class="grid-dimensions">
+                <SfChart @key="chartRevision" Width="100%" Height="100%">
 
                     <ChartTooltipSettings Enable="true">
                     </ChartTooltipSettings>
@@ -100,36 +61,21 @@ else
 
                     <ChartLegendSettings Visible="true" Position="LegendPosition.Top"></ChartLegendSettings>
                 </SfChart>
-            }
-            
-        </div>
+        </comparison-chart>
 
-        <div>
-            @if (!isSmall)
-            {
-                <p></p>
-            }
-            else
-            {
-                <p></p>
-            }
-        </div>
     </div>
 </div>
 
 @code {
+    [CascadingParameter] public RopeParison.Sharing.ComparisonSession Share { get; set; } = default!;
+
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
-    [Inject]
-    private ISidebarService sidebarService { get; set; }
     //-----------------------------------------------
     //ServicesEND
     //-----------------------------------------------
 
-    SfMediaQuery mediaQuery = new SfMediaQuery();
-    private string activeBreakpoint = "";
-    private bool isSmall = false; //mobile
 
     //-------------------------------------------------------------
     //Data
@@ -142,7 +88,7 @@ else
     //---------------------------------------------------------------------------------
     //Chart
     //---------------------------------------------------------------------------------
-    private bool chartDisplay = true;
+    private long chartRevision;
 
     private List<AxesData> chartAxesList = new List<AxesData>();
     private List<SeriesData> chartSeriesList = new List<SeriesData>();
@@ -155,24 +101,6 @@ else
     //ChartEND
     //---------------------------------------------------------------------------------
 
-    //------------------------------------------------------------------------------------
-    //Sidebar
-    //------------------------------------------------------------------------------------
-    private bool sidebarOpen = false;
-    private bool sidebarCloseOnDocumentClick = false;
-    private bool sidebarEnableGestures = false; //EnableGestures is things like swipe to close. Swipe to close is annoying on desktop when adjusting range sliders.
-    private bool sidebarShowBackdrop = false;
-    private SidebarType sidebarType = SidebarType.Auto;
-
-    private static readonly string SHOW_OPTIONS = "Show Options";
-    private static readonly string HIDE_OPTIONS = "Hide Options";
-    private static readonly string OPTIONS = "Options";
-    private string showOptionsText = "";
-    private string hideOptionsText = "";
-    private string sidebarToggleText = OPTIONS;
-    //------------------------------------------------------------------------------------
-    //SidebarEND
-    //------------------------------------------------------------------------------------
 
     //**********************************************************************************************************************************************************************************************
     //DeclarationsEND
@@ -182,9 +110,10 @@ else
     protected override void OnInitialized()
     {
         bool isInit = true;
-        SetSidebarSettings(isInit);
         SetChartSettings(isInit);
-
+        if (Share.View.Lines != null)
+            for (var i = 0; i < MAX_NUM_ATTRIBUTES; i++)
+                chartYAxisRoPrInList[i] = RopeParison.Sharing.ComparisonUrl.Attribute(Share.View.Lines[i], new RopePropertyInformationDto(), true);
         GetChartData();
     }
 
@@ -210,6 +139,7 @@ else
     private void OnChartYAxisAttributeChanged(RopePropertyInformationDto roPrIn, int i)
     {
         chartYAxisRoPrInList[i] = roPrIn;
+        Share.View.Lines = chartYAxisRoPrInList.Select(x => x.LogicalName ?? "").ToArray(); Share.Publish();
         GetChartData();
     }
 
@@ -236,36 +166,20 @@ else
         }
     }
 
-    private async void GetChartData()
+    private void GetChartData()
     {
-        chartDisplay = false;
-        StateHasChanged(); //Totally remove chart from DOM. It does not render properly (various problems) if axes/data are changed. Needs to be removed and re-added, so it re-renders initially.
-        await Task.Delay(1); //Token task delay required to allow component to re-render and remove chart from DOM.
-
-        chartSeriesList.Clear();
-
-        foreach (var rope in ropes)
-        {
-            rope.InformationText = $"{rope.Name}:::{rope.Diameter.ToString("N1")}:::{rope.Brand.Name}";
-            for (int i = 0; i < MAX_NUM_ATTRIBUTES; i++)
-            {
-                if (chartYAxisRoPrInList[i].Name != null) //Not all attribute pickers may be populated.
-                {
-                    rope.InformationText += $":::{chartYAxisRoPrInList[i].Name}:::{rope[chartYAxisRoPrInList[i].LogicalName]}:::{chartYAxisRoPrInList[i].Unit}";
-                }
-            }
-        }
+        chartSeriesList = new();
 
         for (int i = 0; i < MAX_NUM_ATTRIBUTES; i++)
         {
-            if (chartYAxisRoPrInList[i].Name != null)
+            if (!string.IsNullOrEmpty(chartYAxisRoPrInList[i].Name))
             {
                 chartSeriesList.Add(new SeriesData
                     {
-                        DataSource = ropes,
-                        Name = chartYAxisRoPrInList[i].NameUnit,
+                        DataSource = ropes.Select(r => ChartPointFactory.Create(r, ropePropertyInformations.Name, chartYAxisRoPrInList[i])).ToList(),
+                        Name = chartYAxisRoPrInList[i].Label(),
                         XName = "Name",
-                        YName = chartYAxisRoPrInList[i].LogicalName, //Can do nested data binding on the y-axis (as long as don't use brand/category);
+                        YName = nameof(ChartPoint.YDouble),
                         XAxisName = "XAxisRopes",
                         YAxisName = GetYAxisName(chartYAxisRoPrInList[i].AxisType),
                     }
@@ -273,23 +187,12 @@ else
             }
         }
 
-        chartDisplay = true;
-        StateHasChanged();
+        chartRevision++;
     }
     //---------------------------------------------------------------------------------
     //ChartEND
     //---------------------------------------------------------------------------------
 
-    //---------------------------------------------------------------------------------
-    //Sidebar
-    //---------------------------------------------------------------------------------
-    private void SetSidebarSettings(bool isInit)
-    {
-        sidebarService.SetSidebarSettings(isSmall, isInit, ref sidebarOpen, out sidebarCloseOnDocumentClick, out sidebarEnableGestures, out sidebarShowBackdrop, out sidebarType, out showOptionsText, out hideOptionsText, in OPTIONS, in SHOW_OPTIONS, in HIDE_OPTIONS, out sidebarToggleText);
-    }
-    //---------------------------------------------------------------------------------
-    //SidebarEND
-    //---------------------------------------------------------------------------------
 
     //----------------------------------------------------------------------------------
     //RopeInclusion

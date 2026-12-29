@@ -1,53 +1,24 @@
-﻿namespace RopeParison.Protocol
+namespace RopeParison.Protocol
 {
-    public class RopePropertyInformationDto
+    // Measurement metadata is shared; visibility and formatting belong to the client.
+    public sealed class RopePropertyInformationDto
     {
-        public string LogicalName { get; set; }
+        public string LogicalName { get; } = "";
+        public string Name { get; } = "";
+        public string Unit { get; } = "";
+        public RopePropertyInformationType Type { get; }
+        public RopePropertyAxisType AxisType { get; }
 
-        public string Name { get; set; }
-
-        public string Unit { get; set; }
-
-        public string NameUnit { get; set; }
-
-        public RopePropertyInformationType Type { get; set; }
-
-        public RopePropertyAxisType AxisType { get; set; }
-
-
-
-        public bool Visible { get; set; }
-
-        public RopePropertyInformationDto(string logicalName, string name, string unit, RopePropertyInformationType type, RopePropertyAxisType axisType, bool visible)
-        { 
+        public RopePropertyInformationDto(string logicalName, string name, string unit, RopePropertyInformationType type, RopePropertyAxisType axisType)
+        {
             LogicalName = logicalName;
             Name = name;
             Unit = unit;
-            NameUnit = name + ((unit != "") ? $" ({unit})" : "");
             Type = type;
             AxisType = axisType;
-            Visible = visible;
         }
 
         public RopePropertyInformationDto() { }
-
-        public int SetVisible(bool display)
-        {
-            if (Visible != display)
-            {
-                Visible = display;
-
-                if (Visible)
-                    return 1;
-                else
-                    return -1;
-            }
-            else
-            {
-                return 0;
-            }
-        }
-
     }
 
     public enum RopePropertyInformationType

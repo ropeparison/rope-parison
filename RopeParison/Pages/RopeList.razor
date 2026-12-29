@@ -1,8 +1,9 @@
-﻿@page "/ropeList"
+@page "/ropeList"
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 
 @using System.Linq
+@implements IDisposable
 
 <h3>Rope List</h3>
 
@@ -12,6 +13,12 @@
     <button type="button" class="btn btn-secondary" @onclick="ResetFilter">Reset filters</button>
 </div>
 
+@if (readError != null) { <div role="alert" class="alert alert-warning">@readError</div> }
+<div class="mb-2" aria-label="Rope list pagination">
+    <button type="button" disabled="@(pageNumber == 0 || loading)" @onclick="PreviousPage">Previous</button>
+    <span>Page @(pageNumber + 1) · @totalCount matching ropes</span>
+    <button type="button" disabled="@(loading || ((long)pageNumber + 1) * 50 >= totalCount)" @onclick="NextPage">Next</button>
+</div>
 @if (ropes != null)
 {
     <div class="dropdown">
@@ -194,25 +201,47 @@
 
 @code {
     private RopeFilterDto filter = new RopeFilterDto();
-    private List<RopeDto> ropes;
+    private List<RopeDto> ropes = new();
+    private int pageNumber;
+    private int totalCount;
+    private bool loading;
+    private string? readError;
+    private readonly RopeParison.ReadHelpers.LatestRead reads = new();
+    public void Dispose() => reads.Dispose();
 
     [Inject]
     private IRopeService ropeService { get; set; }
 
-    protected override void OnInitialized()
-    {
-        ropes = ropeService.GetRopes_FilteredB(filter);
-    }
+    protected override Task OnInitializedAsync() => LoadPage();
+    private Task ApplyFilter() { pageNumber = 0; return LoadPage(); }
+    private Task ResetFilter() { filter = new RopeFilterDto(); return ApplyFilter(); }
+    private Task PreviousPage() { pageNumber = Math.Max(0, pageNumber - 1); return LoadPage(); }
+    private Task NextPage() { pageNumber++; return LoadPage(); }
 
-    private void ApplyFilter()
+    private async Task LoadPage()
     {
-        ropes = ropeService.GetRopes_FilteredB(filter);
-    }
-
-    private void ResetFilter()
-    {
-        filter = new RopeFilterDto();
-        ropes = ropeService.GetRopes_FilteredB(filter);
+        using var read = reads.Begin();
+        loading = true;
+        readError = null;
+        // Inputs can change while a query is awaiting SQL. Each read owns a copy.
+        var snapshot = System.Text.Json.JsonSerializer.Deserialize<RopeFilterDto>(System.Text.Json.JsonSerializer.Serialize(filter))!;
+        try
+        {
+            var page = await ropeService.GetRopesPageAsync(snapshot, new() { Skip = pageNumber * 50, Take = 50 }, read.Token);
+            if (!read.IsCurrent) return;
+            ropes = page.Items;
+            totalCount = page.TotalCount;
+        }
+        catch (OperationCanceledException) when (read.Token.IsCancellationRequested) { }
+        catch (Exception ex)
+        {
+            if (!read.IsCurrent) return;
+            Serilog.Log.Error(ex, "Rope list read failed");
+            ropes = new();
+            totalCount = 0;
+            readError = "The list could not be loaded. Try applying the filters again.";
+        }
+        finally { if (read.IsCurrent) loading = false; }
     }
 
     private Dictionary<string, bool> columnVisibility = new Dictionary<string, bool>()

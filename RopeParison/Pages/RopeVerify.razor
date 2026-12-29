@@ -1,0 +1,9 @@
+@page "/verifyRope/{verifyInt:int?}"
+@page "/verifyRope/{verifyInt:int?}/{ropeId:int?}"
+
+<RopeOperationPage Operation="@(verifyInt > 0 ? RopeOperation.Verify : RopeOperation.Add)" RopeId="@(ropeId ?? 0)" />
+
+@code {
+    [Parameter] public int? verifyInt { get; set; }
+    [Parameter] public int? ropeId { get; set; }
+}

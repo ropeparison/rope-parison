@@ -1,0 +1,16 @@
+{
+  "expectedVersion": "AAAAAAAAAAA=",
+  "values": {
+    "name": "Example rope",
+    "brandId": 1,
+    "category": "single",
+    "diameterMm": 10.2,
+    "massPerMetreGrams": 60,
+    "sheathPercentage": 36,
+    "sheathSlippage": null,
+    "impactForce80kgOneStrandKn": 8,
+    "staticElongation80kgOneStrandPercentage": 8,
+    "dynamicElongation80kgOneStrandPercentage": 30,
+    "dropsBeforeBreak80kgOneStrand": 6
+  }
+}

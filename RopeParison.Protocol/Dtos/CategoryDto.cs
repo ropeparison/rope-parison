@@ -1,4 +1,4 @@
-﻿namespace RopeParison.Protocol
+namespace RopeParison.Protocol
 {
     public class CategoryDto
     {
@@ -7,6 +7,8 @@
         public Category Category { get; set; }
 
         public string? DisplayName { get; set; }
+        public IReadOnlyList<RopeProperty> ApplicableMeasurements => CategoryRules.GetApplicableMeasurements(Category);
+
         public StandardDto? Standard { get; set; }
     }
 
