@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { RopeStore } from './rope-store';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <header class="top">
+      <a class="brand" routerLink="/">RopeParison</a>
+      <a class="quiet" href="/">Full site</a>
+    </header>
+    <main>
+      @switch (store.status()) {
+        @case ('ready') {
+          <router-outlet />
+        }
+        @case ('failed') {
+          <section class="message" role="alert">
+            <h1>Ropes didn’t load</h1>
+            <p>{{ store.error() }}</p>
+            <button class="primary" type="button" (click)="store.load()">Try again</button>
+          </section>
+        }
+        @default {
+          <p class="message" role="status">Loading ropes…</p>
+        }
+      }
+    </main>
+    <nav class="tabs" aria-label="Main">
+      <a
+        routerLink="/"
+        routerLinkActive="on"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
+        Ropes
+      </a>
+      <a
+        routerLink="/compare"
+        [queryParams]="{ ropes: store.compareParam() }"
+        routerLinkActive="on"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{
+          paths: 'exact',
+          queryParams: 'ignored',
+          fragment: 'ignored',
+          matrixParams: 'ignored',
+        }"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h6v14H4zM14 5h6v14h-6z" />
+        </svg>
+        <span
+          >Compare
+          @if (store.compareIds().length; as count) {
+            <b class="count">{{ count }}</b>
+          }
+        </span>
+      </a>
+      <a routerLink="/chart" routerLinkActive="on" ariaCurrentWhenActive="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4v16h16M9 15h.01M12 10h.01M16 13h.01M18 6h.01" />
+        </svg>
+        Chart
+      </a>
+    </nav>
+  `,
+})
+export class App {
+  protected readonly store = inject(RopeStore);
+
+  constructor() {
+    void this.store.load();
+  }
+}

@@ -6,7 +6,8 @@ Continue in this checkout on **`codex/validation-cleanup`**. Check `git status -
 
 - **Live** — PR #17, `eefa9f8` on remote main. The production database has migration 14. The local main branch is older. Do not merge or publish the earlier private development history.
 - **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md) and [legacy table removal](reviews/LEGACY_CALCULATION_TABLE.md). The last full Release build had zero warnings and errors. All 340 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
-- **Next** — the database and performance stages below are complete locally. Individual accounts and durable moderation history come next. Keep Blazor Server. Angular is deferred.
+- **Next** — the database and performance stages below are complete locally. Individual accounts and durable moderation history come next. Keep Blazor Server as the main site.
+- **Mobile UI** — a first read-only Angular version is on `codex/angular-mobile`, served at `/m/` by the same app. It is not merged or deployed. See [design, checks and open points](reviews/MOBILE_UI.md).
 
 ## Database and performance plan
 
@@ -17,7 +18,7 @@ Continue in this checkout on **`codex/validation-cleanup`**. Check `git status -
 
 ## Intent and working agreement
 
-- Keep Blazor Server and the existing HTTP API. Angular is deferred. Prioritize comparison usability and correctness.
+- Keep Blazor Server and the existing HTTP API. The owner has since asked for a mobile-first Angular UI alongside it. Prioritize comparison usability and correctness.
 - Always fix forward. The owner does not need rollback support.
 - Validate, document and commit locally after every stage. Further deployments require authorization.
 - Individual sign-in is a required later improvement, explicitly deferred by the user. Google accounts are a possible provider, not a chosen implementation. Retain backend shared-password enforcement in the meantime.
@@ -57,7 +58,7 @@ $env:ROPEPARISON_SQL_TESTS = '1'
 Remove-Item Env:ROPEPARISON_SQL_TESTS
 ```
 
-Restore dependencies first in a fresh checkout. [Test instructions](RopeParison.Tests/README.md) describe the isolation contract. SQL tests create/drop only `RopeParison_Tests_<GUID>` databases on `localhost\SQLEXPRESS`; they do not use the app, audit database or Azure. Run the complete suite when changing persistence boundaries or transactions.
+Build the [mobile UI](RopeParison.Mobile/README.md) first if you need `/m/` or want to publish. Restore dependencies first in a fresh checkout. [Test instructions](RopeParison.Tests/README.md) describe the isolation contract. SQL tests create/drop only `RopeParison_Tests_<GUID>` databases on `localhost\SQLEXPRESS`; they do not use the app, audit database or Azure. Run the complete suite when changing persistence boundaries or transactions.
 
 The application database is `RopeParison_Local` on `localhost\SQLEXPRESS`, using Windows integrated authentication. It has **164 ropes** and all fourteen migrations through 20261229174500_RemoveLegacyCalculations. The separate `RopeParison_Review_20260917` is the original audit import; preserve it as a read-only snapshot. Source BACPAC: `%USERPROFILE%\Downloads\ropeparisondata260917.bacpac`.
 
@@ -69,7 +70,7 @@ The previous 14 October application release deployed bae57b9 on .NET 10 with the
 
 The [29 December release](deployment/PRODUCTION_RELEASE_20261229.md) is live with migration 13. The original local development history contains a license key and must stay private. No push, merge, deployment or workflow enablement is authorized by this handover.
 
-Blazor calls services directly. API limits are process-local and apply to HTTP routes. The [v1 reference](api/v1/README.md) covers the generated client. Angular and account sign-in remain deferred.
+Blazor calls services directly. API limits are process-local and apply to HTTP routes. The [v1 reference](api/v1/README.md) covers the generated client. Account sign-in remains deferred.
 
 ## Remaining limits and release work
 

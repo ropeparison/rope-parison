@@ -36,6 +36,18 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      # Before the .NET build, so that the published site includes these files.
+      - name: Test and build the mobile UI
+        working-directory: RopeParison.Mobile
+        run: |
+          npm ci
+          npm test
+          npm run build
+
       - name: Build with dotnet
         run: dotnet build --configuration Release
 
@@ -44,10 +56,6 @@ jobs:
 
       - name: Verify generated HTTP client files
         run: python3 api/v1/generate_client.py --check
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
 
       - uses: pnpm/action-setup@v4
         with:

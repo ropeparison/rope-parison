@@ -15,6 +15,7 @@ ASP.NET Core Blazor Server
 Entity Framework Core  
 SQL Server  
 Syncfusion Blazor (thanks to Syncfusion for their community licence)  
+Angular for the [mobile UI](RopeParison.Mobile/README.md) at `/m/`  
 
 ## Development
 
@@ -26,4 +27,4 @@ Start with [the current handover](HANDOVER.md) for branch checkpoints, local set
 
 The [December release](deployment/PRODUCTION_RELEASE_20261229.md) runs on .NET 10 with shareable comparisons, SQL-computed measurements and the v1 HTTP API. GitHub Actions builds and tests PRs. Production deployment requires a separate opt-in and environment review. See [release and recovery instructions](deployment/README.md).
 
-Dependency and code cleanup is complete locally. Database and performance work comes next. Individual moderator accounts and durable history follow. Angular remains deferred.
+Dependency and code cleanup is complete locally. Database and performance work comes next. Individual moderator accounts and durable history follow.

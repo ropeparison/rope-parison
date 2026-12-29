@@ -1,0 +1,618 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f6f8, #14181d);
+  --surface: light-dark(#ffffff, #1e242b);
+  --ink: light-dark(#17202a, #eef2f6);
+  --ink-2: light-dark(#55616e, #a4b0bd);
+  --line: light-dark(#d8dee5, #353e48);
+  --control: light-dark(#7b8794, #75818e);
+  --accent: light-dark(#0b5cad, #8cc3ff);
+  --on-accent: light-dark(#ffffff, #0d2136);
+  --tint: light-dark(#e4effb, #1d3650);
+  --point: light-dark(#257de0, #338ced);
+  --chosen: light-dark(#f47230, #e76624);
+  --tabs: 60px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding: 140px 0 80px;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    16px/1.45 system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: 0;
+}
+h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--accent);
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+dl,
+dd {
+  margin: 0;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.quiet {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+/* Controls are at least 44px tall for touch. Inputs stay at 16px so iOS doesn't zoom. */
+button,
+.button,
+input:not([type='checkbox']),
+select {
+  min-height: 44px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  padding: 0 14px;
+}
+button,
+.button {
+  cursor: pointer;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+button[aria-pressed='true'] {
+  background: var(--tint);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.primary,
+.primary.button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+button.link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 0 6px;
+  text-decoration: underline;
+  font-weight: 400;
+}
+.count {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.35em;
+  border-radius: 1em;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  line-height: 1.4em;
+  text-align: center;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 4px) 16px 4px;
+  background: var(--surface);
+}
+.top a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.brand {
+  font-weight: 750;
+  font-size: 1.15rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+main {
+  display: block;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px calc(var(--tabs) + env(safe-area-inset-bottom) + 24px);
+}
+main > :not(router-outlet) {
+  display: block;
+}
+.message {
+  padding: 48px 0;
+  text-align: center;
+}
+.message > * + * {
+  margin-top: 12px;
+}
+.summary {
+  padding: 10px 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+
+.tabs {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 2;
+  display: flex;
+  height: calc(var(--tabs) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.tabs a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+  text-decoration: none;
+}
+.tabs a.on {
+  color: var(--accent);
+  font-weight: 700;
+}
+.tabs a:focus-visible {
+  outline-offset: -4px;
+}
+.tabs svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filterbar {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 8px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.searchrow {
+  display: flex;
+  gap: 8px;
+}
+.searchrow input {
+  flex: 1;
+  min-width: 0;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 8px -16px 0;
+  padding: 2px 16px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chip {
+  flex: none;
+  border-radius: 22px;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 88dvh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+.sheetbody {
+  padding: 16px;
+  overflow-y: auto;
+}
+.sheetbody > * + * {
+  margin-top: 16px;
+}
+.sheethead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.done {
+  flex: none;
+  margin: 12px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+  min-width: 0;
+}
+.field select {
+  width: 100%;
+  font-weight: 400;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 4px;
+}
+.range {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.range label {
+  display: grid;
+  gap: 2px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.range input {
+  width: 100%;
+  font-size: 1rem;
+}
+.brands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 12px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--accent);
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+li.message {
+  grid-column: 1 / -1;
+}
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  align-content: space-between;
+}
+.card > a {
+  display: grid;
+  min-height: 44px;
+  color: var(--ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.card strong {
+  font-size: 1.125rem;
+  line-height: 1.25;
+}
+.stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
+  gap: 8px;
+}
+.stats dt,
+.stats .test {
+  color: var(--ink-2);
+  font-size: 0.75rem;
+}
+.stats dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.stats .test {
+  font-weight: 400;
+  max-width: 11ch;
+  line-height: 1.25;
+}
+.stats dt {
+  max-width: 14ch;
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+}
+.title h1 {
+  overflow-wrap: anywhere;
+}
+.groups {
+  columns: 320px;
+  column-gap: 12px;
+}
+.groups section {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+}
+.rows > div + div {
+  border-top: 1px solid var(--line);
+}
+.rows dt {
+  color: var(--ink-2);
+}
+.rows dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rows > div:last-child {
+  padding-bottom: 0;
+}
+
+app-compare > h1 {
+  padding: 16px 0 12px;
+}
+.compare {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.compare th,
+.compare td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.compare thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+  box-shadow: 0 1px var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.compare thead .quiet {
+  display: block;
+  font-size: 0.75rem;
+}
+.compare thead .link {
+  padding: 0;
+  font-size: 0.8125rem;
+}
+.compare .rowlabel th {
+  border-top: 1px solid var(--line);
+  padding-bottom: 0;
+  font-size: 0.875rem;
+}
+.compare .rowlabel .quiet {
+  font-size: 0.8125rem;
+}
+.compare td {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.bar {
+  display: block;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--point);
+}
+
+.axes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding-top: 12px;
+}
+.axisname {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.axisname.end {
+  text-align: right;
+}
+.plot {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.plot svg {
+  display: block;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.plot text {
+  fill: var(--ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.plot .grid {
+  stroke: var(--line);
+}
+.plot circle {
+  fill: var(--point);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.plot .chosen {
+  fill: var(--chosen);
+}
+.plot .ring {
+  fill: none;
+  stroke: var(--ink);
+}
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--point);
+}
+.dot.chosen {
+  background: var(--chosen);
+  margin-left: 8px;
+}
+.picked li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+.picked li a {
+  min-height: 44px;
+  display: grid;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--accent);
+}
+.values {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.values th,
+.values td {
+  padding: 8px 6px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.values tbody th {
+  font-weight: 400;
+}
+
+@media (min-width: 760px) {
+  .tabs {
+    position: static;
+    height: auto;
+    padding: 0;
+    justify-content: center;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs a {
+    flex: none;
+    flex-direction: row;
+    gap: 8px;
+    padding: 12px 20px;
+  }
+  app-root {
+    display: flex;
+    flex-direction: column;
+  }
+  .tabs {
+    order: 1;
+  }
+  main {
+    order: 2;
+    width: 100%;
+    padding-bottom: 32px;
+  }
+  .sheet {
+    margin: auto;
+    border-radius: 18px;
+  }
+  .plot,
+  .axisname,
+  .picked {
+    max-width: 720px;
+  }
+}
