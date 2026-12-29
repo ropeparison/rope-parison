@@ -6,9 +6,13 @@ Branch: `major-update`, created from `main`\
 Baseline commit: `4e5659dd81b65fa6605eaa259686f51268c1306f`\
 Scope: original review and resolution plan, with later progress recorded separately. The findings, reproduction evidence and baseline line references below describe the original source unless explicitly marked as progress.
 
-## Current checkpoint — 13 October 2026
+## Current direction
 
-See [the handover](HANDOVER.md) for current branch/publication status, local commands, infrastructure ownership and remaining work. The latest application stage implements the HTTP v1 boundary and generated client (the commit containing this checkpoint), after `006bf6c` (contract baseline), `b161b0a` (forms), `228e0b5` (display) and `9195efc` (ports). **264 C# cases pass with SQL enabled**, plus six generated-client Node cases including live local reads. Release build passes with zero errors; existing Blazor grid/edit form browser smoke checks pass. The routes are registered locally; see [the reference](api/v1/README.md) and [verification](reviews/HTTP_V1_ENDPOINTS.md). Async rope commands and awaited form validation are complete; see [evidence](reviews/ASYNC_WRITES.md). Configurable API rate/concurrency limits are now complete; see [evidence](reviews/API_RATE_LIMITING.md). The Angular read-only pilot is next; individual authorization remains deferred.
+Follow [HANDOVER.md](HANDOVER.md) for the working branch, deployment status and ordered plan. The December application release is live. Infrastructure housekeeping, validation upgrades and UI cleanup are complete, with the cleanup commits still local. Database and performance work comes before individual sign-in and moderation history. Angular remains deferred. The dated checkpoints and phase table below preserve the original review.
+
+## Historical checkpoint — 13 October 2026
+
+See [the handover](HANDOVER.md) for current branch/publication status, local commands, infrastructure ownership and remaining work. The latest application stage implements the HTTP v1 boundary and generated client (the commit containing this checkpoint), after `006bf6c` (contract baseline), `b161b0a` (forms), `228e0b5` (display) and `9195efc` (ports). **264 C# cases pass with SQL enabled**, plus six generated-client Node cases including live local reads. Release build passes with zero errors; existing Blazor grid/edit form browser smoke checks pass. The routes are registered locally; see [the reference](api/v1/README.md) and [verification](reviews/HTTP_V1_ENDPOINTS.md). Async rope commands and awaited form validation are complete; see [evidence](reviews/ASYNC_WRITES.md). Configurable API rate/concurrency limits are now complete; see [evidence](reviews/API_RATE_LIMITING.md). The proposed Angular pilot was subsequently deferred.
 
 | Findings | Current resolution status |
 | --- | --- |
@@ -408,7 +412,7 @@ Terraform adoption is not a database migration or a backup. Keep schema changes 
 
 **Acceptance:** existing owned resources are represented in code/state; an ordinary post-import plan shows no changes; application and database connectivity remain healthy; backend recovery and environment isolation are documented; infrastructure CI produces reviewable plans; the .NET runtime upgrade is a separate visible infrastructure change. No Azure resource creation, import, or apply was performed as part of this review.
 
-## Resolution plan
+## Original resolution plan
 
 **Agreed priority: fix the application issues first, adopt Terraform second, and undertake Angular work afterwards.** The .NET upgrade remains part of the application modernization work. Angular-specific API expansion and front-end implementation follow the fixes and infrastructure work; shared rules and safe application boundaries are established while fixing the current application.
 
