@@ -60,3 +60,5 @@ Set NODE_PATH to the parent node_modules directory if Playwright is installed ou
 ## Computed measurements
 
 SqlComputedMeasurementsTests exercises the checked-in release and rollback scripts on disposable SQL databases. The Edge comparison suite expects the [local migration](../deployment/COMPUTED_MEASUREMENTS.md) and sample rope 1035 with estimated thickness 0.88 mm.
+
+Use UTF-8 or Unicode escapes for unit symbols in C# tests. The area label test uses an explicit escape for the superscript so Linux and Windows runners compare the same text.
