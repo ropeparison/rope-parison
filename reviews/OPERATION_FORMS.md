@@ -30,3 +30,11 @@ No backend algorithms, persistence contracts, schemas, authentication policies o
 ## Next stage
 
 Define separate versioned HTTP read, public-submission and moderator contracts, plus client metadata and their validation/error/concurrency semantics. Keep backend shared-password enforcement until the deferred sign-in stage. Then expose/test the HTTP boundary and generate client types before an Angular pilot. Durable moderation history, synchronous writes, production release preparation and domain/data repair remain open work.
+
+## Validation upgrade after the December release
+
+The four forms now share ValidatedRopeForm and an EditContext message store. FluentValidation 12.2.0 is referenced directly by the app and Logic. Protocol no longer carries a validation dependency. The archived Blazored adapter was removed. The existing command validators still run independently of the UI.
+
+Field changes check individual properties until the first submit. Subsequent edits recheck the form so category-dependent messages follow visible fields. Pending name checks are cancelled on replacement, submit and disposal. A failed lookup blocks submission with a generic retry message.
+
+Release build succeeded. All 318 tests passed with local SQL enabled. Edge verified an empty submission, duplicate-name feedback and correction, duplicate detection on Edit and rendering of Verify and Delete with appropriate local records. No moderation writes were made. Restore identified a separate transitive PKCS dependency advisory through SQL Client.

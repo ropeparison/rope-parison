@@ -1,5 +1,3 @@
-@using RopeParison.Logic.Protocol.Validators
-@inject IRopeService RopeService
 <h3>Add Rope</h3>
 <p>Add new ropes to RopeParison here.</p>
 <details>
@@ -9,9 +7,7 @@
     <p>Add separate dry or eco versions only when their properties differ. Leave unknown sheath percentage and slippage blank.</p>
 </details>
 <hr />
-<EditForm Model="Rope" OnSubmit="HandleSubmit">
-    <FluentValidationValidator @ref="formValidation" Validator="validator" />
-    <ValidationSummary />
+<ValidatedRopeForm Model="Rope" Busy="Busy" Submit="@(() => Submit.InvokeAsync(Rope))" Context="validating">
     <RopeIdentityFields Rope="Rope" CategoryChanged="RefreshMeasurements" Brands="Brands" Categories="Categories" Prefix="add-" Enabled="@(!(Busy || validating))" />
     <RopeMeasurementFields Rope="Rope" Prefix="add-" Enabled="@(!(Busy || validating))" />
     @if (Rope.Category?.Category == Category.Half || Rope.Category?.Category == Category.Twin)
@@ -19,23 +15,9 @@
         <p class="text-warning">Half and twin ropes are often dual certified. Check whether this rope has both ratings before adding it.</p>
     }
     <button type="submit" class="btn btn-primary" disabled="@(Busy || validating)">Add Rope</button>
-</EditForm>
+</ValidatedRopeForm>
 
 @code {
-    private FluentValidationValidator? formValidation;
-    private bool validating;
-    private async Task HandleSubmit()
-    {
-        if (Busy || validating || formValidation == null) return;
-        validating = true;
-        try
-        {
-            if (await formValidation.ValidateAsync()) await Submit.InvokeAsync(Rope);
-        }
-        finally { validating = false; }
-    }
-    private RopeDtoValidator validator = default!;
-    protected override void OnInitialized() => validator = new(RopeService, asynchronousUniqueness: true);
     private void RefreshMeasurements() => StateHasChanged();
     [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
     [Parameter] public List<BrandDto> Brands { get; set; } = new();

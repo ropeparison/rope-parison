@@ -71,7 +71,7 @@ Blazor calls services directly. API limits are process-local and apply to HTTP r
 - HTTP and Blazor rope commands/uniqueness checks now use async I/O; synchronous compatibility methods and maintenance helpers remain. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. The HTTP moderator page preflights/bounds child changes; legacy suggestion-inclusive Blazor reads still bound only parents. Production load/concurrency budgets have not been established.
 - Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. Existing build warnings and legacy measurement-label inconsistencies remain. HTTP v1 routes are live. Integration tests and generated client types are in the repository.
 - [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are live. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The GitHub deployment passed live checks.
-- Replace the archived Blazored validation adapter/move to a supported compatible validation version in a tested stage. Review Community License eligibility and open-source registration separately from key validity.
+- The [validation upgrade](reviews/OPERATION_FORMS.md) is complete locally. Continue the dependency audit and code cleanup. Review Community License eligibility and open-source registration separately from key validity.
 - GitHub application deployment succeeded. See [infrastructure checks](infra/README.md) and [recovery steps](deployment/README.md). A restore rehearsal remains outstanding.
 
 ## Infrastructure ownership and safe continuation
@@ -89,4 +89,4 @@ Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free
 
 ## Prompt for the next chat
 
-> Read HANDOVER.md and confirm the latest branch and release record before starting dependency and code cleanup. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.
+> Read HANDOVER.md and confirm the latest branch and release record before continuing dependency and code cleanup. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.

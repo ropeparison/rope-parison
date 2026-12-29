@@ -1,0 +1,39 @@
+@using RopeParison.Logic.Protocol.Validators
+@inject IRopeService RopeService
+@implements IDisposable
+
+<EditForm EditContext="validation.Context" OnSubmit="HandleSubmit">
+    <ValidationSummary />
+    @ChildContent(validating)
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired] public RopeDto Model { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment<bool> ChildContent { get; set; } = default!;
+    [Parameter, EditorRequired] public EventCallback Submit { get; set; }
+    [Parameter] public bool Busy { get; set; }
+
+    private RopeFormValidation validation = default!;
+    private bool validating;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(validation?.Context.Model, Model)) return;
+        validation?.Dispose();
+        validation = new(Model, new RopeDtoValidator(RopeService, asynchronousUniqueness: true),
+            error => Serilog.Log.Error(error, "Rope form validation failed"));
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (Busy || validating) return;
+        validating = true;
+        try
+        {
+            if (await validation.ValidateAsync() && !Busy) await Submit.InvokeAsync();
+        }
+        finally { validating = false; }
+    }
+
+    public void Dispose() => validation?.Dispose();
+}

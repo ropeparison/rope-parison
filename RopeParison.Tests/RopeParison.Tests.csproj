@@ -20,6 +20,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <None Include="..\api\v1\openapi.json" Link="openapi.v1.snapshot.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="..\RopeParison\Api\*.cs" Link="Api\%(Filename)%(Extension)" />
+    <Compile Include="..\RopeParison\Forms\RopeFormValidation.cs" Link="Forms\RopeFormValidation.cs" />
     <Compile Include="..\RopeParison\Forms\RopeFormDisplay.cs" Link="Forms\RopeFormDisplay.cs" />
     <Compile Include="..\RopeParison\Sharing\*.cs" Link="Sharing\%(Filename)%(Extension)" />
     <Compile Include="..\RopeParison\Display\*.cs" Link="Display\%(Filename)%(Extension)" />
