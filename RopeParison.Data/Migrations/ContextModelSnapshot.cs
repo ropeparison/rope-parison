@@ -163,43 +163,6 @@ namespace RopeParison.Migrations
                         });
                 });
 
-            modelBuilder.Entity("RopeParison.Data.Model.RopeCalculatedParameterSet", b =>
-                {
-                    b.Property<int>("RopeCalculatedParameterSetId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RopeCalculatedParameterSetId"));
-
-                    b.Property<double?>("Area")
-                        .HasColumnType("float");
-
-                    b.Property<double?>("CoreArea")
-                        .HasColumnType("float");
-
-                    b.Property<double?>("CoreDiameter")
-                        .HasColumnType("float");
-
-                    b.Property<double?>("Density")
-                        .HasColumnType("float");
-
-                    b.Property<int>("RopeId")
-                        .HasColumnType("int");
-
-                    b.Property<double?>("SheathArea")
-                        .HasColumnType("float");
-
-                    b.Property<double?>("SheathThickness")
-                        .HasColumnType("float");
-
-                    b.HasKey("RopeCalculatedParameterSetId");
-
-                    b.HasIndex("RopeId")
-                        .IsUnique();
-
-                    b.ToTable("RopeCalculatedParameterSets");
-                });
-
             modelBuilder.Entity("RopeParison.Data.Model.RopeEditSuggestion", b =>
                 {
                     b.Property<int>("RopeEditSuggestionId")
@@ -297,17 +260,6 @@ namespace RopeParison.Migrations
                     b.Navigation("Brand");
                 });
 
-            modelBuilder.Entity("RopeParison.Data.Model.RopeCalculatedParameterSet", b =>
-                {
-                    b.HasOne("RopeParison.Data.Model.Rope", "Rope")
-                        .WithOne("RopeCalculatedParameterSet")
-                        .HasForeignKey("RopeParison.Data.Model.RopeCalculatedParameterSet", "RopeId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Rope");
-                });
-
             modelBuilder.Entity("RopeParison.Data.Model.RopeEditSuggestion", b =>
                 {
                     b.HasOne("RopeParison.Data.Model.Brand", "Brand")
@@ -325,9 +277,6 @@ namespace RopeParison.Migrations
 
             modelBuilder.Entity("RopeParison.Data.Model.Rope", b =>
                 {
-                    b.Navigation("RopeCalculatedParameterSet")
-                        .IsRequired();
-
                     b.Navigation("RopeEditSuggestions");
                 });
 #pragma warning restore 612, 618

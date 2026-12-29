@@ -6,4 +6,4 @@ The October .NET 10 release ZIP matched the recorded SHA-256 and all entries wer
 
 Live read-only checks found 13 OpenAPI paths and about 0.876894 mm for rope 1035, displayed as 0.88 mm. Edge verified a shared scatter chart copied and opened in a fresh context, Back, reset, sheath filtering and malformed-link feedback. No license warning was visible on the checked page. Moderation writes and rollback were not exercised in production.
 
-For rollback pause writers and follow [legacy reconciliation](COMPUTED_MEASUREMENTS.md) before restoring the October .NET 10 application. Keep private packages and pre-release local history out of GitHub.
+The owner has since chosen to fix forward and not support rollback, so the reconciliation script used for this release was retired. Keep private packages and pre-release local history out of GitHub.

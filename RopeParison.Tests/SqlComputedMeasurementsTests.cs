@@ -2,6 +2,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Migrations;
+using RopeParison.Data;
 using RopeParison.Logic.Calculations;
 using RopeParison.Logic.Http.V1;
 using RopeParison.Protocol;
@@ -12,44 +13,59 @@ namespace RopeParison.Tests;
 public sealed partial class SqlApprovalTests
 {
     private const string LegacyBaseline = "20260918143951_GroupedRopeEditSubmissions";
+    private const string ComputedBaseline = "20261229103400_ComputedRopeMeasurements";
 
     private static string Script(string file) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, file));
 
+    private static bool HasLegacyTable(DataContext db) => db.Database
+        .SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM sys.tables WHERE name = 'RopeCalculatedParameterSets'").Single() == 1;
+
     [SqlServerFact]
-    public async Task Manual_upgrade_is_repeatable_and_rollback_reconciles_edits_and_new_rows()
+    public async Task Manual_releases_are_repeatable_and_remove_only_the_stored_calculations()
     {
         using var f = new SqlFixture();
         using var db = f.CreateDbContext();
         Assert.False(db.Database.HasPendingModelChanges());
-        var migrator = db.GetService<IMigrator>();
-        migrator.Migrate(LegacyBaseline);
-        var legacyId = db.RopeCalculatedParameterSets.AsNoTracking().Single().RopeCalculatedParameterSetId;
+        Assert.False(HasLegacyTable(db));
+        SeedReadRows(f, 2);
+        db.GetService<IMigrator>().Migrate(LegacyBaseline);
+        Assert.Equal(3, db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS [Value] FROM dbo.RopeCalculatedParameterSets").Single());
         db.Database.ExecuteSqlRaw("UPDATE dbo.RopeCalculatedParameterSets SET SheathThickness = 2;");
+        var remove = Script("Remove-LegacyCalculations.sql");
+        Assert.Equal(51015, Assert.Throws<SqlException>(() => db.Database.ExecuteSqlRaw(remove)).Number);
+        Assert.True(HasLegacyTable(db));
         var apply = Script("Apply-ComputedMeasurements.sql");
         db.Database.ExecuteSqlRaw(apply);
         db.Database.ExecuteSqlRaw(apply);
+        Assert.Equal(1, V1RopeMapper.Read(await f.Data.GetRopeByIdAsync(f.RopeId)).Calculated.RadialSheathThicknessMm!.Value, 10);
+        db.Database.ExecuteSqlRaw(remove);
+        db.Database.ExecuteSqlRaw(remove);
         Assert.Empty(db.Database.GetPendingMigrations());
-        Assert.Equal(2, db.RopeCalculatedParameterSets.AsNoTracking().Single().SheathThickness);
+        Assert.False(HasLegacyTable(db));
+        Assert.Equal(3, db.Ropes.Count());
+        Assert.Single(db.RopeEditSuggestions);
         var rope = await f.Data.GetRopeByIdAsync(f.RopeId);
-        Assert.Equal(1, V1RopeMapper.Read(rope).Calculated.RadialSheathThicknessMm!.Value, 10);
+        Assert.Equal(1, rope.RopeCalculatedParameterSet.SheathThickness!.Value, 10);
         rope.Diameter = 12;
         rope.RopeCalculatedParameterSet.SheathThickness = 999;
         await f.Data.UpdateRopeAsync(rope);
         Assert.Equal(1.2, (await f.Data.GetRopeByIdAsync(f.RopeId)).RopeCalculatedParameterSet.SheathThickness!.Value, 10);
-        SeedReadRows(f, 2);
-        Assert.Single(db.RopeCalculatedParameterSets.AsNoTracking());
-        var rollback = Script("Reconcile-LegacyMeasurements.sql");
-        db.Database.ExecuteSqlRaw(rollback);
-        db.Database.ExecuteSqlRaw(rollback);
-        var legacy = db.RopeCalculatedParameterSets.AsNoTracking().ToList();
-        Assert.Equal(3, legacy.Count);
-        var original = legacy.Single(r => r.RopeId == f.RopeId);
-        Assert.Equal(legacyId, original.RopeCalculatedParameterSetId);
-        Assert.Equal(1.2, original.SheathThickness!.Value, 10);
-        Assert.Single(legacy, r => r.SheathThickness == null);
-        db.Database.ExecuteSqlRaw("UPDATE dbo.Ropes SET Diameter = 11;");
-        migrator.Migrate(LegacyBaseline);
-        Assert.Equal(1.1, db.RopeCalculatedParameterSets.AsNoTracking().Single(r => r.RopeId == f.RopeId).SheathThickness!.Value, 10);
+    }
+
+    [SqlServerFact]
+    public void Legacy_table_removal_stops_when_another_object_uses_it()
+    {
+        using var f = new SqlFixture();
+        using var db = f.CreateDbContext();
+        db.GetService<IMigrator>().Migrate(ComputedBaseline);
+        db.Database.ExecuteSqlRaw("CREATE VIEW dbo.OtherConsumer AS SELECT RopeId FROM dbo.RopeCalculatedParameterSets;");
+        var remove = Script("Remove-LegacyCalculations.sql");
+        Assert.Equal(51019, Assert.Throws<SqlException>(() => db.Database.ExecuteSqlRaw(remove)).Number);
+        Assert.True(HasLegacyTable(db));
+        Assert.Single(db.Database.GetPendingMigrations());
+        db.Database.ExecuteSqlRaw("DROP VIEW dbo.OtherConsumer;");
+        db.Database.ExecuteSqlRaw(remove);
+        Assert.False(HasLegacyTable(db));
     }
 
     [SqlServerFact]
@@ -61,7 +77,7 @@ public sealed partial class SqlApprovalTests
         db.Database.ExecuteSqlRaw("UPDATE dbo.Ropes SET SheathPercentage = 100;");
         var error = Assert.Throws<SqlException>(() => db.Database.ExecuteSqlRaw(Script("Apply-ComputedMeasurements.sql")));
         Assert.Equal(51011, error.Number);
-        Assert.Single(db.Database.GetPendingMigrations());
+        Assert.Contains(ComputedBaseline, db.Database.GetPendingMigrations());
         db.Database.ExecuteSqlRaw("UPDATE dbo.Ropes SET SheathPercentage = NULL;");
         db.Database.Migrate();
         Assert.Throws<SqlException>(() => db.Database.ExecuteSqlRaw("UPDATE dbo.Ropes SET Diameter = 0;"));
