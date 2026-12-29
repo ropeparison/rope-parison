@@ -6,14 +6,14 @@ Continue in this checkout on **`codex/validation-cleanup`**. Check `git status -
 
 - **Live** — PR #17, `eefa9f8` on remote main, with migration 13. The local main branch is older. Do not merge or publish the earlier private development history.
 - **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) and [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). The last full Release build had zero warnings and errors. All 327 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
-- **Next** — database and performance work. Individual accounts and durable moderation history come afterwards. Keep Blazor Server. Angular is deferred.
+- **Next** — the database and performance stages below are complete locally. Individual accounts and durable moderation history come next. Keep Blazor Server. Angular is deferred.
 
 ## Database and performance plan
 
 1. **Pending edits are bounded (done).** Every read that returns pending edits rejects more than 5,000 changes before loading them. See [behaviour, evidence and open points](reviews/PENDING_EDIT_LIMITS.md). A per-rope cap on new submissions is undecided.
 2. **Synchronous database paths are removed (done).** Live rate limits probably apply to all visitors together, because the app does not read forwarded addresses behind Azure's proxy. Enabling that is a hosting change and needs approval. See [evidence and recommendation](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). Avoid live load tests without approval.
-3. Review legacy calculation table dependencies and the [rollback procedure](deployment/COMPUTED_MEASUREMENTS.md). Keep the table while the October reader is a rollback option. Any removal needs its own migration and recovery plan.
-4. After those stages, revisit [individual authorization](reviews/BACKEND_AUTHORIZATION.md) and [durable decision history](reviews/GROUPED_EDIT_SUBMISSIONS.md). No identity provider has been selected.
+3. **Legacy calculation table reviewed (done).** Keep it while the October release is a rollback option. Any migration 14 also affects the rollback script. See [dependencies and removal steps](reviews/LEGACY_CALCULATION_TABLE.md).
+4. Next, revisit [individual authorization](reviews/BACKEND_AUTHORIZATION.md) and [durable decision history](reviews/GROUPED_EDIT_SUBMISSIONS.md). No identity provider has been selected.
 
 ## Intent and working agreement
 
@@ -94,4 +94,4 @@ Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free
 
 ## Prompt for the next chat
 
-> Read HANDOVER.md in the existing checkout on `codex/validation-cleanup`. Start with the bounded pending-edit reads. Use local SQL only. Run the full SQL-enabled suite and relevant browser checks, update documentation and commit locally after each stage. Keep CLAUDE.md untracked and private artifacts untouched. No push, merge, deployment or cloud changes.
+> Read HANDOVER.md in the existing checkout on `codex/validation-cleanup`. The database and performance stages are complete. Start with the open decisions in the plan above. Use local SQL only. Run the full SQL-enabled suite and relevant browser checks, update documentation and commit locally after each stage. Keep CLAUDE.md untracked and private artifacts untouched. No push, merge, deployment or cloud changes.
