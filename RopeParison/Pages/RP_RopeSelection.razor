@@ -1,3 +1,5 @@
+@inject IRopeService ropeService
+@inject IBrandService brandService
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq
@@ -94,10 +96,6 @@ else
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
-    [Inject]
-    private IRopeService ropeService { get; set; }
-    [Inject]
-    private IBrandService brandService { get; set; }
     //-----------------------------------------------
     //ServicesEND
     //-----------------------------------------------

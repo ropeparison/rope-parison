@@ -83,3 +83,9 @@ Table columns have explicit widths so measurement headings wrap at words. Wider 
 The sidebar pushes a persistent content wrapper. Only its child changes on history or view navigation. A ResizeObserver on each chart requests a Syncfusion resize when the plotted width differs from its container. Plot labels show rope names, with diameter available in the tooltip.
 
 The Release build passed with 25 warnings and zero errors. All 310 C# cases passed, including 50 isolated SQL tests. The generated client matched 30 schemas and 13 operations, TypeScript compiled and all six Node tests passed including local reads. Edge checked sharing, filters, history, chart width after opening and closing Options, selection retention, sheath URL values, mobile horizontal scrolling and card label wrapping. Desktop and phone viewport checks used local data. No live writes or deployment.
+
+## Local cleanup after the December deployment
+
+Removed the unused RopeGrid component and the /testAdd demo. The active Ropes grid and RopeGridAdaptor remain. The separate /ropeList page uses native details and summary for column visibility. Its dropdown was the last use of Bootstrap 4 JavaScript. The host no longer requests that script, jQuery or Popper. Bootstrap 5 CSS and Syncfusion assets remain. LibMan now requests only the Bootstrap stylesheets and their maps.
+
+The non-incremental Release build reported zero warnings and errors. All 318 tests passed with SQL enabled. Edge verified comparisons, mobile navigation and forms. The comparison suite now also checks paging, keyboard access to column visibility, the absence of the legacy script tags and the missing demo route. No production changes.

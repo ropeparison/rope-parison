@@ -25,8 +25,8 @@
     [Parameter]
     public bool numericOnly { get; set; }
 
-    [Parameter]
-    public string initialValue { get; set; }
+    [Parameter, EditorRequired]
+    public string initialValue { get; set; } = string.Empty;
 
     [Parameter]
     public EventCallback<RopePropertyInformationDto> AttributeSelectionChanged { get; set; }

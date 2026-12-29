@@ -125,9 +125,9 @@ public sealed partial class SqlApprovalTests
         SeedReadRows(f, 5);
         var filter = new RopeFilterADto { IncludeUnverified = true };
         var page = await f.Data.GetRopesPageAsync(filter, new() { Sorts = new() { new("Category.DisplayName") } });
-        Assert.Equal(page.Items.OrderBy(r => r.Category.DisplayName).Select(r => r.Category.DisplayName), page.Items.Select(r => r.Category.DisplayName));
+        Assert.Equal(page.Items.OrderBy(r => r.Category?.DisplayName).Select(r => r.Category?.DisplayName), page.Items.Select(r => r.Category?.DisplayName));
         var halfTwin = await f.Data.GetRopesPageAsync(filter, new() { Filters = new() { new() { Field = "Category.DisplayName", Value = "Half and Twin" } } });
-        Assert.Equal(Category.HalfTwin, Assert.Single(halfTwin.Items).Category.Category);
+        Assert.Equal(Category.HalfTwin, Assert.Single(halfTwin.Items).Category?.Category);
     }
 
     [SqlServerFact]

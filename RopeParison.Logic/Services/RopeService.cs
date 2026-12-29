@@ -134,6 +134,8 @@ namespace RopeParison.Logic.Services
 
             var changes = new List<RopeEditSuggestionDto>();
             if (rope.Name != ropeEdit.Name) { rES.Name = ropeEdit.Name; rES.RopeProperty = RopeProperty.Name; changes.Add(rES); rES = new RopeEditSuggestionDto(); }
+            ArgumentNullException.ThrowIfNull(rope.Brand);
+            ArgumentNullException.ThrowIfNull(ropeEdit.Brand);
             if (rope.Brand.BrandId != ropeEdit.Brand.BrandId) { rES.BrandId = ropeEdit.Brand.BrandId; rES.RopeProperty = RopeProperty.Brand; changes.Add(rES); rES = new RopeEditSuggestionDto(); }
             if (rope.Category?.Category != ropeEdit.Category?.Category) { rES.Category = ropeEdit.Category; rES.RopeProperty = RopeProperty.Category; changes.Add(rES); rES = new RopeEditSuggestionDto(); }
 

@@ -208,6 +208,23 @@ async function run(browser) {
     assert.ok(await page.locator('header').evaluate(el => el.scrollWidth <= 320 && el.offsetHeight < 65));
     assert.deepEqual(issues, []);
     console.log('PASS mobile navigation');
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(base + '/ropeList', { waitUntil: 'domcontentloaded' });
+    await page.locator('tbody tr').nth(5).waitFor();
+    assert.equal(await page.locator('script[src*="jquery"], script[src*="popper"], script[src*="bootstrap"]').count(), 0);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    await page.getByText(/Page 2/).waitFor();
+    const columns = page.locator('summary').filter({ hasText: 'Column Visibility' });
+    await columns.press('Enter');
+    await page.locator('input[id="RopeId"]').check();
+    await page.locator('th').filter({ hasText: 'Rope ID' }).waitFor();
+    await columns.click();
+    assert.equal(await page.locator('input[id="RopeId"]').isVisible(), false);
+    await page.goto(base + '/testAdd', { waitUntil: 'domcontentloaded' });
+    await page.getByText(/nothing at this address/).waitFor();
+    assert.deepEqual(issues, []);
+    console.log('PASS legacy list paging, keyboard column control and demo removal');
 }
 
 (async () => {

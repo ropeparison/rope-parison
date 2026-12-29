@@ -11,7 +11,7 @@ namespace RopeParison.Data.Model
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();
         public string? Name { get; set; }
         public int BrandId { get; set; }
-        public virtual Brand Brand { get; set; }
+        public virtual Brand Brand { get; set; } = null!; // Required navigation populated by EF.
         public Category Category { get; set; }
 
         public double Diameter { get; set; }

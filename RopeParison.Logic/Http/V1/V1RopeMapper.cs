@@ -8,6 +8,8 @@ public static class V1RopeMapper
 {
     public static RopeResponse Read(RopeDto rope)
     {
+        ArgumentNullException.ThrowIfNull(rope.Brand);
+        ArgumentNullException.ThrowIfNull(rope.Category);
         var c = rope.RopeCalculatedParameterSet;
         return new(rope.RopeId, VersionToken.Encode(rope.RowVersion), new(rope.Brand.BrandId, rope.Brand.Name ?? ""), rope.Verified,
             new RopeReadValues

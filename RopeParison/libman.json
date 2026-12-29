@@ -4,11 +4,8 @@
   "libraries": [
     {
       "library": "bootstrap@5.3.0",
-      "destination": "wwwroot/lib/bootstrap/"
-    },
-    {
-      "library": "popper.js@2.11.8",
-      "destination": "wwwroot/lib/popper.js/"
+      "destination": "wwwroot/lib/bootstrap/",
+      "files": [ "css/bootstrap.css", "css/bootstrap.css.map", "css/bootstrap.min.css", "css/bootstrap.min.css.map" ]
     }
   ]
 }

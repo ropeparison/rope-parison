@@ -17,13 +17,14 @@ public sealed class RopeFormDisplayTests
         Assert.Equal(current.RowVersion, proposal.RowVersion);
         Assert.Equal(current.RopeEditSuggestions[0].SubmissionId, proposal.RopeEditSuggestions[0].SubmissionId);
         proposal.RowVersion[0] = 8;
+        Assert.NotNull(proposal.Brand);
         proposal.Brand.Name = "Proposed brand";
         proposal.Category = Category.Twin.ToDto();
         proposal.RopeEditSuggestions[0].Name = "Changed draft";
         proposal.RopeCalculatedParameterSet.Area = 123;
         Assert.Equal(1, current.RowVersion[0]);
-        Assert.Equal("Test brand", current.Brand.Name);
-        Assert.Equal(Category.Single, current.Category.Category);
+        Assert.Equal("Test brand", current.Brand?.Name);
+        Assert.Equal(Category.Single, current.Category?.Category);
         Assert.Equal("Pending", current.RopeEditSuggestions[0].Name);
         Assert.NotEqual(123, current.RopeCalculatedParameterSet.Area);
     }

@@ -53,6 +53,7 @@ public sealed class CategoryPolicyTests
         Assert.False(new CategoryService().Has_DropsBeforeBreak80kgOneStrand(null!));
         Assert.False(CategoryRules.Supports((Category)999, RopeProperty.ImpactForce80kgOneStrand));
         var rope = TestFixture.Rope();
+        Assert.NotNull(rope.Category);
         rope.Category.Category = (Category)999;
         Assert.Contains(new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).Errors, e => e.PropertyName == "Category");
     }

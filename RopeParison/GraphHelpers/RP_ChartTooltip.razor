@@ -1,8 +1,7 @@
 ﻿<ChartTooltipSettings Enable="true">
     <Template>
         @{
-            var data = context as ChartTooltipInfo;
-            var displayDataStr = data.Text;
+            var displayDataStr = (context as ChartTooltipInfo)?.Text;
             @if (displayDataStr != null)
             {
                 var displayData = PointData.GetPointData(displayDataStr);

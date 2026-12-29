@@ -12,8 +12,8 @@ public sealed class ReadBoundaryTests
     [Fact]
     public void Grid_choices_preserve_nested_brand_and_category_paths()
     {
-        Assert.Equal("Test brand", GridChoiceRows.Create("Brand.Name", "Test brand").Brand.Name);
-        Assert.Equal("Half and Twin", GridChoiceRows.Create("Category.DisplayName", "Half and Twin").Category.DisplayName);
+        Assert.Equal("Test brand", GridChoiceRows.Create("Brand.Name", "Test brand").Brand?.Name);
+        Assert.Equal("Half and Twin", GridChoiceRows.Create("Category.DisplayName", "Half and Twin").Category?.DisplayName);
     }
 
     [Fact]

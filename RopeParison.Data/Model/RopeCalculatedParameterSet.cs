@@ -17,7 +17,7 @@ namespace RopeParison.Data.Model
         public double? Density { get; set; }
 
         public int RopeId { get; set; }
-        public virtual Rope Rope { get; set; }
+        public virtual Rope Rope { get; set; } = null!; // Required navigation populated by EF.
         
     }
 }

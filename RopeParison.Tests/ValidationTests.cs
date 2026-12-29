@@ -77,6 +77,7 @@ public class ValidationTests
     public void Drop_count_rules_follow_category(RopeParison.Protocol.Category category, string requiredField)
     {
         var rope = TestFixture.Rope();
+        Assert.NotNull(rope.Category);
         rope.Category.Category = category;
         var errors = new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).Errors;
         Assert.Contains(errors, e => e.PropertyName == requiredField);

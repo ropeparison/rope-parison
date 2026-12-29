@@ -5,8 +5,8 @@ namespace RopeParison.Protocol
         public int RopeId { get; set; }
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();
         public string? Name { get; set; }
-        public virtual BrandDto Brand { get; set; }
-        public CategoryDto Category { get; set; }
+        public virtual BrandDto? Brand { get; set; }
+        public CategoryDto? Category { get; set; }
 
         public double Diameter { get; set; }
         public double MassPerUnitLength { get; set; }
