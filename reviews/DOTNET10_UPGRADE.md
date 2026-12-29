@@ -59,3 +59,9 @@ At the upgrade checkpoint, the GitHub workflow read `global.json`, ran the passi
 - [EF Core 10 breaking changes](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/breaking-changes)
 - [Syncfusion version compatibility](https://blazor.syncfusion.com/documentation/common/how-to/version-compatibility)
 - [Blazored.FluentValidation maintenance notice](https://github.com/Blazored/FluentValidation)
+
+## Local dependency cleanup after the December release
+
+FluentValidation 12.2.0 replaced the 11.x dependency and archived adapter. See [form checks](OPERATION_FORMS.md). Restore flagged System.Security.Cryptography.Pkcs 9.0.11 through SQL Client. Updating the EF Core packages together to 10.0.16 resolved Microsoft.Data.SqlClient 6.1.8 and System.Security.Cryptography.Pkcs 10.0.13. No runtime installation, schema change or deployment was performed.
+
+The solution built with 28 warnings and no errors. The deployment Inspector built cleanly. NuGet reported no known vulnerable packages including transitive dependencies in the solution and Inspector. All 318 SQL-enabled tests passed, including the EF model check. Local Edge checks passed for all four form routes and the API returned the expected calculated thickness for rope 1035.
