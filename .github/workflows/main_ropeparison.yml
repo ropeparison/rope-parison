@@ -4,6 +4,8 @@
 name: Build and deploy ASP.Net Core app to Azure Web App - ropeparison
 
 on:
+  pull_request:
+    branches: [main]
   push:
     branches:
       - main
@@ -13,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ropeparison-production
+  group: ropeparison-${{ github.event.pull_request.number || 'production' }}
   cancel-in-progress: false
 
 jobs:
@@ -22,6 +24,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Test infrastructure helpers and deployment guards offline
         shell: pwsh
@@ -38,10 +42,33 @@ jobs:
       - name: Test regression suite
         run: dotnet test RopeParison.Tests/RopeParison.Tests.csproj --configuration Release --no-build
 
+      - name: Verify generated HTTP client files
+        run: python3 api/v1/generate_client.py --check
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+
+      - name: Check and test generated TypeScript client
+        working-directory: api/v1/client
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm check
+          pnpm test
+
       - name: dotnet publish
         run: dotnet publish RopeParison/RopeParison.csproj -c Release -o ${{env.DOTNET_ROOT}}/myapp
 
+      - name: Remove source connection and password defaults from published configuration
+        shell: pwsh
+        run: ./deployment/Protect-PublishedConfiguration.ps1 -PublishDirectory "${{env.DOTNET_ROOT}}/myapp"
+
       - name: Upload artifact for deployment job
+        if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: .net-app

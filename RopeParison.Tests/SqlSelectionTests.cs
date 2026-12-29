@@ -6,19 +6,19 @@ namespace RopeParison.Tests;
 public sealed partial class SqlApprovalTests
 {
     [SqlServerFact]
-    public void Omitted_filters_are_unrestricted_but_explicit_empty_selections_match_nothing()
+    public async Task Omitted_filters_are_unrestricted_but_explicit_empty_selections_match_nothing()
     {
         using var f = new SqlFixture();
-        Assert.Single(f.Service.GetRopes_FilteredA(new()));
-        Assert.Empty(f.Service.GetRopes_FilteredA(new() { Categorys = new() }));
-        Assert.Empty(f.Service.GetRopes_FilteredA(new() { RopeIds = new() }));
-        Assert.Single(f.Service.GetRopes_FilteredA(new() { BrandIds = new() }));
-        Assert.Single(f.Service.GetRopes_FilteredA(new() { Categorys = new() { Category.Single } }));
-        Assert.Single(f.Service.GetRopes_FilteredA(new() { RopeIds = new() { f.RopeId } }));
+        Assert.Single((await f.Service.GetRopes_FilteredAAsync(new())));
+        Assert.Empty((await f.Service.GetRopes_FilteredAAsync(new() { Categorys = new() })));
+        Assert.Empty((await f.Service.GetRopes_FilteredAAsync(new() { RopeIds = new() })));
+        Assert.Single((await f.Service.GetRopes_FilteredAAsync(new() { BrandIds = new() })));
+        Assert.Single((await f.Service.GetRopes_FilteredAAsync(new() { Categorys = new() { Category.Single } })));
+        Assert.Single((await f.Service.GetRopes_FilteredAAsync(new() { RopeIds = new() { f.RopeId } })));
     }
 
     [SqlServerFact]
-    public void Explicit_rope_selection_cannot_bypass_verification_filter()
+    public async Task Explicit_rope_selection_cannot_bypass_verification_filter()
     {
         using var f = new SqlFixture();
         using (var db = f.CreateDbContext())
@@ -27,10 +27,10 @@ public sealed partial class SqlApprovalTests
             db.SaveChanges();
         }
         var filter = new RopeFilterADto { RopeIds = new() { f.RopeId } };
-        Assert.Empty(f.Service.GetRopes_FilteredA(filter));
+        Assert.Empty((await f.Service.GetRopes_FilteredAAsync(filter)));
         filter.IncludeUnverified = true;
-        Assert.Single(f.Service.GetRopes_FilteredA(filter));
+        Assert.Single((await f.Service.GetRopes_FilteredAAsync(filter)));
         filter.RopeIds.Clear();
-        Assert.Empty(f.Service.GetRopes_FilteredA(filter));
+        Assert.Empty((await f.Service.GetRopes_FilteredAAsync(filter)));
     }
 }

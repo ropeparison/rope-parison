@@ -1,9 +1,8 @@
-﻿using FluentValidation;
+using FluentValidation;
 using RopeParison.Protocol;
 using RopeParison.Logic.Protocol.Extensions;
 using RopeParison.Logic.Services;
 using System;
-using RopeParison.Data.Services;
 
 namespace RopeParison.Logic.Protocol.Validators
 {
@@ -11,15 +10,19 @@ namespace RopeParison.Logic.Protocol.Validators
     {
         private IRopeService _ropeService;
 
-        public RopeDtoValidator(IRopeService ropeService)
+        public RopeDtoValidator(IRopeService ropeService, bool asynchronousUniqueness = false)
         {
             _ropeService = ropeService;
 
             RuleFor(p => p.Name).NotEmpty().WithMessage(MustBeSpecified("Name"));
             RuleFor(p => p.Name).MaximumLength(150).WithMessage("Name cannot be longer than 150 characters.");
-            RuleFor(p => p.Name).Must((rope, name) => _ropeService.IsRopeNameUnique(rope.RopeId, name!))
-                .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
-            
+            if (asynchronousUniqueness)
+                RuleFor(p => p.Name).MustAsync((rope, name, token) => _ropeService.IsRopeNameUniqueAsync(rope.RopeId, name!, token))
+                    .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
+            else
+                RuleFor(p => p.Name).Must((rope, name) => _ropeService.IsRopeNameUnique(rope.RopeId, name!))
+                    .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
+
             RuleFor(p => p.Brand).NotEmpty().WithMessage(MustBeSpecified("Brand"));
             RuleFor(p => p.Brand).Must(b => b == null || b.BrandId > 0).WithMessage("Select a valid brand.");
 
@@ -47,11 +50,11 @@ namespace RopeParison.Logic.Protocol.Validators
             RuleFor(p => p.DynamicElongation80kgOneStrand).Must(FiniteOrAbsent).When(p => p.Has_DynamicElongation80kgOneStrand());
             RuleFor(p => p.DynamicElongation80kgTwoStrand).Must(FiniteOrAbsent).When(p => p.Has_DynamicElongation80kgTwoStrand());
             RuleFor(p => p.DropsBeforeBreak55kgOneStrand).NotNull().GreaterThan(0)
-                .When(p => p.Category?.Category is Category.Half or Category.HalfTwin or Category.Triple);
+                .When(p => p.Has_DropsBeforeBreak55kgOneStrand());
             RuleFor(p => p.DropsBeforeBreak80kgOneStrand).NotNull().GreaterThan(0)
-                .When(p => p.Category?.Category is Category.Single or Category.Triple);
+                .When(p => p.Has_DropsBeforeBreak80kgOneStrand());
             RuleFor(p => p.DropsBeforeBreak80kgTwoStrand).NotNull().GreaterThan(0)
-                .When(p => p.Category?.Category is Category.Twin or Category.HalfTwin or Category.Triple);
+                .When(p => p.Has_DropsBeforeBreak80kgTwoStrand());
 
             RuleFor(p => p.ImpactForce55kgOneStrand).NotEmpty().WithMessage(MustBeSpecified("Impact Force (55kg, One Strand)"))
                 .When(p => p.Has_ImpactForce55kgOneStrand());

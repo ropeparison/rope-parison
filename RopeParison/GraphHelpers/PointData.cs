@@ -1,4 +1,4 @@
-﻿using RopeParison.Protocol;
+using RopeParison.Protocol;
 using System.Text.Json;
 
 namespace RopeParison.GraphHelpers
@@ -24,30 +24,6 @@ namespace RopeParison.GraphHelpers
         public string? BubbleSizeUnit { get; set; }
 
         public PointData() { }
-
-        public PointData(bool isBubble, RopeDto rope, RopePropertyInformationDto xRoPrIn, RopePropertyInformationDto yRoPrIn, RopePropertyInformationDto bubbleRoPrIn)
-        {
-            Name = rope.Name;
-            Diameter = rope.Diameter.ToString("N1");
-            BrandName = rope.Brand.Name;
-
-            XAxisName = xRoPrIn.Name;
-            XAxisValue = rope.XString;
-            XAxisUnit = xRoPrIn.Unit;
-
-            YAxisName = yRoPrIn.Name;
-            YAxisValue = rope.YString;
-            YAxisUnit = yRoPrIn.Unit;
-
-            IsBubble = isBubble;
-
-            if (isBubble)
-            {
-                BubbleSizeName = bubbleRoPrIn.Name;
-                BubbleSizeValue = rope.BubbleSizeString;
-                BubbleSizeUnit = bubbleRoPrIn.Unit;
-            }
-        }
 
         public static PointData GetPointData(string pointDataString)
         {

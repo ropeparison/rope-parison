@@ -1,0 +1,21 @@
+{
+  "selection": {
+    "categories": [
+      "single"
+    ],
+    "includeUnverified": false,
+    "diameterMinMm": 8,
+    "diameterMaxMm": 11
+  },
+  "skip": 0,
+  "take": 50,
+  "sorts": [
+    {
+      "field": "diameterMm",
+      "descending": true
+    },
+    {
+      "field": "name"
+    }
+  ]
+}

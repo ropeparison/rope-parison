@@ -1,70 +1,56 @@
-.page {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-}
-
-main {
-    flex: 1;
-}
-
-.sidebar {
-    background-image: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 70%);
-}
-
-.top-row {
-    background-color: #f7f7f7;
-    border-bottom: 1px solid #d6d5d5;
-    justify-content: flex-end;
-    height: 3.5rem;
+.site-header {
     display: flex;
     align-items: center;
+    gap: 1rem;
+    padding: 0 1.5rem;
+    min-height: 3.6rem;
+    border-bottom: 1px solid #dce3ea;
+    background: white;
+    color: #34485e;
 }
-
-    .top-row ::deep a, .top-row .btn-link {
-        white-space: nowrap;
-        margin-left: 1.5rem;
-    }
-
-    .top-row a:first-child {
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-
-@media (max-width: 640.98px) {
-    .top-row:not(.auth) {
-        display: none;
-    }
-
-    .top-row.auth {
-        justify-content: space-between;
-    }
-
-    .top-row a, .top-row .btn-link {
-        margin-left: 0;
-    }
+.brand {
+    color: #163656;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+    margin-right: auto;
 }
-
-@media (min-width: 641px) {
-    .page {
-        flex-direction: row;
-    }
-
-    .sidebar {
-        width: 250px;
-        height: 100vh;
-        position: sticky;
-        top: 0;
-    }
-
-    .top-row {
-        position: sticky;
-        top: 0;
-        z-index: 1;
-    }
-
-    .top-row, article {
-        padding-left: 2rem !important;
-        padding-right: 1.5rem !important;
-    }
+.site-menu {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    border: none;
+    padding: .5rem;
+    background: transparent;
+    color: inherit;
+    font-size: .9rem;
+    border-radius: .4rem;
+}
+#site-links {
+    inset: 3.3rem 1rem auto auto;
+    margin: 0;
+    padding: .4rem;
+    border: 1px solid #dce3ea;
+    border-radius: .6rem;
+    box-shadow: 0 8px 24px #16365624;
+}
+#site-links a {
+    display: block;
+    padding: .6rem .8rem;
+    color: #213a50;
+    text-decoration: none;
+    border-radius: .35rem;
+    font-size: .9rem;
+}
+#site-links hr { margin: .3rem 0; }
+.site-menu:hover, #site-links a:hover { background: #eef4fa; }
+main { padding-inline: 1.5rem; }
+@media (max-width: 850px) {
+    .site-header { padding: .4rem .75rem; gap: .4rem; }
+    .brand { font-size: 1rem; }
+    main { padding-inline: .65rem; }
+}
+@media (max-width: 370px) {
+    .site-menu span { display: none; }
+    .site-header { padding-inline: .45rem; gap: .25rem; }
 }

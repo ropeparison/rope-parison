@@ -63,7 +63,7 @@ public class AuthorizationTests
     {
         var data = new RecordingRopeDataService();
         var passwords = new PasswordService(new PasswordSecurityServiceSettingsBased(new ConfigurationBuilder().Build()));
-        var service = new RopeService(data, new CategoryService(new RopeParison.Data.Services.CategoryDataService(null!)), passwords);
+        var service = new RopeService(data, new CategoryService(), passwords);
         foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject" })
             Assert.Throws<UnauthorizedAccessException>(() => Invoke(service, operation, "anything"));
         Assert.Empty(data.Calls);

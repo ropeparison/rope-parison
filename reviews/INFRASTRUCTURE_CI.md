@@ -18,7 +18,7 @@ Permissions are limited to `contents: read`; checkout does not persist credentia
 - Workflow YAML, event/branch triggers, permission limits, pinned tool setup and entry-point wiring passed local checks. The embedded version step parsed and produced exactly `version=1.16.5`.
 - A failed Terraform validation was injected to verify the check stops immediately, retains existing metadata and restores the caller's `TF_DATA_DIR` on failure.
 - The entry point was also verified in the actual checkout, with production backend metadata and provider lock files checked for unchanged contents.
-- Verification was local Windows/PowerShell 7 execution. GitHub's Ubuntu runner execution remains pending until the branch is pushed; no workflow run was dispatched here.
+- Initial verification was local Windows/PowerShell 7 execution. After the subsequent authorized infrastructure push and Linux lock correction, credential-free GitHub CI passed in [run 38280291954](https://github.com/ropeparison/rope-parison/actions/runs/38280291954). This does not verify the separate credentialed manual workflow/OIDC path or the unpushed application stages.
 
 No Azure resource/state changes, SQL migrations or application deployments are part of this stage. Existing application tests were not repeated because application code did not change. The stage is committed locally after verification; unrelated `CLAUDE.md` and private artifacts remain excluded.
 
@@ -26,7 +26,7 @@ No Azure resource/state changes, SQL migrations or application deployments are p
 
 The first push to `major-update` started [run 38278280605](https://github.com/ropeparison/rope-parison/actions/runs/38278280605). Setup and provider installation succeeded, but Ubuntu validation failed because the readonly lock file contained only the Windows unpacked-package (`h1`) checksum. Signed archive (`zh`) checksums were present, but Terraform could not persist the Linux package checksum during readonly initialization and subsequent validation rejected the installed Linux package.
 
-Both modules were relocked using the origin registry and `terraform providers lock -platform=windows_amd64 -platform=linux_amd64`. Terraform verified both packages as signed by HashiCorp. The change adds one Linux `h1` checksum to each lock file; AzureRM remains 4.81.0, version constraints/archive hashes are unchanged, and production backend metadata is unchanged. Readonly initialization and checksum verification remain enabled. The follow-up push reruns the real Ubuntu check; its result is recorded in GitHub Actions.
+Both modules were relocked using the origin registry and `terraform providers lock -platform=windows_amd64 -platform=linux_amd64`. Terraform verified both packages as signed by HashiCorp. The change adds one Linux `h1` checksum to each lock file; AzureRM remains 4.81.0, version constraints/archive hashes are unchanged, and production backend metadata is unchanged. Readonly initialization and checksum verification remain enabled. The authorized follow-up push passed the real Ubuntu check in [run 38280291954](https://github.com/ropeparison/rope-parison/actions/runs/38280291954).
 
 For future provider changes, refresh both modules' locks for Windows and Linux before committing. See [HashiCorp's platform-aware provider lock command](https://developer.hashicorp.com/terraform/cli/commands/providers/lock).
 

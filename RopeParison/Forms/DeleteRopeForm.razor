@@ -1,0 +1,29 @@
+@using RopeParison.Logic.Protocol.Validators
+@inject IRopeService RopeService
+<h3>Delete Rope</h3>
+<RopeDetails Rope="Rope" />
+<EditForm Model="Rope" OnSubmit="HandleSubmit">
+    <FluentValidationValidator @ref="formValidation" Validator="validator" />
+    <ValidationSummary />
+    <button type="submit" class="btn btn-danger" disabled="@(Busy || validating)">Delete Rope</button>
+</EditForm>
+
+@code {
+    private FluentValidationValidator? formValidation;
+    private bool validating;
+    private async Task HandleSubmit()
+    {
+        if (Busy || validating || formValidation == null) return;
+        validating = true;
+        try
+        {
+            if (await formValidation.ValidateAsync()) await Submit.InvokeAsync();
+        }
+        finally { validating = false; }
+    }
+    private RopeDtoValidator validator = default!;
+    protected override void OnInitialized() => validator = new(RopeService, asynchronousUniqueness: true);
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback Submit { get; set; }
+}

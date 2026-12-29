@@ -1,45 +1,11 @@
-﻿@page "/bubble"
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq
 @using RopeParison.GraphHelpers
-@using RopeParison.SidebarHelpers
+@using Microsoft.AspNetCore.Components.Sections
 
 
-<SfMediaQuery @ref="mediaQuery" @bind-ActiveBreakPoint="activeBreakpoint"></SfMediaQuery>
-@if (activeBreakpoint == "Small")
-{
-    isSmall = true;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetChartSettings(isInit);
-}
-//else if (activeBreakpoint == "Medium")
-else
-{
-    isSmall = false;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetChartSettings(isInit);
-}
-
-<SfSidebar class="default-sidebar sidebar-width"
-    Width="250px"
-    Target=".maincontent"
-    CloseOnDocumentClick="@sidebarCloseOnDocumentClick"
-    EnableGestures="@sidebarEnableGestures"
-    ShowBackdrop="@sidebarShowBackdrop"
-    Type="@sidebarType"
-    @bind-IsOpen="sidebarOpen"
-    Changed="() => sidebarService.SidebarSetToggleText(out sidebarToggleText, sidebarOpen, hideOptionsText, showOptionsText)">
-        
-    <ChildContent>
-
-        <div class="title-header">
-            <div class="inline-element">Options </div>
-            <SfButton CssClass="right e-flat e-round" @onclick="() => sidebarService.CloseSidebar(out sidebarOpen)" IconCss="fa-solid fa-xmark"></SfButton>
-        </div>
-
+<SectionContent SectionName="comparison-options">
         <RP_RopeSelection RopeSelectionChanged="@OnRopeSelectionChanged"></RP_RopeSelection>
 
         <div class="h5">
@@ -49,24 +15,20 @@ else
         <RP_AttributePicker AttributeSelectionChanged="OnChartXAxisAttributeChanged" initialValue="@chartXAxisRoPrIn.LogicalName" numericOnly="false"></RP_AttributePicker>
         <label class="sidebar-subheader sidebar-label">Y Axis</label>
         <RP_AttributePicker AttributeSelectionChanged="OnChartYAxisAttributeChanged" initialValue="@chartYAxisRoPrIn.LogicalName" numericOnly="true"></RP_AttributePicker>
-        <label class="sidebar-subheader sidebar-label">Bubble</label>
+        <label class="sidebar-subheader sidebar-label">Bubble size</label>
         <RP_AttributePicker AttributeSelectionChanged="OnChartBubbleSizeAttributeChanged" initialValue="@chartBubbleSizeRoPrIn.LogicalName" numericOnly="true"></RP_AttributePicker>
 
         <RP_DisplayOptions DisplayOptionsChanged="OnDisplayOptionsChanged" initialValue="@displayOptions"></RP_DisplayOptions>
-    </ChildContent>
-</SfSidebar>
+</SectionContent>
 
-<div class="maincontent">
-    <div><!--This div seems pointless, but is the only way so far to make the sidebar push feature succesfully push all content in the target div. It only seems to push the first div inside the target div.-->
-        <div>
-            <h3 class="inline-element">Bubble</h3>            
-            <SfButton IsToggle="true" @onclick="() => sidebarService.SidebarToggleOpen(ref sidebarOpen)" CssClass="right e-flat" IsPrimary="true" Content="@sidebarToggleText"></SfButton>
+<div>
+    <div>
+        <div class="comparison-title">
+            <h3>Bubble</h3>
         </div>
 
-        <div class="grid-dimensions">
-            @if (chartDisplay)
-            {
-                <SfChart Width="90%">
+        <comparison-chart class="grid-dimensions">
+                <SfChart @key="chartRevision" Width="100%" Height="100%">
                     <RP_ChartTooltip></RP_ChartTooltip>
 
                     <ChartAxes>
@@ -81,6 +43,7 @@ else
                         {
                             <ChartSeries Type="ChartSeriesType.Bubble"
                                 DataSource=@series.DataSource
+                                TooltipMappingName="@nameof(ChartPoint.InformationText)"
                                 Name="@series.Name"
                                 XName=@series.XName
                                 YName=@series.YName
@@ -97,38 +60,23 @@ else
 
                     <ChartLegendSettings Visible="true" Position="LegendPosition.Top" />
                 </SfChart>
-            }
-            
-        </div>
+        </comparison-chart>
 
-        <div>
-            @if (!isSmall)
-            {
-                <p></p>
-            }
-            else
-            {
-                <p></p>
-            }
-        </div>
     </div>
 </div>
 
 @code {
+    [CascadingParameter] public RopeParison.Sharing.ComparisonSession Share { get; set; } = default!;
+
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
     [Inject]
     private IGraphService graphService { get; set; }
-    [Inject]
-    private ISidebarService sidebarService { get; set; }
     //-----------------------------------------------
     //ServicesEND
     //-----------------------------------------------
 
-    SfMediaQuery mediaQuery = new SfMediaQuery();
-    private string activeBreakpoint = "";
-    private bool isSmall = false; //mobile
 
     //-------------------------------------------------------------
     //Data
@@ -141,7 +89,7 @@ else
     //---------------------------------------------------------------------------------
     //Chart
     //---------------------------------------------------------------------------------
-    private bool chartDisplay = true;
+    private long chartRevision;
 
     private List<AxesData> chartAxesList = new List<AxesData>();
     private List<SeriesData> chartSeriesList = new List<SeriesData>();
@@ -156,24 +104,6 @@ else
     //ChartEND
     //---------------------------------------------------------------------------------
 
-    //------------------------------------------------------------------------------------
-    //Sidebar
-    //------------------------------------------------------------------------------------
-    private bool sidebarOpen = false;
-    private bool sidebarCloseOnDocumentClick = false;
-    private bool sidebarEnableGestures = false; //EnableGestures is things like swipe to close. Swipe to close is annoying on desktop when adjusting range sliders.
-    private bool sidebarShowBackdrop = false;
-    private SidebarType sidebarType = SidebarType.Auto;
-
-    private static readonly string SHOW_OPTIONS = "Show Options";
-    private static readonly string HIDE_OPTIONS = "Hide Options";
-    private static readonly string OPTIONS = "Options";
-    private string showOptionsText = "";
-    private string hideOptionsText = "";
-    private string sidebarToggleText = OPTIONS;
-    //------------------------------------------------------------------------------------
-    //SidebarEND
-    //------------------------------------------------------------------------------------
 
     //**********************************************************************************************************************************************************************************************
     //DeclarationsEND
@@ -183,8 +113,12 @@ else
     protected override void OnInitialized()
     {
         bool isInit = true;
-        SetSidebarSettings(isInit);
         SetChartSettings(isInit);
+
+        chartXAxisRoPrIn = RopeParison.Sharing.ComparisonUrl.Attribute(Share.View.X, chartXAxisRoPrIn);
+        chartYAxisRoPrIn = RopeParison.Sharing.ComparisonUrl.Attribute(Share.View.Y, chartYAxisRoPrIn, true);
+        displayOptions = new DisplayOptions(Share.View.Labels);
+        chartBubbleSizeRoPrIn = RopeParison.Sharing.ComparisonUrl.Attribute(Share.View.Size, chartBubbleSizeRoPrIn, true);
 
         GetChartData();
     }
@@ -206,37 +140,40 @@ else
     private void OnChartXAxisAttributeChanged(RopePropertyInformationDto roPrIn)
     {
         chartXAxisRoPrIn = roPrIn;
+        Share.View.X = roPrIn.LogicalName; Share.Publish();
         GetChartData();
     }
     private void OnChartYAxisAttributeChanged(RopePropertyInformationDto roPrIn)
     {
         chartYAxisRoPrIn = roPrIn;
+        Share.View.Y = roPrIn.LogicalName; Share.Publish();
         GetChartData();
     }
     private void OnChartBubbleSizeAttributeChanged(RopePropertyInformationDto roPrIn)
     {
         chartBubbleSizeRoPrIn = roPrIn;
+        Share.View.Size = roPrIn.LogicalName; Share.Publish();
         GetChartData();
     }
 
-    private async void OnDisplayOptionsChanged(DisplayOptions displayOptionsDto)
+    private void OnDisplayOptionsChanged(DisplayOptions value)
     {
-        displayOptions = displayOptionsDto;
-        await ChartReRender();
+        displayOptions = value;
+        Share.View.Labels = value.ChartDataLabelVisible; Share.Publish();
+        chartRevision++;
     }
 
-    private async void GetChartData()
+    private void GetChartData()
     {
-        await ChartReRenderP1();
-        chartAxesList.Clear();
-        chartSeriesList.Clear();
+        chartAxesList = new();
+        chartSeriesList = new();
 
         chartAxesList.Add(
             new AxesData
             {
                 Name = "XAxis1",
                 ValueType = graphService.GetAxisValueType(chartXAxisRoPrIn.Type),
-                Title = chartXAxisRoPrIn.NameUnit,
+                Title = chartXAxisRoPrIn.Label(),
                 RangePadding = ChartRangePadding.Additional,
             }
         );
@@ -245,48 +182,15 @@ else
             {
                 Name = "YAxis1",
                 ValueType = graphService.GetAxisValueType(chartYAxisRoPrIn.Type),
-                Title = chartYAxisRoPrIn.NameUnit,
+                Title = chartYAxisRoPrIn.Label(),
                 RangePadding = ChartRangePadding.Additional,
             }
         );
 
-        var xDouble = false;
-        var xInt = false;
-        var xNumeric = false;
-        var yDouble = false;
-        var yInt = false;
-        var yNumeric = false;
-        var bubbleSizeDouble = false;
-        var bubbleSizeInt = false;
-        var bubbleSizeNumeric = false;
-        if (chartXAxisRoPrIn.Type == RopePropertyInformationType.Double)
-            xDouble = true;
-        if (chartXAxisRoPrIn.Type == RopePropertyInformationType.Int)
-            xInt = true;
-        if (xDouble || xInt)
-            xNumeric = true;
-        if (chartYAxisRoPrIn.Type == RopePropertyInformationType.Double)
-            yDouble = true;
-        if (chartYAxisRoPrIn.Type == RopePropertyInformationType.Int)
-            yInt = true;
-        if (yDouble || yInt)
-            yNumeric = true;
-        if (chartBubbleSizeRoPrIn.Type == RopePropertyInformationType.Double)
-            bubbleSizeDouble = true;
-        if (chartBubbleSizeRoPrIn.Type == RopePropertyInformationType.Int)
-            bubbleSizeInt = true;
-        if (bubbleSizeDouble || bubbleSizeInt)
-            bubbleSizeNumeric = true;
-
-        foreach (var rope in ropes)
-        {
-            graphService.SetXYBubblePlotValues(true, rope, xDouble, xInt, yDouble, yInt, bubbleSizeDouble, bubbleSizeInt, chartXAxisRoPrIn, chartYAxisRoPrIn, chartBubbleSizeRoPrIn);
-
-            rope.InformationText = graphService.RopeInformationText(true, rope, chartXAxisRoPrIn, chartYAxisRoPrIn, chartBubbleSizeRoPrIn);
-        }
-
-        var groupedRopes = ropes.GroupBy(r => r.Category.Category).ToList();
-        groupedRopes = groupedRopes.OrderBy(g => g.Key).ToList();
+        var xNumeric = chartXAxisRoPrIn.Type != RopePropertyInformationType.String;
+        var yNumeric = chartYAxisRoPrIn.Type != RopePropertyInformationType.String;
+        var points = ropes.Select(r => graphService.CreatePoint(r, chartXAxisRoPrIn, chartYAxisRoPrIn, chartBubbleSizeRoPrIn));
+        var groupedRopes = points.GroupBy(p => p.Category).OrderBy(g => g.Key).ToList();
 
         foreach (var ropeGroup in groupedRopes)
         {
@@ -298,7 +202,7 @@ else
                     Name = category.ToDto().DisplayName ?? "Error",
                     XName = xNumeric ? "XDouble" : "XString",
                     YName = yNumeric ? "YDouble" : "YString",
-                    Size = bubbleSizeNumeric ? "BubbleSizeDouble" : "BubbleSizeDouble",
+                    Size = nameof(ChartPoint.BubbleSizeDouble),
                     XAxisName = "XAxis1",
                     YAxisName = "YAxis1",
                     Fill = SeriesColors.GetSeriesColor(category),
@@ -306,39 +210,13 @@ else
             );
         }
 
-        ChartReRenderP2();
+        chartRevision++;
     }
 
-    private async Task ChartReRender()
-    {
-        await ChartReRenderP1();
-        ChartReRenderP2();
-    }
-    private async Task ChartReRenderP1()
-    {
-        chartDisplay = false;
-        StateHasChanged(); //Totally remove chart from DOM. It does not render properly (various problems) if axes/data are changed. Needs to be removed and re-added, so it re-renders initially.
-        await Task.Delay(1); //Token task delay required to allow component to re-render and remove chart from DOM.
-    }
-    private void ChartReRenderP2()
-    {
-        chartDisplay = true;
-        StateHasChanged();
-    }
     //---------------------------------------------------------------------------------
     //ChartEND
     //---------------------------------------------------------------------------------
 
-    //---------------------------------------------------------------------------------
-    //Sidebar
-    //---------------------------------------------------------------------------------
-    private void SetSidebarSettings(bool isInit)
-    {
-        sidebarService.SetSidebarSettings(isSmall, isInit, ref sidebarOpen, out sidebarCloseOnDocumentClick, out sidebarEnableGestures, out sidebarShowBackdrop, out sidebarType, out showOptionsText, out hideOptionsText, in OPTIONS, in SHOW_OPTIONS, in HIDE_OPTIONS, out sidebarToggleText);
-    }
-    //---------------------------------------------------------------------------------
-    //SidebarEND
-    //---------------------------------------------------------------------------------
 
     //----------------------------------------------------------------------------------
     //RopeInclusion

@@ -38,7 +38,7 @@ resource "azurerm_linux_web_app" "ropeparison" {
     websockets_enabled          = false
     worker_count                = 1
     application_stack {
-      dotnet_version = "7.0"
+      dotnet_version = "10.0"
     }
   }
 

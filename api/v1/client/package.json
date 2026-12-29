@@ -1,0 +1,8 @@
+{
+  "name": "@ropeparison/api-v1",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "check": "tsc --noEmit", "test": "tsc --outDir .test-build && node --test client.test.mjs" },
+  "devDependencies": { "typescript": "5.9.3" }
+}

@@ -1,4 +1,4 @@
-﻿@using RopeParison.GraphHelpers;
+@using RopeParison.GraphHelpers;
 @using System.Linq
 
 <div class="h5">
@@ -6,7 +6,7 @@
 </div>
 <div class="sidebar-content">
     <div class="row sidebar-row-checkbox">
-        <SfCheckBox @bind-Checked="@displayOptions.ChartDataLabelVisible" @onchange="OptionsChanged">Display Data Label</SfCheckBox>
+        <SfCheckBox @bind-Checked="@displayOptions.ChartDataLabelVisible" @bind-Checked:after="OptionsChanged">Display Data Label</SfCheckBox>
     </div>
 </div>
 
@@ -29,7 +29,7 @@
         displayOptions = initialValue;
     }
 
-    private async void OptionsChanged()
+    private async Task OptionsChanged()
     {
         await DisplayOptionsChanged.InvokeAsync(displayOptions);
     }

@@ -1,0 +1,12 @@
+<h3>Process Rope Edit Suggestions</h3>
+<p>Review all changes in each submission. Approving applies them together; rejecting removes the whole submission.</p>
+<RopeSubmissionList Rope="Rope" Moderating="true" Busy="Busy" Approve="Approve" Reject="Reject" />
+<h4>Current rope details</h4>
+<RopeDetails Rope="Rope" />
+
+@code {
+    [Parameter, EditorRequired] public RopeDto Rope { get; set; } = default!;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<int> Approve { get; set; }
+    [Parameter] public EventCallback<int> Reject { get; set; }
+}

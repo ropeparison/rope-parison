@@ -1,0 +1,2618 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "RopeParison HTTP API",
+    "version": "1"
+  },
+  "paths": {
+    "/api/v1/brands": {
+      "get": {
+        "operationId": "getBrands",
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BrandResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/metadata": {
+      "get": {
+        "operationId": "getMetadata",
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiMetadataResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/moderation/query": {
+      "post": {
+        "operationId": "queryModeration",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerationQueryRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-moderation",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModerationPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Operation-specific moderator password in JSON body. Do not log credentials."
+      }
+    },
+    "/api/v1/moderation/ropes/{id}/delete": {
+      "post": {
+        "operationId": "deleteRope",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteRopeRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-moderation",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Operation-specific moderator password in JSON body. Do not log credentials."
+      }
+    },
+    "/api/v1/moderation/ropes/{id}/verify": {
+      "post": {
+        "operationId": "verifyRope",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRopeRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-moderation",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Operation-specific moderator password in JSON body. Do not log credentials."
+      }
+    },
+    "/api/v1/moderation/submissions/{id}/approve": {
+      "post": {
+        "operationId": "approveSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveSubmissionRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-moderation",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Operation-specific moderator password in JSON body. Do not log credentials."
+      }
+    },
+    "/api/v1/moderation/submissions/{id}/reject": {
+      "post": {
+        "operationId": "rejectSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectSubmissionRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-moderation",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "description": "Operation-specific moderator password in JSON body. Do not log credentials."
+      }
+    },
+    "/api/v1/ropes/{id}": {
+      "get": {
+        "operationId": "getRope",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "includeUnverified",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RopeResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ropes/{id}/submissions": {
+      "post": {
+        "operationId": "editRopeSubmission",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditRopeSubmissionRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-submission",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ropes/options": {
+      "get": {
+        "operationId": "getRopeOptions",
+        "parameters": [
+          {
+            "name": "includeUnverified",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RopeOptionResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ropes/query": {
+      "post": {
+        "operationId": "queryRopes",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RopePageRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RopePageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ropes/series": {
+      "post": {
+        "operationId": "getRopeSeries",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RopeSeriesRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-read",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RopeSeriesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ropes/submissions": {
+      "post": {
+        "operationId": "createRopeSubmission",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRopeSubmissionRequest"
+              }
+            }
+          }
+        },
+        "x-rate-limit-policy": "v1-submission",
+        "responses": {
+          "202": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmissionAcceptedResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds before retrying; concurrency rejections suggest one second.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Safe API problem",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApiCategory": {
+        "enum": [
+          "single",
+          "half",
+          "twin",
+          "halfTwin",
+          "triple"
+        ]
+      },
+      "ApiMetadataResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "maximumPageSize": {
+            "type": "integer"
+          },
+          "maximumSeriesRows": {
+            "type": "integer"
+          },
+          "maximumChoiceRows": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetadataResponse"
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldMetadataResponse"
+            }
+          },
+          "sortFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "maximumSelectionIds": {
+            "type": "integer"
+          },
+          "maximumSubmissionChanges": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "maximumPageSize",
+          "maximumSeriesRows",
+          "maximumChoiceRows",
+          "categories",
+          "fields",
+          "sortFields",
+          "maximumSelectionIds",
+          "maximumSubmissionChanges"
+        ]
+      },
+      "ApiProblem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "traceId": {
+            "type": "string"
+          },
+          "errors": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "default": null
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "detail",
+          "traceId",
+          "errors"
+        ]
+      },
+      "ApproveSubmissionRequest": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/ModeratorCredentials"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "credentials"
+        ],
+        "additionalProperties": false
+      },
+      "BrandResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "CalculatedMeasurementsResponse": {
+        "type": "object",
+        "properties": {
+          "areaMm2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sheathAreaMm2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "coreAreaMm2": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "coreDiameterMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "radialSheathThicknessMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "densityGramsPerMm3": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "areaMm2",
+          "sheathAreaMm2",
+          "coreAreaMm2",
+          "coreDiameterMm",
+          "radialSheathThicknessMm",
+          "densityGramsPerMm3"
+        ]
+      },
+      "CategoryMetadataResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ApiCategory"
+          },
+          "label": {
+            "type": "string"
+          },
+          "applicableFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "applicableFields"
+        ]
+      },
+      "CreateRopeSubmissionRequest": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "$ref": "#/components/schemas/RopeValues"
+          }
+        },
+        "required": [
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "DeleteRopeRequest": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/ModeratorCredentials"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "credentials"
+        ],
+        "additionalProperties": false
+      },
+      "EditRopeSubmissionRequest": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "values": {
+            "$ref": "#/components/schemas/RopeValues"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "values"
+        ],
+        "additionalProperties": false
+      },
+      "FieldMetadataResponse": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valueType": {
+            "type": "string"
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "requiredFor": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiCategory"
+            }
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "unit",
+          "valueType",
+          "nullable",
+          "readOnly",
+          "required",
+          "requiredFor"
+        ]
+      },
+      "ModerationPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModerationRopeResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer"
+          },
+          "skip": {
+            "type": "integer"
+          },
+          "take": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalCount",
+          "skip",
+          "take"
+        ]
+      },
+      "ModerationQueryRequest": {
+        "type": "object",
+        "properties": {
+          "skip": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "take": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/ModeratorCredentials"
+          }
+        },
+        "required": [
+          "credentials"
+        ],
+        "additionalProperties": false
+      },
+      "ModerationRopeResponse": {
+        "type": "object",
+        "properties": {
+          "rope": {
+            "$ref": "#/components/schemas/RopeResponse"
+          },
+          "submissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionResponse"
+            }
+          }
+        },
+        "required": [
+          "rope",
+          "submissions"
+        ]
+      },
+      "ModeratorCredentials": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password"
+        ],
+        "additionalProperties": false
+      },
+      "RejectSubmissionRequest": {
+        "type": "object",
+        "properties": {
+          "credentials": {
+            "$ref": "#/components/schemas/ModeratorCredentials"
+          }
+        },
+        "required": [
+          "credentials"
+        ],
+        "additionalProperties": false
+      },
+      "RopeOptionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "RopePageRequest": {
+        "type": "object",
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/RopeSelection"
+          },
+          "skip": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "take": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "sorts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RopeSortRequest"
+            },
+            "maxItems": 8
+          }
+        },
+        "additionalProperties": false
+      },
+      "RopePageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RopeResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer"
+          },
+          "skip": {
+            "type": "integer"
+          },
+          "take": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "totalCount",
+          "skip",
+          "take"
+        ]
+      },
+      "RopeReadValues": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "$ref": "#/components/schemas/ApiCategory"
+          },
+          "diameterMm": {
+            "type": "number"
+          },
+          "massPerMetreGrams": {
+            "type": "number"
+          },
+          "sheathPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sheathSlippage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce55kgOneStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce80kgOneStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce80kgTwoStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "staticElongation80kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "staticElongation80kgTwoStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation55kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation80kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation80kgTwoStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak55kgOneStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak80kgOneStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak80kgTwoStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "diameterMm",
+          "massPerMetreGrams",
+          "sheathPercentage",
+          "sheathSlippage",
+          "impactForce55kgOneStrandKn",
+          "impactForce80kgOneStrandKn",
+          "impactForce80kgTwoStrandKn",
+          "staticElongation80kgOneStrandPercentage",
+          "staticElongation80kgTwoStrandPercentage",
+          "dynamicElongation55kgOneStrandPercentage",
+          "dynamicElongation80kgOneStrandPercentage",
+          "dynamicElongation80kgTwoStrandPercentage",
+          "dropsBeforeBreak55kgOneStrand",
+          "dropsBeforeBreak80kgOneStrand",
+          "dropsBeforeBreak80kgTwoStrand"
+        ]
+      },
+      "RopeResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "brand": {
+            "$ref": "#/components/schemas/BrandResponse"
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "values": {
+            "$ref": "#/components/schemas/RopeReadValues"
+          },
+          "calculated": {
+            "$ref": "#/components/schemas/CalculatedMeasurementsResponse"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "brand",
+          "verified",
+          "values",
+          "calculated"
+        ]
+      },
+      "RopeSelection": {
+        "type": "object",
+        "properties": {
+          "ropeIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 500
+          },
+          "brandIds": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 500
+          },
+          "categories": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ApiCategory"
+            },
+            "maxItems": 5
+          },
+          "diameterMinMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "diameterMaxMm": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "massMinGramsPerMetre": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "massMaxGramsPerMetre": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sheathPercentageMin": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sheathPercentageMax": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "includeUnverified": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RopeSeriesRequest": {
+        "type": "object",
+        "properties": {
+          "selection": {
+            "$ref": "#/components/schemas/RopeSelection"
+          }
+        },
+        "additionalProperties": false
+      },
+      "RopeSeriesResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RopeResponse"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RopeSortRequest": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "name",
+              "brand",
+              "category",
+              "diameterMm",
+              "massPerMetreGrams",
+              "sheathPercentage",
+              "sheathSlippage",
+              "impactForce55kgOneStrandKn",
+              "impactForce80kgOneStrandKn",
+              "impactForce80kgTwoStrandKn",
+              "staticElongation80kgOneStrandPercentage",
+              "staticElongation80kgTwoStrandPercentage",
+              "dynamicElongation55kgOneStrandPercentage",
+              "dynamicElongation80kgOneStrandPercentage",
+              "dynamicElongation80kgTwoStrandPercentage",
+              "dropsBeforeBreak55kgOneStrand",
+              "dropsBeforeBreak80kgOneStrand",
+              "dropsBeforeBreak80kgTwoStrand",
+              "areaMm2",
+              "sheathAreaMm2",
+              "coreAreaMm2",
+              "coreDiameterMm",
+              "radialSheathThicknessMm",
+              "densityGramsPerMm3"
+            ]
+          },
+          "descending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "additionalProperties": false
+      },
+      "RopeValues": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "brandId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "category": {
+            "$ref": "#/components/schemas/ApiCategory"
+          },
+          "diameterMm": {
+            "type": "number"
+          },
+          "massPerMetreGrams": {
+            "type": "number"
+          },
+          "sheathPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sheathSlippage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce55kgOneStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce80kgOneStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "impactForce80kgTwoStrandKn": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "staticElongation80kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "staticElongation80kgTwoStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation55kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation80kgOneStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dynamicElongation80kgTwoStrandPercentage": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak55kgOneStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak80kgOneStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "dropsBeforeBreak80kgTwoStrand": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "brandId",
+          "category",
+          "diameterMm",
+          "massPerMetreGrams"
+        ],
+        "additionalProperties": false
+      },
+      "SubmissionAcceptedResponse": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "changed"
+        ]
+      },
+      "SubmissionChangeResponse": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "current": true,
+          "proposed": true
+        },
+        "required": [
+          "field",
+          "current",
+          "proposed"
+        ]
+      },
+      "SubmissionResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "ropeId": {
+            "type": "integer"
+          },
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmissionChangeResponse"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "groupId",
+          "ropeId",
+          "expectedVersion",
+          "changes"
+        ]
+      },
+      "VerifyRopeRequest": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{10}[AEIMQUYcgkosw048]=$"
+          },
+          "credentials": {
+            "$ref": "#/components/schemas/ModeratorCredentials"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "credentials"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "x-maximum-request-body-bytes": 65536
+}

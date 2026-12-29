@@ -46,6 +46,36 @@ namespace RopeParison.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RopeId"));
 
+                    b.Property<double?>("Area")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("PI() * POWER([Diameter] / 2.0, 2)", false);
+
+                    b.Property<double?>("CoreArea")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("PI() * POWER([Diameter] / 2.0, 2) * (1.0 - [SheathPercentage] / 100.0)", false);
+
+                    b.Property<double?>("CoreDiameter")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("[Diameter] * SQRT(1.0 - [SheathPercentage] / 100.0)", false);
+
+                    b.Property<double?>("Density")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("[MassPerUnitLength] / NULLIF(PI() * POWER([Diameter] / 2.0, 2) * 1000.0, 0)", false);
+
+                    b.Property<double?>("SheathArea")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("PI() * POWER([Diameter] / 2.0, 2) * [SheathPercentage] / 100.0", false);
+
+                    b.Property<double?>("SheathThickness")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("float")
+                        .HasComputedColumnSql("([Diameter] - [Diameter] * SQRT(1.0 - [SheathPercentage] / 100.0)) / 2.0", false);
+
                     b.Property<int>("BrandId")
                         .HasColumnType("int");
 
@@ -127,6 +157,8 @@ namespace RopeParison.Migrations
 
                     b.ToTable("Ropes", null, t =>
                         {
+                            t.HasCheckConstraint("CK_Ropes_Measurements", "[Diameter] > 0 AND [MassPerUnitLength] > 0 AND ([SheathPercentage] IS NULL OR ([SheathPercentage] > 0 AND [SheathPercentage] < 100))");
+
                             t.HasCheckConstraint("CK_Ropes_Name_NotBlank", "LEN(LTRIM(RTRIM([Name]))) > 0");
                         });
                 });

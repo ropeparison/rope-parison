@@ -1,5 +1,8 @@
 # Terraform state operations
 
+Current application/release status and continuation instructions: [major-update handover](../HANDOVER.md), updated 13 October 2026. Infrastructure setup evidence below retains its original verification dates; no Azure refresh was performed for the handover.
+
+
 ## Backend and ownership
 
 The Azure Blob backend is in subscription `RopeParisonSubscription` (`ad052b7b-2015-4933-93eb-0b857cabccae`), resource group `RopeParisonTerraformState`, account `strpstatead052b7b2015`, private containers `tfproduction` (application state), `tfstate` (bootstrap state) and `tfplans` (saved review bundles).

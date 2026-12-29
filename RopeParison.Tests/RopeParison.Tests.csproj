@@ -7,13 +7,29 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.12" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.1" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <ProjectReference Include="..\RopeParison.Data\RopeParison.Data.csproj" />
     <ProjectReference Include="..\RopeParison.Logic\RopeParison.Logic.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <None Include="..\api\v1\openapi.json" Link="openapi.v1.snapshot.json" CopyToOutputDirectory="PreserveNewest" />
+    <Compile Include="..\RopeParison\Api\*.cs" Link="Api\%(Filename)%(Extension)" />
+    <Compile Include="..\RopeParison\Forms\RopeFormDisplay.cs" Link="Forms\RopeFormDisplay.cs" />
+    <Compile Include="..\RopeParison\Sharing\*.cs" Link="Sharing\%(Filename)%(Extension)" />
+    <Compile Include="..\RopeParison\Display\*.cs" Link="Display\%(Filename)%(Extension)" />
+    <Compile Include="..\RopeParison\ReadHelpers\LatestRead.cs" Link="ReadHelpers\LatestRead.cs" />
+    <Compile Include="..\RopeParison\ReadHelpers\GridChoiceRows.cs" Link="ReadHelpers\GridChoiceRows.cs" />
+    <Compile Include="..\RopeParison\GraphHelpers\ChartPoint.cs" Link="GraphHelpers\ChartPoint.cs" />
+    <Compile Include="..\RopeParison\GraphHelpers\ChartPointFactory.cs" Link="GraphHelpers\ChartPointFactory.cs" />
+    <Compile Include="..\RopeParison\GraphHelpers\PointData.cs" Link="GraphHelpers\PointData.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../deployment/Apply-ComputedMeasurements.sql;../deployment/Reconcile-LegacyMeasurements.sql" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

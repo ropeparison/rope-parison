@@ -22,20 +22,20 @@ public sealed class SqlServerFactAttribute : FactAttribute
 public sealed partial class SqlApprovalTests
 {
     [SqlServerFact]
-    public void Approval_commits_measurements_calculations_and_suggestion_removal_together()
+    public async Task Approval_commits_measurements_calculations_and_suggestion_removal_together()
     {
         using var fixture = new SqlFixture();
         fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
         using var db = fixture.CreateDbContext();
-        var rope = db.Ropes.Include(r => r.RopeCalculatedParameterSet).Single();
+        var rope = db.Ropes.Single();
         Assert.Equal(12, rope.Diameter);
-        Assert.Equal(36 * Math.PI, rope.RopeCalculatedParameterSet.Area!.Value, 10);
-        Assert.Equal(1.2, rope.RopeCalculatedParameterSet.SheathThickness!.Value, 10);
+        Assert.Equal(36 * Math.PI, rope.Area!.Value, 10);
+        Assert.Equal(1.2, rope.SheathThickness!.Value, 10);
         Assert.True(rope.Verified);
         Assert.Empty(db.RopeEditSuggestions);
-        Assert.True(fixture.Data.GetRopeById(fixture.RopeId).Verified);
-        Assert.Equal(1.2, fixture.Data.GetRopeById(fixture.RopeId).RopeCalculatedParameterSet.SheathThickness!.Value, 10);
-        Assert.Throws<InvalidOperationException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        Assert.True((await fixture.Data.GetRopeByIdAsync(fixture.RopeId)).Verified);
+        Assert.Equal(1.2, (await fixture.Data.GetRopeByIdAsync(fixture.RopeId)).RopeCalculatedParameterSet.SheathThickness!.Value, 10);
+        Assert.Throws<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
     }
 
     [SqlServerFact]
@@ -51,7 +51,7 @@ public sealed partial class SqlApprovalTests
     public void Mismatched_target_is_rejected_without_changing_either_record()
     {
         using var fixture = new SqlFixture();
-        Assert.Throws<InvalidOperationException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId + 1, fixture.Version, TestFixture.EditPassword));
+        Assert.Throws<SubmissionTargetMismatchException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId + 1, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
@@ -59,7 +59,7 @@ public sealed partial class SqlApprovalTests
     public void Missing_suggestion_is_reported_without_updating_rope()
     {
         using var fixture = new SqlFixture();
-        Assert.Throws<InvalidOperationException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId + 1, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        Assert.Throws<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId + 1, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
@@ -138,24 +138,33 @@ public sealed partial class SqlApprovalTests
             if (Enabled) throw new InjectedFailure();
             return result;
         }
+        public CancellationTokenSource? CancelAfterSave { get; set; }
+        public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+        {
+            if (Enabled) throw new InjectedFailure();
+            CancelAfterSave?.Cancel();
+            return ValueTask.FromResult(result);
+        }
     }
 
     private sealed class SqlFixture : IDbContextFactory<DataContext>, IDisposable
     {
         private readonly string database = "RopeParison_Tests_" + Guid.NewGuid().ToString("N");
         public FailAfterSave Failure { get; } = new();
+        public ReadQueryAudit ReadAudit { get; } = new();
         public RopeDataService Data { get; }
         public RopeService Service { get; }
         public int RopeId { get; }
         public int SuggestionId { get; }
-        public byte[] Version => Data.GetRopeById(RopeId).RowVersion;
+        public byte[] Version
+        {
+            get { using var db = CreateDbContext(); return db.Ropes.Where(r => r.RopeId == RopeId).Select(r => r.RowVersion).Single(); }
+        }
 
         public SqlFixture()
         {
-            var brands = new BrandDataService(this);
-            Data = new RopeDataService(this, new RopeCalculatedParameterSetDataService(this), brands,
-                new RopeEditSuggestionDataService(this, brands));
-            Service = new RopeService(Data, new CategoryService(new CategoryDataService(this)), TestFixture.Passwords());
+            Data = new RopeDataService(this, new RopeEditSuggestionDataService(this));
+            Service = new RopeService(Data, new CategoryService(), TestFixture.Passwords());
             try
             {
                 using var db = CreateDbContext();
@@ -178,17 +187,22 @@ public sealed partial class SqlApprovalTests
             catch { Dispose(); throw; }
         }
 
-        public DataContext CreateDbContext() => new(new DbContextOptionsBuilder<DataContext>()
+        public DataContext CreateDbContext()
+        {
+            var context = new DataContext(new DbContextOptionsBuilder<DataContext>()
             .UseSqlServer($@"Server=localhost\SQLEXPRESS;Database={database};Integrated Security=True;Encrypt=True;TrustServerCertificate=True;")
-            .AddInterceptors(Failure).Options);
+            .AddInterceptors(Failure, ReadAudit).Options);
+            context.ChangeTracker.Tracked += (_, _) => { if (ReadAudit.Enabled) ReadAudit.TrackedCount++; };
+            return context;
+        }
 
         public void AssertUnchanged()
         {
             using var db = CreateDbContext();
-            var rope = db.Ropes.Include(r => r.RopeCalculatedParameterSet).Single();
+            var rope = db.Ropes.Single();
             Assert.Equal(10, rope.Diameter);
-            Assert.Equal(25 * Math.PI, rope.RopeCalculatedParameterSet.Area!.Value, 10);
-            Assert.Equal(1, rope.RopeCalculatedParameterSet.SheathThickness!.Value, 10);
+            Assert.Equal(25 * Math.PI, rope.Area!.Value, 10);
+            Assert.Equal(1, rope.SheathThickness!.Value, 10);
             Assert.Single(db.RopeEditSuggestions);
         }
 

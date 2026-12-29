@@ -1,3 +1,5 @@
+using RopeParison.Api;
+using RopeParison.Protocol.Persistence;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +12,6 @@ using Serilog;
 using RopeParison.Security;
 using RopeParison.Security.Services;
 using RopeParison.GraphHelpers;
-using RopeParison.SidebarHelpers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,16 +23,16 @@ var securityConnectionString = builder.Configuration.GetConnectionString("securi
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 builder.Services.AddSyncfusionBlazor();
-//Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Mgo+DSMBaFt8QHFqVkBrXVNbdV5dVGpAd0N3RGlcdlR1fUUmHVdTRHRcQ11hTn5XdE1jX39cd3Y=;Mgo+DSMBMAY9C3t2VlhhQlJCfV5AQmBIYVp/TGpJfl96cVxMZVVBJAtUQF1hSn9TdEJjXX1WcHJVQmJU;Mjc4MzI1OUAzMjMzMmUzMDJlMzBIOW8weHZCaFRFcXBXV1YrSVRGSXZsUmVWejllV0xHVlVNRTAremFua0xRPQ==");
-//Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("Ngo9BigBOggjHTQxAR8/V1NAaF5cWWJCf0x0Qnxbf1x0ZFZMYFxbQXBPIiBoS35RckViW39fdXRVQ2ZUWUx3");
-Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense("MzA2NzAzMkAzMjM0MmUzMDJlMzBaNm9oQjN3K290bVV6S1dnbmhiZHdUN0xWMkwxRThrczg3L2RzWTdkSC9jPQ==");
+var syncfusionLicense = builder.Configuration["Syncfusion:LicenseKey"];
+if (!string.IsNullOrWhiteSpace(syncfusionLicense))
+{
+    Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionLicense);
+}
 
 
 builder.Services.AddTransient<IRopeDataService, RopeDataService>();
-builder.Services.AddTransient<IRopeCalculatedParameterSetDataService, RopeCalculatedParameterSetDataService>();
 builder.Services.AddTransient<IRopeEditSuggestionDataService, RopeEditSuggestionDataService>();
 builder.Services.AddTransient<IBrandDataService, BrandDataService>();
-builder.Services.AddTransient<ICategoryDataService, CategoryDataService>();
 
 builder.Services.AddTransient<IRopeService, RopeService>();
 builder.Services.AddTransient<IBrandService, BrandService>();
@@ -41,7 +42,6 @@ builder.Services.AddTransient<IPasswordSecurityService, PasswordSecurityServiceS
 builder.Services.AddTransient<IPasswordService, PasswordService>();
 
 builder.Services.AddTransient<IGraphService, GraphService>();
-builder.Services.AddTransient<ISidebarService, SidebarService>();
 
 builder.Services.AddDbContextFactory<DataContext>((DbContextOptionsBuilder options) => options.UseSqlServer(dataConnectionString));
 builder.Services.AddDbContextFactory<SecurityContext>((DbContextOptionsBuilder options) => options.UseSqlServer(securityConnectionString));
@@ -55,6 +55,8 @@ Log.Logger = new LoggerConfiguration()
 builder.Host.UseSerilog();
 Log.Information("Application starting.");
 //-------------------
+
+builder.Services.AddV1RateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
@@ -73,7 +75,9 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseRateLimiter();
 
+app.MapV1Api();
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 

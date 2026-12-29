@@ -1,156 +1,119 @@
-﻿@page "/"
-@page "/ropes"
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq;
-@using RopeParison.SidebarHelpers;
+@using Microsoft.AspNetCore.Components.Sections
+@using Syncfusion.Blazor.Data;
 
 
-<SfMediaQuery @ref="mediaQuery" @bind-ActiveBreakPoint="activeBreakpoint"></SfMediaQuery>
-@if (activeBreakpoint == "Small")
-{
-    isSmall = true;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetGridSettings(isInit);
-}
-//else if (activeBreakpoint == "Medium")
-else
-{
-    isSmall = false;
-    bool isInit = false;
-    SetSidebarSettings(isInit);
-    SetGridSettings(isInit);
-}
-
-<SfSidebar class="default-sidebar sidebar-width"
-    Width="250px"
-    Target=".maincontent"
-    CloseOnDocumentClick="@sidebarCloseOnDocumentClick"
-    EnableGestures="@sidebarEnableGestures"
-    ShowBackdrop="@sidebarShowBackdrop"
-    Type="@sidebarType"
-    @bind-IsOpen="sidebarOpen"
-    Changed="() => sidebarService.SidebarSetToggleText(out sidebarToggleText, sidebarOpen, hideOptionsText, showOptionsText)">
-        
-    <ChildContent>
-
-        <div class="title-header">
-            <div class="inline-element">Options </div>
-            <SfButton CssClass="right e-flat e-round" @onclick="() => sidebarService.CloseSidebar(out sidebarOpen)" IconCss="fa-solid fa-xmark"></SfButton>
-        </div>
-
-        <RP_RopeSelection RopeSelectionChanged="@OnRopeSelectionChanged"></RP_RopeSelection>
+<SectionContent SectionName="comparison-options">
+        <RP_RopeSelection FilterChanged="@OnRopeFilterChanged"></RP_RopeSelection>
 
         <RP_ColumnVisibility ColumnVisibilityChanged="@OnColumnVisibilityChanged"></RP_ColumnVisibility>
 
-    </ChildContent>
-</SfSidebar>
+</SectionContent>
 
-<div class="maincontent">
-    <div><!--This div seems pointless, but is the only way so far to make the sidebar push feature succesfully push all content in the target div. It only seems to push the first div inside the target div.-->
-        <div>
-            <h3 class="inline-element">Rope List</h3>
-            <SfButton IsToggle="true" @onclick="AdvancedOptionsToggle" CssClass="right e-flat" IsPrimary="true" Content="@advancedOptionsToggleContent"></SfButton>
-            <SfButton IsToggle="true" @onclick="() => sidebarService.SidebarToggleOpen(ref sidebarOpen)" CssClass="right e-flat" IsPrimary="true" Content="@sidebarToggleText"></SfButton>
-            
+<div>
+    <div>
+        <div class="comparison-title">
+            <h3>Rope List</h3>
+            @if (IsSmall)
+            {
+                <button type="button" class="btn btn-sm btn-link" @onclick="ToggleRows">@(gridRowDirection == RowDirection.Horizontal ? "Cards" : "Table")</button>
+            }
+            <button type="button" class="btn btn-sm btn-link" aria-expanded="@(showAdvancedOptions ? "true" : "false")"
+                    @onclick="AdvancedOptionsToggle">@(showAdvancedOptions ? "Hide advanced" : "Advanced")</button>
         </div>
 
-        <div class="grid-dimensions">
+        @if (readError != null) { <div role="alert" class="alert alert-warning">@readError</div> }
+        <div class="grid-dimensions" id="rope-table">
             @if (ropes != null)
             {
                 <SfGrid
                     @ref="gridRopes"
-                    DataSource="@ropes"
-                    ShowColumnChooser="@gridShowColumnChooser"
-                    Toolbar="@gridToolbarItems"
-                    AllowFiltering="@gridAllowFiltering"
+                    TValue="RopeDto"
+                    Query="@gridQuery"
+                    ShowColumnChooser="@showAdvancedOptions"
+                    Toolbar="@(showAdvancedOptions ? Toolbar : null)"
+                    AllowFiltering="@showAdvancedOptions"
                     AllowPaging="true"
                     AllowSorting="true"
                     AllowResizing="true"
                     AllowReordering="true"
                     AllowSelection="true"
-                    EnableAdaptiveUI="@isSmall"
+                    EnableAdaptiveUI="@IsSmall"
                     AllowTextWrap="true"
                     EnableStickyHeader="true"
-                    Width="@gridWidth"
+                    Width="100%"
                     Height="100%"
                     RowRenderingMode="@gridRowDirection">
-                    <!--Height="80vh"-->
 
+
+                    <SfDataManager Adaptor="Adaptors.CustomAdaptor">
+                        <RopeGridAdaptor></RopeGridAdaptor>
+                    </SfDataManager>
+                    <GridEvents TValue="RopeDto" OnActionFailure="GridReadFailed" DataBound="GridReadCompleted" OnActionComplete="GridChanged"></GridEvents>
                     <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel"></GridFilterSettings>
-                    <GridPageSettings PageCount="5"></GridPageSettings>
+                    <GridSortSettings Columns="initialSorts"></GridSortSettings>
+                    <GridPageSettings PageCount="5" PageSize="50"></GridPageSettings>
 
                     <GridColumns>
-                        <!--<GridColumn Field="@nameof(RopeDto.RopeId)" HeaderText="@rPrIn.RopeId.NameUnit" Visible="@rPrIn.RopeId.Visible" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />-->
-                        <GridColumn Field="Name" HeaderText="@rPrIn.Name.NameUnit" Visible="@rPrIn.Name.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="Brand.Name" HeaderText="@rPrIn.Brand.NameUnit" Visible="@rPrIn.Brand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="Category.DisplayName" HeaderText="@rPrIn.Category.NameUnit" Visible="@rPrIn.Category.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="Name" HeaderText="@rPrIn.Name.NameUnit" Format="@rPrIn.Name.Format" Visible="@IsColumnVisible(rPrIn.Name)" Width="174" MinWidth="100" />
+                        <GridColumn Field="Brand.Name" HeaderText="@rPrIn.Brand.NameUnit" Format="@rPrIn.Brand.Format" Visible="@IsColumnVisible(rPrIn.Brand)" Width="128" MinWidth="100" />
+                        <GridColumn Field="Category.DisplayName" HeaderText="@rPrIn.Category.NameUnit" Format="@rPrIn.Category.Format" Visible="@IsColumnVisible(rPrIn.Category)" Width="112" MinWidth="100" />
 
-                        <GridColumn Field="Diameter" HeaderText="@rPrIn.Diameter.NameUnit" Visible="@rPrIn.Diameter.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.MassPerUnitLength)" HeaderText="@rPrIn.MassPerUnitLength.NameUnit" Format="##0.##" Visible="@rPrIn.MassPerUnitLength.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.Area" HeaderText="@rPrIn.RoCaPaSePrIn.Area.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.Area.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.SheathPercentage)" HeaderText="@rPrIn.SheathPercentage.NameUnit" Visible="@rPrIn.SheathPercentage.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.SheathArea" HeaderText="@rPrIn.RoCaPaSePrIn.SheathArea.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.SheathArea.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.SheathThickness" HeaderText="@rPrIn.RoCaPaSePrIn.SheathThickness.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.SheathThickness.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.CoreArea" HeaderText="@rPrIn.RoCaPaSePrIn.CoreArea.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.CoreArea.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.CoreDiameter" HeaderText="@rPrIn.RoCaPaSePrIn.CoreDiameter.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.CoreDiameter.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="RopeCalculatedParameterSet.Density" HeaderText="@rPrIn.RoCaPaSePrIn.Density.NameUnit" Format="##0.##" Visible="@rPrIn.RoCaPaSePrIn.Density.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="Diameter" HeaderText="@rPrIn.Diameter.NameUnit" Format="@rPrIn.Diameter.Format" Visible="@IsColumnVisible(rPrIn.Diameter)" Width="112" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.MassPerUnitLength)" HeaderText="@rPrIn.MassPerUnitLength.NameUnit" Format="@rPrIn.MassPerUnitLength.Format" Visible="@IsColumnVisible(rPrIn.MassPerUnitLength)" Width="112" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.Area" HeaderText="@rPrIn.RoCaPaSePrIn.Area.NameUnit" Format="@rPrIn.RoCaPaSePrIn.Area.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.Area)" Width="112" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.SheathPercentage)" HeaderText="@rPrIn.SheathPercentage.NameUnit" Format="@rPrIn.SheathPercentage.Format" Visible="@IsColumnVisible(rPrIn.SheathPercentage)" Width="135" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.SheathArea" HeaderText="@rPrIn.RoCaPaSePrIn.SheathArea.NameUnit" Format="@rPrIn.RoCaPaSePrIn.SheathArea.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.SheathArea)" Width="135" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.SheathThickness" HeaderText="@rPrIn.RoCaPaSePrIn.SheathThickness.NameUnit" Format="@rPrIn.RoCaPaSePrIn.SheathThickness.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.SheathThickness)" Width="135" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.CoreArea" HeaderText="@rPrIn.RoCaPaSePrIn.CoreArea.NameUnit" Format="@rPrIn.RoCaPaSePrIn.CoreArea.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.CoreArea)" Width="112" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.CoreDiameter" HeaderText="@rPrIn.RoCaPaSePrIn.CoreDiameter.NameUnit" Format="@rPrIn.RoCaPaSePrIn.CoreDiameter.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.CoreDiameter)" Width="135" MinWidth="100" />
+                        <GridColumn Field="RopeCalculatedParameterSet.Density" HeaderText="@rPrIn.RoCaPaSePrIn.Density.NameUnit" Format="@rPrIn.RoCaPaSePrIn.Density.Format" Visible="@IsColumnVisible(rPrIn.RoCaPaSePrIn.Density)" Width="112" MinWidth="100" />
 
-                        <GridColumn Field="@nameof(RopeDto.ImpactForce55kgOneStrand)" HeaderText="@rPrIn.ImpactForce55kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.ImpactForce55kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.ImpactForce80kgOneStrand)" HeaderText="@rPrIn.ImpactForce80kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.ImpactForce80kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.ImpactForce80kgTwoStrand)" HeaderText="@rPrIn.ImpactForce80kgTwoStrand.NameUnit" Format="##0.##" Visible="@rPrIn.ImpactForce80kgTwoStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="@nameof(RopeDto.ImpactForce55kgOneStrand)" HeaderText="@rPrIn.ImpactForce55kgOneStrand.NameUnit" Format="@rPrIn.ImpactForce55kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.ImpactForce55kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.ImpactForce80kgOneStrand)" HeaderText="@rPrIn.ImpactForce80kgOneStrand.NameUnit" Format="@rPrIn.ImpactForce80kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.ImpactForce80kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.ImpactForce80kgTwoStrand)" HeaderText="@rPrIn.ImpactForce80kgTwoStrand.NameUnit" Format="@rPrIn.ImpactForce80kgTwoStrand.Format" Visible="@IsColumnVisible(rPrIn.ImpactForce80kgTwoStrand)" Width="158" MinWidth="100" />
 
-                        <GridColumn Field="@nameof(RopeDto.StaticElongation80kgOneStrand)" HeaderText="@rPrIn.StaticElongation80kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.StaticElongation80kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.StaticElongation80kgTwoStrand)" HeaderText="@rPrIn.StaticElongation80kgTwoStrand.NameUnit" Format="##0.##" Visible="@rPrIn.StaticElongation80kgTwoStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="@nameof(RopeDto.StaticElongation80kgOneStrand)" HeaderText="@rPrIn.StaticElongation80kgOneStrand.NameUnit" Format="@rPrIn.StaticElongation80kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.StaticElongation80kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.StaticElongation80kgTwoStrand)" HeaderText="@rPrIn.StaticElongation80kgTwoStrand.NameUnit" Format="@rPrIn.StaticElongation80kgTwoStrand.Format" Visible="@IsColumnVisible(rPrIn.StaticElongation80kgTwoStrand)" Width="158" MinWidth="100" />
 
-                        <GridColumn Field="@nameof(RopeDto.DynamicElongation55kgOneStrand)" HeaderText="@rPrIn.DynamicElongation55kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DynamicElongation55kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.DynamicElongation80kgOneStrand)" HeaderText="@rPrIn.DynamicElongation80kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DynamicElongation80kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.DynamicElongation80kgTwoStrand)" HeaderText="@rPrIn.DynamicElongation80kgTwoStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DynamicElongation80kgTwoStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="@nameof(RopeDto.DynamicElongation55kgOneStrand)" HeaderText="@rPrIn.DynamicElongation55kgOneStrand.NameUnit" Format="@rPrIn.DynamicElongation55kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.DynamicElongation55kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.DynamicElongation80kgOneStrand)" HeaderText="@rPrIn.DynamicElongation80kgOneStrand.NameUnit" Format="@rPrIn.DynamicElongation80kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.DynamicElongation80kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.DynamicElongation80kgTwoStrand)" HeaderText="@rPrIn.DynamicElongation80kgTwoStrand.NameUnit" Format="@rPrIn.DynamicElongation80kgTwoStrand.Format" Visible="@IsColumnVisible(rPrIn.DynamicElongation80kgTwoStrand)" Width="158" MinWidth="100" />
 
-                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak55kgOneStrand)" HeaderText="@rPrIn.DropsBeforeBreak55kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DropsBeforeBreak55kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak80kgOneStrand)" HeaderText="@rPrIn.DropsBeforeBreak80kgOneStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DropsBeforeBreak80kgOneStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
-                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak80kgTwoStrand)" HeaderText="@rPrIn.DropsBeforeBreak80kgTwoStrand.NameUnit" Format="##0.##" Visible="@rPrIn.DropsBeforeBreak80kgTwoStrand.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak55kgOneStrand)" HeaderText="@rPrIn.DropsBeforeBreak55kgOneStrand.NameUnit" Format="@rPrIn.DropsBeforeBreak55kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.DropsBeforeBreak55kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak80kgOneStrand)" HeaderText="@rPrIn.DropsBeforeBreak80kgOneStrand.NameUnit" Format="@rPrIn.DropsBeforeBreak80kgOneStrand.Format" Visible="@IsColumnVisible(rPrIn.DropsBeforeBreak80kgOneStrand)" Width="158" MinWidth="100" />
+                        <GridColumn Field="@nameof(RopeDto.DropsBeforeBreak80kgTwoStrand)" HeaderText="@rPrIn.DropsBeforeBreak80kgTwoStrand.NameUnit" Format="@rPrIn.DropsBeforeBreak80kgTwoStrand.Format" Visible="@IsColumnVisible(rPrIn.DropsBeforeBreak80kgTwoStrand)" Width="158" MinWidth="100" />
 
-                        <GridColumn Field="@nameof(RopeDto.SheathSlippage)" HeaderText="@rPrIn.SheathSlippage.NameUnit" Visible="@rPrIn.SheathSlippage.Visible" CustomAttributes="@gridColumnCustomAttributes_Header" MinWidth="@GRID_COL_WIDTH_MIN" MaxWidth="@gridColWidthMax" />
+                        <GridColumn Field="@nameof(RopeDto.SheathSlippage)" HeaderText="@rPrIn.SheathSlippage.NameUnit" Format="@rPrIn.SheathSlippage.Format" Visible="@IsColumnVisible(rPrIn.SheathSlippage)" Width="135" MinWidth="100" />
                         
                     </GridColumns>
                 </SfGrid>
             }
         </div>
 
-        <div>
-            @if (!isSmall)
-            {
-                <p>Use ctrl+click to sort by multiple columns, shift+click clears the sort for that solumn.</p>
-            }
-            else
-            {
-                <p>Mobile users may wish to view data in <a class="clickable-text" @onclick="@(x => SetGridRowDirectionVertical())">vertical mode</a> rather than <a class="clickable-text" @onclick="@(x => SetGridRowDirectionHorizontal())">horizontal mode</a>. Viewing this page on a larger monitor is recommended - it is quite a large table.</p>
-            }
-        </div>
+        @if (!IsSmall)
+        {
+            <p class="sort-hint">Ctrl + click to sort by multiple columns. Shift + click to clear a column’s sort.</p>
+        }
     </div>
 </div>
 
 @code {
-    //-----------------------------------------------
-    //Services
-    //-----------------------------------------------
-    [Inject]
-    private ISidebarService sidebarService { get; set; }
-    //-----------------------------------------------
-    //ServicesEND
-    //-----------------------------------------------
+    [CascadingParameter] public RopeParison.Sharing.ComparisonSession Share { get; set; } = default!;
 
-    SfMediaQuery mediaQuery = new SfMediaQuery();
-    private string activeBreakpoint = "";
-    private bool isSmall = false; //mobile
+
+    [Parameter] public bool IsSmall { get; set; }
 
     //-------------------------------------------------------------
     //Data
     //-------------------------------------------------------------
-    private RopePropertyInformationsDto rPrIn = new RopePropertyInformationsDto();
-    private List<RopeDto> ropes = new List<RopeDto>();
+    private RopeColumns rPrIn = new RopeColumns();
+    private List<RopeDto> ropes = new(); // Keeps initial grid rendering available.
+    private Query gridQuery = new Query().AddParams("ropeFilter", System.Text.Json.JsonSerializer.Serialize(new RopeFilterADto { Categorys = new() }));
+    private bool resetPage;
+    private string? readError;
     //-------------------------------------------------------------
     //DataEND
     //-------------------------------------------------------------
@@ -159,50 +122,9 @@ else
     //Grid
     //---------------------------------------------------------------------------------
     private SfGrid<RopeDto> gridRopes = new SfGrid<RopeDto>();
-    private bool gridShowColumnChooser = false;
-    private bool gridAllowFiltering = false;
-    private static readonly string GRID_COL_WIDTH_MIN = "50px";
-    private static readonly string GRID_COL_WIDTH_MAX_LARGE = "150px";
-    private static readonly string GRID_COL_WIDTH_MAX_SMALL = "120px";
-    private string gridColWidthMax = GRID_COL_WIDTH_MAX_LARGE;
-
-    private static readonly string GRID_WIDTH_SMALL = "100vw"; //Using vw the datagrid horizontal scrollbar automatically triggers, it does not appear to automatically trigger using %, just compresses the columns.
-    private static readonly string GRID_WIDTH_LARGE = "100%";
-    private string gridWidth = GRID_WIDTH_LARGE;
-
-    private Syncfusion.Blazor.Grids.RowDirection gridRowDirection = RowDirection.Horizontal;
-
-    public string[] gridToolbarItems;
-    private Dictionary<string, object> gridColumnCustomAttributes_Header = new Dictionary<string, object>();
-    private Dictionary<string, object> gridColumnCustomAttributes_HeaderHorizontal = new Dictionary<string, object>();
-    private Dictionary<string, object> gridColumnCustomAttributes_HeaderVertical = new Dictionary<string, object>() { { "class", "vertical-header" } };
-    //---------------------------------------------------------------------------------
-    //GridEND
-    //---------------------------------------------------------------------------------
-
-    //------------------------------------------------------------------------------------
-    //Sidebar
-    //------------------------------------------------------------------------------------
-    private bool sidebarOpen = false;
-    private bool sidebarCloseOnDocumentClick = false;
-    private bool sidebarEnableGestures = false; //EnableGestures is things like swipe to close. Swipe to close is annoying on desktop when adjusting range sliders.
-    private bool sidebarShowBackdrop = false;
-    private SidebarType sidebarType = SidebarType.Auto;
-
-    private static readonly string SHOW_OPTIONS = "Show Options";
-    private static readonly string HIDE_OPTIONS = "Hide Options";
-    private static readonly string OPTIONS = "Options";
-    private string showOptionsText = "";
-    private string hideOptionsText = "";
-    private string sidebarToggleText = OPTIONS;
-    //------------------------------------------------------------------------------------
-    //SidebarEND
-    //------------------------------------------------------------------------------------
-
-    private static readonly string SHOW_ADVANCED_OPTIONS = "Show Advanced Options";
-    private static readonly string HIDE_ADVANCED_OPTIONS = "Hide Advanced Options";
-    private string advancedOptionsToggleContent = SHOW_ADVANCED_OPTIONS;
-    private bool showAdvancedOptions = false;
+    private RowDirection gridRowDirection = RowDirection.Horizontal;
+    private bool showAdvancedOptions;
+    private static readonly string[] Toolbar = ["ColumnChooser"];
 
     //**********************************************************************************************************************************************************************************************
     //DeclarationsEND
@@ -211,107 +133,38 @@ else
 
     protected override void OnInitialized()
     {
-        bool isInit = true;
-        SetSidebarSettings(isInit);
-        SetGridSettings(isInit);
+        showAdvancedOptions = Share.View.Advanced;
+        // Syncfusion uses component classes as configuration models in this API.
+#pragma warning disable BL0005
+        initialSorts = Share.View.Sorts.Select(x => new Syncfusion.Blazor.Grids.GridSortColumn { Field = x.Field, Direction = x.Descending ? SortDirection.Descending : SortDirection.Ascending }).ToList();
+#pragma warning restore BL0005
     }
 
+    protected override void OnParametersSet()
+    {
+        if (!IsSmall) gridRowDirection = RowDirection.Horizontal;
+    }
 
-    //---------------------------------------------------------------------------------
-    //Grid
-    //---------------------------------------------------------------------------------
-    private void SetGridSettings(bool isInit)
-    {
-        if (showAdvancedOptions)
-        {
-            gridToolbarItems = new string[] { "ColumnChooser" };
-        }
-        else
-        {
-            gridToolbarItems = null;
-        }
-
-        SetGridWidth();
-        if (gridRopes != null)
-        {
-            //gridRopes.AutoFitColumnsAsync();
-            gridRopes.Refresh();
-        }
-    }
-    private void SetGridWidth()
-    {
-        if (isSmall)
-        {
-            gridWidth = GRID_WIDTH_SMALL;
-            gridColWidthMax = GRID_COL_WIDTH_MAX_SMALL;
-        }
-        else
-        {
-            gridWidth = GRID_WIDTH_LARGE;
-            gridColWidthMax = GRID_COL_WIDTH_MAX_LARGE;
-        }
-    }
-    private void SetGridRowDirectionVertical()
-    {
-        gridRowDirection = RowDirection.Vertical;
-    }
-    private void SetGridRowDirectionHorizontal()
-    {
-        gridRowDirection = RowDirection.Horizontal;
-    }
-    //---------------------------------------------------------------------------------
-    //GridEND
-    //---------------------------------------------------------------------------------
-
-    //---------------------------------------------------------------------------------
-    //Sidebar
-    //---------------------------------------------------------------------------------
-    private void SetSidebarSettings(bool isInit)
-    {
-        sidebarService.SetSidebarSettings(isSmall, isInit, ref sidebarOpen, out sidebarCloseOnDocumentClick, out sidebarEnableGestures, out sidebarShowBackdrop, out sidebarType, out showOptionsText, out hideOptionsText, in OPTIONS, in SHOW_OPTIONS, in HIDE_OPTIONS, out sidebarToggleText);
-
-        if (gridRopes != null)
-        {
-            //gridRopes.AutoFitColumnsAsync();
-            gridRopes.Refresh();
-        }
-    }
-    //---------------------------------------------------------------------------------
-    //SidebarEND
-    //---------------------------------------------------------------------------------
+    private void ToggleRows() => gridRowDirection = gridRowDirection == RowDirection.Horizontal
+        ? RowDirection.Vertical : RowDirection.Horizontal;
 
     private void AdvancedOptionsToggle()
     {
-        if (showAdvancedOptions)
-        {
-            showAdvancedOptions = false;
-            gridAllowFiltering = false;
-            gridShowColumnChooser = false;
-            advancedOptionsToggleContent = SHOW_ADVANCED_OPTIONS;
-        }
-        else
-        {
-            showAdvancedOptions = true;
-            gridAllowFiltering = true;
-            gridShowColumnChooser = true;
-            advancedOptionsToggleContent = HIDE_ADVANCED_OPTIONS;
-        }
-
-        bool isInit = false;
-        SetGridSettings(isInit);
+        showAdvancedOptions = !showAdvancedOptions;
+        Share.View.Advanced = showAdvancedOptions; Share.Publish();
     }
 
     //----------------------------------------------------------------------------------
     //ColumnVisibility
     //----------------------------------------------------------------------------------
-    private void OnColumnVisibilityChanged(RopePropertyInformationsDto ropePropertyInformations)
+    private void OnColumnVisibilityChanged(RopeColumns ropePropertyInformations)
     {
         rPrIn = ropePropertyInformations;
 
         if (gridRopes != null)
         {
             //gridRopes.AutoFitColumnsAsync();
-            gridRopes.Refresh();
+            // Parameter changes are rendered by the component lifecycle.
         }
     }
     //----------------------------------------------------------------------------------
@@ -321,16 +174,84 @@ else
     //----------------------------------------------------------------------------------
     //RopeInclusion
     //----------------------------------------------------------------------------------
-    private void OnRopeSelectionChanged(List<RopeDto> ropeSelection)
+    private void OnRopeFilterChanged(RopeFilterADto filter)
     {
-        ropes = ropeSelection;
+        readError = null;
+        gridQuery = SelectionQuery(filter);
+        resetPage = true;
+    }
 
-        if (gridRopes != null)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (resetPage)
         {
-            //gridRopes.AutoFitColumnsAsync();
-            gridRopes.Refresh();
+            resetPage = false;
+            await gridRopes.GoToPageAsync(1);
         }
     }
+
+    private Query SelectionQuery(RopeFilterADto filter) => new Query()
+        .AddParams("ropeFilter", System.Text.Json.JsonSerializer.Serialize(filter))
+        .AddParams("sharedTableFilters", System.Text.Json.JsonSerializer.Serialize(Share.View.TableFilters));
+    private static object? FilterValue(RopeParison.Sharing.ViewFilter filter)
+    {
+        if (filter.Value == null) return null;
+        return RopeParison.Sharing.ComparisonValidation.Numeric.Contains(filter.Field) && double.TryParse(filter.Value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number) ? number : filter.Value;
+    }
+    private List<Syncfusion.Blazor.Grids.GridSortColumn> initialSorts = new();
+    private bool IsColumnVisible(RopeColumn column) => Share.View.VisibleFields == null ? column.Visible : Share.View.VisibleFields.Contains(column.Metadata.LogicalName == "Category.Name" ? "Category.DisplayName" : column.Metadata.LogicalName);
+    private bool applyingSharedFilters;
+    private bool sharedFiltersApplied;
+    private async Task GridChanged(ActionEventArgs<RopeDto> args)
+    {
+        if (applyingSharedFilters) return;
+        if (args.RequestType is Syncfusion.Blazor.Grids.Action.Sorting or Syncfusion.Blazor.Grids.Action.ColumnState or Syncfusion.Blazor.Grids.Action.Filtering or Syncfusion.Blazor.Grids.Action.ClearFiltering)
+        {
+            if (args.RequestType is Syncfusion.Blazor.Grids.Action.Filtering or Syncfusion.Blazor.Grids.Action.ClearFiltering)
+                Share.View.TableFilters = (gridRopes.FilterSettings?.Columns ?? new List<GridFilterColumn>()).Select(x => new RopeParison.Sharing.ViewFilter(x.Field, x.Operator.ToString(), x.Value == null ? null : Convert.ToString(x.Value, System.Globalization.CultureInfo.InvariantCulture), x.Predicate ?? "and", x.MatchCase)).ToArray();
+            Share.View.Sorts = (gridRopes.SortSettings?.Columns ?? new List<Syncfusion.Blazor.Grids.GridSortColumn>()).Select(x => new RopeParison.Sharing.ViewSort(x.Field, x.Direction == SortDirection.Descending)).ToArray();
+            if (args.RequestType == Syncfusion.Blazor.Grids.Action.ColumnState)
+            {
+                var columns = await gridRopes.GetColumnsAsync();
+                Share.View.VisibleFields = columns.Where(x => x.Visible).Select(x => x.Field).ToArray();
+            }
+            if (args.RequestType is Syncfusion.Blazor.Grids.Action.Filtering or Syncfusion.Blazor.Grids.Action.ClearFiltering) gridQuery = SelectionQuery(Share.View.Filter);
+            Share.Publish();
+        }
+    }
+    private async Task GridReadCompleted()
+    {
+        readError = null;
+        if (sharedFiltersApplied) return;
+        sharedFiltersApplied = true;
+        applyingSharedFilters = true;
+        try
+        {
+            if (Share.View.TableFilters.Length > 0)
+            {
+                var columns = await gridRopes.GetColumnsAsync();
+                if (gridRopes.FilterSettings is not { } filterSettings) return;
+                // Populate vendor configuration models after their column UIDs exist.
+#pragma warning disable BL0005
+                filterSettings.Columns = Share.View.TableFilters.Select(filter => new GridFilterColumn {
+                    Field = filter.Field, Operator = Enum.Parse<Syncfusion.Blazor.Operator>(filter.Operator),
+                    Predicate = filter.Predicate, MatchCase = filter.MatchCase, Value = FilterValue(filter),
+                    Uid = columns.Single(x => x.Field == filter.Field).Uid
+                }).ToList();
+#pragma warning restore BL0005
+                await gridRopes.Refresh();
+            }
+        }
+        finally { applyingSharedFilters = false; }
+    }
+
+    private void GridReadFailed(Syncfusion.Blazor.Grids.FailureEventArgs args)
+    {
+        if (args.Error?.GetBaseException() is OperationCanceledException) return;
+        Serilog.Log.Error("Rope table read failed: {Error}", args.Error?.Message);
+        readError = "The table could not be loaded. Refresh or narrow the filters and try again.";
+    }
+
     //----------------------------------------------------------------------------------
     //RopeInclusionEND
     //----------------------------------------------------------------------------------
