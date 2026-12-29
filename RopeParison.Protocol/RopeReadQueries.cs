@@ -11,6 +11,10 @@ public static class RopeReadLimits
 public sealed class RopeReadLimitException : InvalidOperationException
 {
     public RopeReadLimitException() : base("Too many ropes match this selection. Narrow the filters; no partial results have been displayed.") { }
+    private RopeReadLimitException(string message) : base(message) { }
+
+    public static RopeReadLimitException PendingEdits() => new(
+        $"More than {RopeReadLimits.MaximumSubmissionChanges:N0} pending changes match this selection, so they cannot be loaded. No partial list has been displayed. Choose another rope, or ask the site administrator to clear the backlog.");
 }
 
 public sealed record RopePageDto(List<RopeDto> Items, int TotalCount);

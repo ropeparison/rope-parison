@@ -57,6 +57,10 @@ Run the local app with both SQL connections explicitly pointing to RopeParison_L
 
 Set NODE_PATH to the parent node_modules directory if Playwright is installed outside the project. ROPEPARISON_URL defaults to http://localhost:5169 and only accepts a loopback HTTP origin with a port. BROWSER_CHANNEL defaults to msedge. The suite checks the real browser clipboard in an isolated headless context, simulates clipboard failure, opens a fresh context, navigates across views, clears filters, uses history and reset, checks publication and malformed input, then tests controls at 390 × 844. It exits nonzero on failed assertions or uncaught page errors. This is a local suite, separate from the C# test run and hosted CI.
 
+## Pending-edit limits
+
+SqlPendingEditLimitTests seeds backlogs at and above the 5,000-change limit in disposable databases, and runs an approval against an open read. See [the evidence](../reviews/PENDING_EDIT_LIMITS.md).
+
 ## Computed measurements
 
 SqlComputedMeasurementsTests exercises the checked-in release and rollback scripts on disposable SQL databases. The Edge comparison suite expects the [local migration](../deployment/COMPUTED_MEASUREMENTS.md) and sample rope 1035 with estimated thickness 0.88 mm.

@@ -19,6 +19,11 @@ public sealed class SqlServerFactAttribute : FactAttribute
     }
 }
 
+public sealed class SqlServerTheoryAttribute : TheoryAttribute
+{
+    public SqlServerTheoryAttribute() => Skip = new SqlServerFactAttribute().Skip;
+}
+
 public sealed partial class SqlApprovalTests
 {
     [SqlServerFact]
