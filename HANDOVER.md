@@ -2,22 +2,23 @@
 
 ## Start here
 
-Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the async-only data access commit. Documentation commits follow it. This branch is local only. Switching to main or starting from a fresh clone would lose the cleanup work from view.
+Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the legacy calculation table removal. This branch is local only. Switching to main or starting from a fresh clone would lose the cleanup work from view.
 
 - **Live** — PR #17, `eefa9f8` on remote main, with migration 13. The local main branch is older. Do not merge or publish the earlier private development history.
-- **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) and [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). The last full Release build had zero warnings and errors. All 327 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
+- **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md) and [legacy table removal](reviews/LEGACY_CALCULATION_TABLE.md). The last full Release build had zero warnings and errors. All 328 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
 - **Next** — the database and performance stages below are complete locally. Individual accounts and durable moderation history come next. Keep Blazor Server. Angular is deferred.
 
 ## Database and performance plan
 
 1. **Pending edits are bounded (done).** Every read that returns pending edits rejects more than 5,000 changes before loading them. See [behaviour, evidence and open points](reviews/PENDING_EDIT_LIMITS.md). A per-rope cap on new submissions is undecided.
 2. **Synchronous database paths are removed (done).** Live rate limits probably apply to all visitors together, because the app does not read forwarded addresses behind Azure's proxy. Enabling that is a hosting change and needs approval. See [evidence and recommendation](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). Avoid live load tests without approval.
-3. **Legacy calculation table reviewed (done).** Keep it while the October release is a rollback option. Any migration 14 also affects the rollback script. See [dependencies and removal steps](reviews/LEGACY_CALCULATION_TABLE.md).
+3. **Legacy calculation table removed (done).** Migration 14 drops it. Production and `RopeParison_Local` still have the table. Running the production script needs approval. See [the removal and remaining checks](reviews/LEGACY_CALCULATION_TABLE.md).
 4. Next, revisit [individual authorization](reviews/BACKEND_AUTHORIZATION.md) and [durable decision history](reviews/GROUPED_EDIT_SUBMISSIONS.md). No identity provider has been selected.
 
 ## Intent and working agreement
 
 - Keep Blazor Server and the existing HTTP API. Angular is deferred. Prioritize comparison usability and correctness.
+- Always fix forward. The owner does not need rollback support.
 - Validate, document and commit locally after every stage. Further deployments require authorization.
 - Individual sign-in is a required later improvement, explicitly deferred by the user. Google accounts are a possible provider, not a chosen implementation. Retain backend shared-password enforcement in the meantime.
 - The December release is live. Do not infer authorization to push, merge, enable production workflows, change hosting, migrate production SQL or deploy from authorization to continue local development.
@@ -39,7 +40,7 @@ Continue in this checkout on **`codex/validation-cleanup`**. Check `git status -
 | Client display | Immutable shared metadata; client column snapshots, visibility settings and formatting; awaited binding callbacks. | [Client column display](reviews/CLIENT_COLUMN_DISPLAY.md) |
 | Operation forms | Separate operation components, typed shared fields, read-only/current-proposed views, stable loading selectors and direct toast models. | [Operation forms](reviews/OPERATION_FORMS.md) |
 | HTTP v1 boundary | Registered routes, strict bounded binding, safe problems, publication filtering, protected moderator paging, server-derived writes and generated OpenAPI/TypeScript client. | [v1 reference](api/v1/README.md), [endpoint evidence](reviews/HTTP_V1_ENDPOINTS.md) |
-| Calculations | SQL derives six measurements on read. The C# calculator validates inputs and results before persistence. The legacy table is retained for rollback. | [Calculator stage](reviews/PURE_CALCULATOR.md) |
+| Calculations | SQL derives six measurements on read. The C# calculator validates inputs and results before persistence. Migration 14 removes the legacy table. | [Calculator stage](reviews/PURE_CALCULATOR.md) |
 | Terraform | Nine existing application/shared-SQL resources adopted; protected remote state; scoped federation identities; protected GitHub environments; private reviewed saved plans; credential-free CI. | [Infrastructure setup](infra/README.md), [automation](reviews/GITHUB_AZURE_AUTOMATION.md) |
 
 [Async writes](reviews/ASYNC_WRITES.md) and [HTTP rate limits](reviews/API_RATE_LIMITING.md) are live. The [application workflow](deployment/PRODUCTION_RELEASE_20261229.md) and [Terraform plan](infra/README.md) both authenticated successfully. Terraform apply was skipped.
@@ -58,7 +59,7 @@ Remove-Item Env:ROPEPARISON_SQL_TESTS
 
 Restore dependencies first in a fresh checkout. [Test instructions](RopeParison.Tests/README.md) describe the isolation contract. SQL tests create/drop only `RopeParison_Tests_<GUID>` databases on `localhost\SQLEXPRESS`; they do not use the app, audit database or Azure. Run the complete suite when changing persistence boundaries or transactions.
 
-The application database is `RopeParison_Local` on `localhost\SQLEXPRESS`, using Windows integrated authentication. It has **164 ropes** and all thirteen migrations through 20261229103400_ComputedRopeMeasurements. The separate `RopeParison_Review_20260917` is the original audit import; preserve it as a read-only snapshot. Source BACPAC: `%USERPROFILE%\Downloads\ropeparisondata260917.bacpac`.
+The application database is `RopeParison_Local` on `localhost\SQLEXPRESS`, using Windows integrated authentication. It has **164 ropes** and thirteen migrations through 20261229103400_ComputedRopeMeasurements. Migration 14 has not been applied there. The separate `RopeParison_Review_20260917` is the original audit import; preserve it as a read-only snapshot. Source BACPAC: `%USERPROFILE%\Downloads\ropeparisondata260917.bacpac`.
 
 For browser checks, start the current build on a free local port. Set `ROPEPARISON_URL` to that origin for `node RopeParison.Tests/comparisons.cjs`. Port 5183 was used for cleanup and 5169 is the suite default. Verify which build is running. Use explicit local overrides for both connection strings as described in [the upgrade notes](reviews/DOTNET10_UPGRADE.md). Verify the listener and exact process command before restarting an instance. Do not allow a local launch or EF command to fall back to an Azure connection from configuration.
 

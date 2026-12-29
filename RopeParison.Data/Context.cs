@@ -11,7 +11,6 @@ namespace RopeParison.Data
         }
 
         public DbSet<Rope> Ropes { get; set; }
-        public DbSet<RopeCalculatedParameterSet> RopeCalculatedParameterSets { get; set; }
         public DbSet<Brand> Brands { get; set; }
 
         public DbSet<RopeEditSuggestion> RopeEditSuggestions { get; set; }

@@ -38,7 +38,6 @@ public sealed partial class SqlApprovalTests
         await Assert.ThrowsAsync<DuplicateRopeNameException>(() => f.Data.AddRopeAsync(second));
         using var db = f.CreateDbContext();
         Assert.Equal(2, db.Ropes.Count());
-        Assert.Empty(db.RopeCalculatedParameterSets);
         Assert.Equal(2, db.Ropes.Count(r => r.SheathThickness != null));
     }
 
@@ -85,10 +84,8 @@ public sealed partial class SqlApprovalTests
     {
         using var f = new SqlFixture();
         using var db = f.CreateDbContext();
-        db.Database.ExecuteSqlRaw("INSERT dbo.RopeCalculatedParameterSets (RopeId) SELECT RopeId FROM dbo.Ropes;");
         await f.Service.RemoveRopeAsync(f.RopeId, f.Version, TestFixture.DeletePassword);
         Assert.Empty(db.Ropes);
-        Assert.Empty(db.RopeCalculatedParameterSets);
         Assert.Empty(db.RopeEditSuggestions);
     }
 

@@ -6,18 +6,20 @@
 
 The owner has applied [migration 13](COMPUTED_MEASUREMENTS.md) in production. Review the PR into main and require the application build and infrastructure checks to pass. SQL integration tests run separately on local SQL Express. Keep the production switch off during review.
 
-Before deploying, verify the .NET 10 rollback package and set the Azure App Service setting `Syncfusion__LicenseKey` securely. Supply the same environment variable for local licensed runs. Never paste the key into GitHub or source. The app skips registration when the setting is absent.
+Before deploying, set the Azure App Service setting `Syncfusion__LicenseKey` securely. Supply the same environment variable for local licensed runs. Never paste the key into GitHub or source. The app skips registration when the setting is absent.
 
-After merge, with release approval, set the repository variable `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` to `true`, dispatch the app workflow on main and review the Production environment approval. Confirm the selected SHA. Return the variable to false after the run. Verify the [live comparisons](../reviews/SHAREABLE_URLS.md) and [measurements](COMPUTED_MEASUREMENTS.md). Follow the reconciliation steps there before reverting the app.
+After merge, with release approval, set the repository variable `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` to `true`, dispatch the app workflow on main and review the Production environment approval. Confirm the selected SHA. Return the variable to false after the run. Verify the [live comparisons](../reviews/SHAREABLE_URLS.md) and [measurements](COMPUTED_MEASUREMENTS.md). Fix application faults forward with a new release.
 
 ## Recovery checklist
 
-- For an application regression, pause rope writes, check the target version and package checksum and follow [legacy reconciliation](COMPUTED_MEASUREMENTS.md) before starting an older reader. Keep deployment packages private. Verify the grid, API and moderation queue before resuming writes.
+- For an application regression, fix forward. Pause rope writes if data is at risk, release the correction, and verify the grid, API and moderation queue before resuming writes. Older readers of the legacy calculation table are not supported.
 - For data loss, record the incident time in UTC. Verify the live earliest restore point and retention policy. The December housekeeping check found the shared database online with seven days of short-term retention and zone-redundant backup storage. This check did not rehearse a restore.
 - Coordinate with SimpleBugTracker before any shared database recovery. With cost approval, use [Azure SQL point-in-time restore](https://learn.microsoft.com/en-us/azure/azure-sql/database/recovery-using-backups?view=azuresql) to a separately named database. Keep both apps on the original while inspecting the copy. Verify migration history, rope counts, pending submissions and the other application's records. Reconcile changes since the chosen time before a targeted repair or coordinated cutover.
 - For a rehearsal, record elapsed time and validation results, then remove the temporary database with owner approval. Follow the [state recovery guide](../infra/STATE_OPERATIONS.md) separately for Terraform state.
 
 ## Historical preparation notes
+
+The rollback steps below describe the October release. The current policy is to fix forward.
 
 **Released 14 October 2026:** see [production release record](PRODUCTION_RELEASE_20261014.md). Preparation statements below retain their checkpoint dates; live hosting is now .NET 10 and both reviewed migrations are applied.
 

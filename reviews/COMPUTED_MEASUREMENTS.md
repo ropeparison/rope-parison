@@ -4,7 +4,7 @@ The owner accepts using sheath mass fraction as an estimate of cross-sectional a
 
 ## Implemented locally
 
-Migration 13 and the new reader are active on RopeParison_Local. All six values now come from non-persisted columns. The redundant write service was removed. The legacy table remains for rollback. Follow the [manual release and rollback steps](../deployment/COMPUTED_MEASUREMENTS.md) before releasing this branch.
+Migration 13 and the new reader are active on RopeParison_Local. All six values now come from non-persisted columns. The redundant write service was removed. Rollback is no longer supported, and [migration 14 removes the legacy table](LEGACY_CALCULATION_TABLE.md). The rollback steps in the plan below are historical. Follow the [manual release steps](../deployment/COMPUTED_MEASUREMENTS.md) before releasing this branch.
 
 All 314 C# tests passed with SQL enabled, including migration, repeat execution, reconciliation, downgrade and invalid-input checks. The local API matched an independent calculation across 164 ropes and six fields (984 checks at absolute tolerance 1e-9). Edge verified rope 1035 at 0.88 mm in the grid and approximately 0.876894 mm through the API. The generated client matched 30 schemas and 13 operations. All six Node tests passed.
 

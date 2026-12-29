@@ -4,7 +4,7 @@ The owner confirmed the production SQL committed on 29 December 2026 with 164 ro
 
 ## Before the release
 
-1. Prepare a fresh sanitized Release package and retain a working copy of the currently deployed .NET 10 app for rollback. Confirm database recovery is available. The database also hosts SimpleBugTracker, so avoid a whole-database restore for an app rollback.
+1. Prepare a fresh sanitized Release package. Confirm database recovery is available. The database also hosts SimpleBugTracker, so do not restore the whole database to fix an app fault.
 2. In SSMS, confirm the server and select `RopeParisonData`. Check the last migration, count and invalid inputs with the queries below. Expect `20260918143951_GroupedRopeEditSubmissions` on first application and zero invalid rows. Investigate discrepancies before continuing.
 
 ```sql
@@ -21,9 +21,17 @@ WHERE Diameter <= 0 OR MassPerUnitLength <= 0 OR SheathPercentage <= 0 OR Sheath
 2. Require the message **Computed measurements verified and committed.** Compare the returned counts with the preflight. The script can be rerun to verify this migration. On error, stop and check the database and migration history before proceeding.
 3. Deploy the new app and restart. Compare the grid, details and API for a rope with a sheath percentage and one without. Check filtering and sorting by thickness. For the local sample, `/ropes?v=1&ropes=1035&columns=name,sheath-thickness` shows 0.88 mm and `/api/v1/ropes/1035` returns about 0.876894 mm. Live data can differ.
 
-## App rollback
+## Remove the legacy table
 
-Stop writers. If migration 13 committed, run [legacy reconciliation](Reconcile-LegacyMeasurements.sql) as a single batch on the same database before starting the old app. The new app leaves legacy rows stale or absent after edits and inserts. Require **Legacy measurements reconciled and committed.** Keep the additive columns and migration history. Restore the previous .NET 10 app and verify reads. If reconciliation fails, keep writers paused and investigate. Retire the legacy table only after the rollback window closes and other consumers have been checked.
+Not yet run in production. Get approval for the production change first. Migration 14 drops `dbo.RopeCalculatedParameterSets`. The live release (`eefa9f8`) and later code do not query it, so this can run before or after an app deployment. The October release cannot run afterwards.
+
+1. Confirm that SimpleBugTracker's code does not query the table. The script detects dependent SQL objects, not queries inside application code.
+2. In a fresh query on `RopeParisonData`, run the whole [removal script](Remove-LegacyCalculations.sql) as one batch. It requires migration 13 and stops if another SQL object uses the table. It can be rerun.
+3. Require the message **Legacy calculation table removed and committed.** Compare the returned counts with the preflight, then check the grid and API as above.
+
+## If something goes wrong
+
+Fix forward. Pause rope writers if data is at risk, correct the fault in a new commit or migration, and release that. There is no supported route back to an application that reads the legacy table. For data loss, use the [recovery checklist](README.md).
 
 ## Script provenance
 
