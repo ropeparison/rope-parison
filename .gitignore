@@ -364,3 +364,6 @@ FodyWeavers.xsd
 # Local client package cache
 .pnpm-store/
 deployment/private/
+
+# Angular build output, produced from RopeParison.Mobile
+RopeParison/wwwroot/m/

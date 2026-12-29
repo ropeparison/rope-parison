@@ -57,6 +57,7 @@ Log.Information("Application starting.");
 //-------------------
 
 builder.Services.AddV1RateLimiting(builder.Configuration);
+builder.Services.AddMobileUi();
 
 var app = builder.Build();
 
@@ -74,12 +75,14 @@ app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
 
+app.UseMobileUiFiles();
 app.UseStaticFiles();
 
 app.UseRouting();
 app.UseRateLimiter();
 
 app.MapV1Api();
+app.MapMobileUi();
 app.MapBlazorHub();
 app.MapFallbackToPage("/_Host");
 
