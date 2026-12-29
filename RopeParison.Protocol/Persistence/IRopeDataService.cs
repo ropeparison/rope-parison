@@ -21,7 +21,7 @@ public interface IRopeDataService
     Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, CancellationToken cancellationToken = default);
     Task<int> GetSubmissionRopeIdAsync(int submissionId, CancellationToken cancellationToken = default);
 
-    // Async command path used by HTTP and Blazor. Preparation stays inside approval's transaction.
+    // Commands used by HTTP and Blazor. Preparation stays inside approval's transaction.
     Task AddRopeAsync(RopeDto rope, CancellationToken cancellationToken = default);
     Task UpdateRopeAsync(RopeDto rope, CancellationToken cancellationToken = default);
     Task AddRopeEditSuggestionsAsync(int ropeId, byte[] expectedVersion, IReadOnlyList<RopeEditSuggestionDto> suggestions, CancellationToken cancellationToken = default);
@@ -30,17 +30,4 @@ public interface IRopeDataService
     Task RemoveRopeAsync(int ropeId, byte[] expectedVersion, CancellationToken cancellationToken = default);
     Task VerifyRopeAsync(int ropeId, byte[] expectedVersion, CancellationToken cancellationToken = default);
     Task<bool> IsRopeNameUniqueAsync(int ropeId, string name, CancellationToken cancellationToken = default);
-
-    //Updates
-    void AddRope(RopeDto rope);
-    void UpdateRope(RopeDto rope);
-    void AddRopeEditSuggestions(int ropeId, byte[] expectedVersion, IReadOnlyList<RopeEditSuggestionDto> suggestions);
-    // Run preparation inside the approval transaction before saving the complete candidate.
-    void ImplementRopeEditSuggestion(int ropeEditSuggestionId, int expectedRopeId, byte[] expectedVersion, Action<RopeDto> prepareForWrite);
-    void DeleteRopeEditSuggestion(int ropeEditSuggestionId);
-    void RemoveRope(int ropeId, byte[] expectedVersion);
-    void VerifyRope(int ropeId, byte[] expectedVersion);
-
-    //Other
-    bool IsRopeNameUnique(int ropeId, string name);
 }

@@ -58,56 +58,6 @@ namespace RopeParison.Data.Services
             }
         }
 
-        public void AddBrand(BrandDto brandDto)
-        {
-            using(var db = _dbContextFactory.CreateDbContext())
-            {
-                var brand = new Brand();
-                BrandMapping.UpdateBrand(brand, brandDto);
-
-                db.Brands.Add(brand);
-                db.SaveChanges();
-            }
-        }
-
-        public void UpdateBrand(BrandDto brandDto)
-        {
-            using (var db = _dbContextFactory.CreateDbContext())
-            {
-                var brand = db.Brands.First(r => r.BrandId == brandDto.BrandId);
-
-                BrandMapping.UpdateBrand(brand, brandDto);
-
-                db.SaveChanges();
-            }
-        }
-
-        public void RemoveBrand(int brandId)
-        {
-            using(var db =_dbContextFactory.CreateDbContext())
-            {
-                var brand = db.Brands.FirstOrDefault(r => r.BrandId == brandId);
-                if (brand != null)
-                {
-                    db.Brands.Remove(brand);
-                    db.SaveChanges();
-                }
-            }
-        }
-
-
-
-        
-
-        public bool IsBrandNameUnique(string name)
-        {
-            using (var db = _dbContextFactory.CreateDbContext())
-            {
-                bool test = db.Brands.Any(r => r.Name == name);
-                return !test;
-            }
-        }
-
 
     }
 }

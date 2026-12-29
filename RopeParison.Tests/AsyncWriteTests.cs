@@ -7,6 +7,18 @@ namespace RopeParison.Tests;
 
 public sealed class AsyncWriteTests
 {
+    [Theory]
+    [InlineData(typeof(RopeParison.Protocol.Persistence.IRopeDataService))]
+    [InlineData(typeof(RopeParison.Protocol.Persistence.IBrandDataService))]
+    [InlineData(typeof(RopeParison.Logic.Services.IRopeService))]
+    [InlineData(typeof(RopeParison.Logic.Services.IBrandService))]
+    public void Database_services_expose_only_cancellable_async_operations(Type service) =>
+        Assert.All(service.GetMethods(), method =>
+        {
+            Assert.True(typeof(Task).IsAssignableFrom(method.ReturnType), method.Name);
+            Assert.Equal(typeof(CancellationToken), method.GetParameters().Last().ParameterType);
+        });
+
     [Fact]
     public async Task Async_commands_enforce_validation_authorization_noop_and_cancellation()
     {

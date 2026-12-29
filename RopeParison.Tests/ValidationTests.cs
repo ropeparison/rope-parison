@@ -6,12 +6,12 @@ namespace RopeParison.Tests;
 public class ValidationTests
 {
     [Fact]
-    public void Valid_single_rope_with_optional_values_absent_is_accepted()
+    public async Task Valid_single_rope_with_optional_values_absent_is_accepted()
     {
         var rope = TestFixture.Rope();
         rope.SheathPercentage = null;
         rope.SheathSlippage = null;
-        Assert.True(new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).IsValid);
+        Assert.True((await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope)).IsValid);
     }
 
     [Theory]
@@ -26,19 +26,19 @@ public class ValidationTests
     [InlineData("ImpactForce80kgOneStrand", null)]
     [InlineData("StaticElongation80kgOneStrand", -1d)]
     [InlineData("DynamicElongation80kgOneStrand", 0d)]
-    public void Rejects_invalid_required_field(string field, object? value)
+    public async Task Rejects_invalid_required_field(string field, object? value)
     {
         var rope = TestFixture.Rope();
         typeof(RopeParison.Protocol.RopeDto).GetProperty(field)!.SetValue(rope, value);
-        var result = new RopeDtoValidator(TestFixture.Service(new())).Validate(rope);
+        var result = (await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope));
         Assert.Contains(result.Errors, error => error.PropertyName == field);
     }
 
     [Fact]
-    public void Rejects_duplicate_name()
+    public async Task Rejects_duplicate_name()
     {
         var validator = new RopeDtoValidator(TestFixture.Service(new() { NameIsUnique = false }));
-        Assert.Contains(validator.Validate(TestFixture.Rope()).Errors, error => error.PropertyName == "Name");
+        Assert.Contains((await validator.ValidateAsync(TestFixture.Rope())).Errors, error => error.PropertyName == "Name");
     }
 
     [Theory, Trait("Finding", "F04")]
@@ -50,21 +50,21 @@ public class ValidationTests
     [InlineData("SheathSlippage", -1d)]
     [InlineData("DropsBeforeBreak80kgOneStrand", -5)]
     [InlineData("DropsBeforeBreak80kgOneStrand", null)]
-    public void Rejects_impossible_measurements_or_missing_required_drop_count(string field, object? value)
+    public async Task Rejects_impossible_measurements_or_missing_required_drop_count(string field, object? value)
     {
         var rope = TestFixture.Rope();
         typeof(RopeParison.Protocol.RopeDto).GetProperty(field)!.SetValue(rope, value);
-        var result = new RopeDtoValidator(TestFixture.Service(new())).Validate(rope);
+        var result = (await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope));
         Assert.Contains(result.Errors, error => error.PropertyName == field);
     }
 
     [Fact]
-    public void Missing_brand_and_category_produce_validation_errors_without_throwing()
+    public async Task Missing_brand_and_category_produce_validation_errors_without_throwing()
     {
         var rope = TestFixture.Rope();
         rope.Brand = null!;
         rope.Category = null!;
-        var errors = new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).Errors;
+        var errors = (await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope)).Errors;
         Assert.Contains(errors, e => e.PropertyName == "Brand");
         Assert.Contains(errors, e => e.PropertyName == "Category");
     }
@@ -74,12 +74,12 @@ public class ValidationTests
     [InlineData(RopeParison.Protocol.Category.Twin, "DropsBeforeBreak80kgTwoStrand")]
     [InlineData(RopeParison.Protocol.Category.HalfTwin, "DropsBeforeBreak55kgOneStrand")]
     [InlineData(RopeParison.Protocol.Category.Triple, "DropsBeforeBreak80kgTwoStrand")]
-    public void Drop_count_rules_follow_category(RopeParison.Protocol.Category category, string requiredField)
+    public async Task Drop_count_rules_follow_category(RopeParison.Protocol.Category category, string requiredField)
     {
         var rope = TestFixture.Rope();
         Assert.NotNull(rope.Category);
         rope.Category.Category = category;
-        var errors = new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).Errors;
+        var errors = (await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope)).Errors;
         Assert.Contains(errors, e => e.PropertyName == requiredField);
     }
 }

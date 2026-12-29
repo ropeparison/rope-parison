@@ -12,7 +12,7 @@ public sealed partial class SqlApprovalTests
         var pending = (await f.Data.GetRopeByIdAsync(f.RopeId));
         pending.RopeId = 0;
         pending.Name = "Pending rope";
-        f.Service.AddRope(pending);
+        await f.Service.AddRopeAsync(pending);
         Assert.Equal(f.RopeId, Assert.Single((await f.Service.GetRopes_FilteredAAsync(new()))).RopeId);
         Assert.Equal(f.RopeId, Assert.Single((await f.Service.GetRopes_FilteredBAsync(new()))).RopeId);
         Assert.Equal(2, (await f.Service.GetRopes_FilteredAAsync(new() { IncludeUnverified = true })).Count);

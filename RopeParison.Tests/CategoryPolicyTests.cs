@@ -14,7 +14,7 @@ public sealed class CategoryPolicyTests
     [InlineData(Category.Twin, "ImpactForce80kgTwoStrand,StaticElongation80kgTwoStrand,DynamicElongation80kgTwoStrand,DropsBeforeBreak80kgTwoStrand")]
     [InlineData(Category.HalfTwin, "ImpactForce55kgOneStrand,ImpactForce80kgTwoStrand,StaticElongation80kgOneStrand,StaticElongation80kgTwoStrand,DynamicElongation55kgOneStrand,DynamicElongation80kgTwoStrand,DropsBeforeBreak55kgOneStrand,DropsBeforeBreak80kgTwoStrand")]
     [InlineData(Category.Triple, "ImpactForce55kgOneStrand,ImpactForce80kgOneStrand,ImpactForce80kgTwoStrand,StaticElongation80kgOneStrand,StaticElongation80kgTwoStrand,DynamicElongation55kgOneStrand,DynamicElongation80kgOneStrand,DynamicElongation80kgTwoStrand,DropsBeforeBreak55kgOneStrand,DropsBeforeBreak80kgOneStrand,DropsBeforeBreak80kgTwoStrand")]
-    public void Metadata_form_checks_validation_and_normalization_share_the_required_fields(Category category, string expectedNames)
+    public async Task Metadata_form_checks_validation_and_normalization_share_the_required_fields(Category category, string expectedNames)
     {
         var expected = expectedNames.Split(',').ToHashSet();
         var fields = typeof(RopeDto).GetProperties().Where(p => p.Name.StartsWith("ImpactForce") || p.Name.StartsWith("StaticElongation") || p.Name.StartsWith("DynamicElongation") || p.Name.StartsWith("DropsBeforeBreak")).ToArray();
@@ -24,7 +24,7 @@ public sealed class CategoryPolicyTests
         var rope = TestFixture.Rope();
         rope.Category = category.ToDto();
         foreach (var field in fields) field.SetValue(rope, field.PropertyType == typeof(int?) ? (object)6 : 8d);
-        Assert.True(validator.Validate(rope).IsValid);
+        Assert.True((await validator.ValidateAsync(rope)).IsValid);
         Assert.Equal(expected.Order(), rope.Category.ApplicableMeasurements.Select(m => m.ToString()).Order());
         Assert.Equal(expected.Order(), categories.GetAllCategorys().Single(c => c.Category == category).ApplicableMeasurements.Select(m => m.ToString()).Order());
 
@@ -32,7 +32,7 @@ public sealed class CategoryPolicyTests
         {
             var value = field.GetValue(rope);
             field.SetValue(rope, null);
-            Assert.Equal(expected.Contains(field.Name), validator.Validate(rope).Errors.Any(e => e.PropertyName == field.Name));
+            Assert.Equal(expected.Contains(field.Name), (await validator.ValidateAsync(rope)).Errors.Any(e => e.PropertyName == field.Name));
             field.SetValue(rope, value);
             var formCheck = typeof(CategoryService).GetMethod("Has_" + field.Name)!;
             Assert.Equal(expected.Contains(field.Name), (bool)formCheck.Invoke(categories, new object[] { rope })!);
@@ -45,7 +45,7 @@ public sealed class CategoryPolicyTests
     }
 
     [Fact]
-    public void Missing_or_unknown_categories_do_not_enable_measurements()
+    public async Task Missing_or_unknown_categories_do_not_enable_measurements()
     {
         Assert.Empty(CategoryRules.GetApplicableMeasurements(null));
         Assert.Empty(CategoryRules.GetApplicableMeasurements((Category)999));
@@ -55,6 +55,6 @@ public sealed class CategoryPolicyTests
         var rope = TestFixture.Rope();
         Assert.NotNull(rope.Category);
         rope.Category.Category = (Category)999;
-        Assert.Contains(new RopeDtoValidator(TestFixture.Service(new())).Validate(rope).Errors, e => e.PropertyName == "Category");
+        Assert.Contains((await new RopeDtoValidator(TestFixture.Service(new())).ValidateAsync(rope)).Errors, e => e.PropertyName == "Category");
     }
 }

@@ -21,24 +21,21 @@ public class AuthorizationTests
             if (password != RequiredPassword(operation)) yield return new object?[] { operation, password };
     }
 
-    private static void Invoke(IRopeService service, string operation, string? password)
+    private static Task Invoke(IRopeService service, string operation, string? password) => operation switch
     {
-        switch (operation)
-        {
-            case "Verify": service.VerifyRope(10, TestFixture.Version, password); break;
-            case "Remove": service.RemoveRope(10, TestFixture.Version, password); break;
-            case "Update": service.UpdateRope(TestFixture.Rope(), password); break;
-            case "Approve": service.ApproveRopeEditSuggestion(83, 10, TestFixture.Version, password); break;
-            case "Reject": service.DeleteRopeEditSuggestion(83, password); break;
-            default: throw new ArgumentException(nameof(operation));
-        }
-    }
+        "Verify" => service.VerifyRopeAsync(10, TestFixture.Version, password),
+        "Remove" => service.RemoveRopeAsync(10, TestFixture.Version, password),
+        "Update" => service.UpdateRopeAsync(TestFixture.Rope(), password),
+        "Approve" => service.ApproveRopeEditSuggestionAsync(83, 10, TestFixture.Version, password),
+        "Reject" => service.DeleteRopeEditSuggestionAsync(83, password),
+        _ => throw new ArgumentException(nameof(operation))
+    };
 
     [Theory, MemberData(nameof(DeniedCases))]
-    public void Protected_commands_reject_missing_wrong_and_other_operation_passwords_before_persistence(string operation, string? password)
+    public async Task Protected_commands_reject_missing_wrong_and_other_operation_passwords_before_persistence(string operation, string? password)
     {
         var data = new RecordingRopeDataService { RopeAfterApproval = TestFixture.Rope() };
-        Assert.Throws<UnauthorizedAccessException>(() => Invoke(TestFixture.Service(data), operation, password));
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Invoke(TestFixture.Service(data), operation, password));
         Assert.Empty(data.Calls);
         Assert.Null(data.Added);
         Assert.Null(data.Updated);
@@ -51,29 +48,29 @@ public class AuthorizationTests
     [InlineData("Update", "Update:10")]
     [InlineData("Approve", "Implement:83")]
     [InlineData("Reject", "DeleteSuggestion:83")]
-    public void Correct_operation_password_allows_the_command(string operation, string expectedCall)
+    public async Task Correct_operation_password_allows_the_command(string operation, string expectedCall)
     {
         var data = new RecordingRopeDataService { RopeAfterApproval = TestFixture.Rope() };
-        Invoke(TestFixture.Service(data), operation, RequiredPassword(operation));
+        await Invoke(TestFixture.Service(data), operation, RequiredPassword(operation));
         Assert.Equal(expectedCall, Assert.Single(data.Calls));
     }
 
     [Fact]
-    public void Unconfigured_passwords_deny_commands_but_do_not_block_public_submissions()
+    public async Task Unconfigured_passwords_deny_commands_but_do_not_block_public_submissions()
     {
         var data = new RecordingRopeDataService();
         var passwords = new PasswordService(new PasswordSecurityServiceSettingsBased(new ConfigurationBuilder().Build()));
         var service = new RopeService(data, new CategoryService(), passwords);
         foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject" })
-            Assert.Throws<UnauthorizedAccessException>(() => Invoke(service, operation, "anything"));
+            await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Invoke(service, operation, "anything"));
         Assert.Empty(data.Calls);
-        service.AddRope(TestFixture.Rope());
+        await service.AddRopeAsync(TestFixture.Rope());
         Assert.NotNull(data.Added);
         Assert.False(data.Added.Verified);
         var original = TestFixture.Rope();
         var edit = TestFixture.Rope();
         edit.Diameter = 11;
-        service.SubmitRopeEditSuggestion(original, edit);
+        await service.SubmitRopeEditSuggestionAsync(original, edit);
         Assert.Single(data.Suggestions);
     }
 

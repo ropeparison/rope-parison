@@ -58,7 +58,7 @@ public partial class RopeService
         ArgumentNullException.ThrowIfNull(rope);
         cancellationToken.ThrowIfCancellationRequested();
         rope.Name = rope.Name?.Trim();
-        await new RopeDtoValidator(this, asynchronousUniqueness: true).ValidateAndThrowAsync(rope, cancellationToken);
+        await new RopeDtoValidator(this).ValidateAndThrowAsync(rope, cancellationToken);
         SetRopeValuesNullBasedOnCategory(rope);
         UpdateRopeCalculatedParameterSet(rope);
     }

@@ -49,36 +49,19 @@ internal sealed class RecordingRopeDataService : IRopeDataService
     public List<(int RopeId, RopeEditSuggestionDto Suggestion)> Suggestions { get; } = new();
     public List<string> Calls { get; } = new();
     public Task<bool> IsRopeNameUniqueAsync(int id, string name, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); return Task.FromResult(NameIsUnique); }
-    public Task AddRopeAsync(RopeDto rope, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); AddRope(rope); return Task.CompletedTask; }
-    public Task UpdateRopeAsync(RopeDto rope, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); UpdateRope(rope); return Task.CompletedTask; }
-    public Task AddRopeEditSuggestionsAsync(int id, byte[] version, IReadOnlyList<RopeEditSuggestionDto> suggestions, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); AddRopeEditSuggestions(id, version, suggestions); return Task.CompletedTask; }
+    public Task AddRopeAsync(RopeDto rope, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); Added = rope; return Task.CompletedTask; }
+    public Task UpdateRopeAsync(RopeDto rope, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); Calls.Add($"Update:{rope.RopeId}"); Updated = rope; return Task.CompletedTask; }
+    public Task AddRopeEditSuggestionsAsync(int id, byte[] version, IReadOnlyList<RopeEditSuggestionDto> suggestions, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); SubmissionWrites++; Suggestions.AddRange(suggestions.Select(s => (id, s))); return Task.CompletedTask; }
     public async Task ImplementRopeEditSuggestionAsync(int id, int expectedRopeId, byte[] version, Func<RopeDto, CancellationToken, Task> prepare, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested(); Calls.Add($"Implement:{id}"); OnImplement?.Invoke(id);
         if (RopeAfterApproval == null || RopeAfterApproval.RopeId != expectedRopeId) throw new InvalidOperationException("Missing or mismatched rope.");
         await prepare(RopeAfterApproval, cancellationToken); Updated = RopeAfterApproval;
     }
-    public Task DeleteRopeEditSuggestionAsync(int id, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); DeleteRopeEditSuggestion(id); return Task.CompletedTask; }
-    public Task RemoveRopeAsync(int id, byte[] version, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); RemoveRope(id, version); return Task.CompletedTask; }
-    public Task VerifyRopeAsync(int id, byte[] version, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); VerifyRope(id, version); return Task.CompletedTask; }
-    public bool IsRopeNameUnique(int ropeId, string name) => NameIsUnique;
-    public void AddRope(RopeDto rope) => Added = rope;
-    public void UpdateRope(RopeDto rope) { Calls.Add($"Update:{rope.RopeId}"); Updated = rope; }
+    public Task DeleteRopeEditSuggestionAsync(int id, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); Calls.Add($"DeleteSuggestion:{id}"); return Task.CompletedTask; }
+    public Task RemoveRopeAsync(int id, byte[] version, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); Calls.Add($"Remove:{id}"); return Task.CompletedTask; }
+    public Task VerifyRopeAsync(int id, byte[] version, CancellationToken cancellationToken = default) { cancellationToken.ThrowIfCancellationRequested(); Calls.Add($"Verify:{id}"); return Task.CompletedTask; }
     public int SubmissionWrites { get; private set; }
-    public void AddRopeEditSuggestions(int ropeId, byte[] expectedVersion, IReadOnlyList<RopeEditSuggestionDto> suggestions)
-    {
-        SubmissionWrites++;
-        Suggestions.AddRange(suggestions.Select(s => (ropeId, s)));
-    }
-    public void ImplementRopeEditSuggestion(int id, int expectedRopeId, byte[] expectedVersion, Action<RopeDto> prepareForWrite)
-    {
-        Calls.Add($"Implement:{id}");
-        OnImplement?.Invoke(id);
-        if (RopeAfterApproval == null || RopeAfterApproval.RopeId != expectedRopeId)
-            throw new InvalidOperationException("Missing or mismatched rope.");
-        prepareForWrite(RopeAfterApproval);
-        Updated = RopeAfterApproval;
-    }
     public Task<RopeDto> GetRopeByIdAsync(int id, CancellationToken cancellationToken = default) { Calls.Add($"Get:{id}"); return Task.FromResult(RopeAfterApproval!); }
     public Task<List<RopeDto>> GetRopes_AllAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<List<RopeDto>> GetRopes_All_IncEditSuggestionsAsync(CancellationToken cancellationToken = default) => throw new NotSupportedException();
@@ -93,7 +76,4 @@ internal sealed class RecordingRopeDataService : IRopeDataService
     public Task<List<RopeOptionDto>> GetRopeOptionsAsync(RopeLookupMode mode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<int> GetSubmissionRopeIdAsync(int submissionId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-    public void DeleteRopeEditSuggestion(int id) => Calls.Add($"DeleteSuggestion:{id}");
-    public void RemoveRope(int id, byte[] expectedVersion) => Calls.Add($"Remove:{id}");
-    public void VerifyRope(int id, byte[] expectedVersion) => Calls.Add($"Verify:{id}");
 }

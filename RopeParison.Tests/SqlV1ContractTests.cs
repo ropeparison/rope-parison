@@ -29,11 +29,11 @@ public sealed partial class SqlApprovalTests
             StaticElongation80kgOneStrandPercentage = 8, DynamicElongation80kgOneStrandPercentage = 30, DropsBeforeBreak80kgOneStrand = 6 };
         Assert.NotNull(current.Brand);
         var proposed = V1RopeMapper.Proposal(new() { ExpectedVersion = VersionToken.Encode(current.RowVersion), Values = values }, current, current.Brand);
-        f.Service.SubmitRopeEditSuggestion(current, proposed);
+        await f.Service.SubmitRopeEditSuggestionAsync(current, proposed);
         var moderation = V1RopeMapper.Moderate(await f.Service.GetRopeById_IncEditSuggestionsAsync(f.RopeId));
         var group = Assert.Single(moderation.Submissions, s => s.GroupId.HasValue);
         Assert.Equal(2, group.Changes.Count);
-        f.Service.ApproveRopeEditSuggestion(group.Id, f.RopeId, VersionToken.Decode(group.ExpectedVersion), TestFixture.EditPassword);
+        await f.Service.ApproveRopeEditSuggestionAsync(group.Id, f.RopeId, VersionToken.Decode(group.ExpectedVersion), TestFixture.EditPassword);
         var updated = await f.Service.GetRopeByIdAsync(f.RopeId);
         Assert.Equal(12, updated.Diameter); Assert.Equal(62, updated.MassPerUnitLength);
         Assert.NotEqual(current.RowVersion, updated.RowVersion);

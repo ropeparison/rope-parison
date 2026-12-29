@@ -14,7 +14,7 @@ public class RopeFormValidationTests
     {
         var data = new RecordingRopeDataService { NameIsUnique = false };
         var rope = TestFixture.Rope();
-        using var form = new RopeFormValidation(rope, new RopeDtoValidator(TestFixture.Service(data), true), error => Assert.Fail(error.Message));
+        using var form = new RopeFormValidation(rope, new RopeDtoValidator(TestFixture.Service(data)), error => Assert.Fail(error.Message));
         var name = form.Context.Field(nameof(rope.Name));
         form.Context.NotifyFieldChanged(name);
         Assert.Equal("Name must be unique.", Assert.Single(form.Context.GetValidationMessages(name)));
@@ -30,7 +30,7 @@ public class RopeFormValidationTests
     {
         var rope = TestFixture.Rope();
         rope.ImpactForce80kgOneStrand = null;
-        using var form = new RopeFormValidation(rope, new RopeDtoValidator(TestFixture.Service(new()), true), error => Assert.Fail(error.Message));
+        using var form = new RopeFormValidation(rope, new RopeDtoValidator(TestFixture.Service(new())), error => Assert.Fail(error.Message));
         var other = new ValidationMessageStore(form.Context);
         other.Add(form.Context.Field(nameof(rope.Diameter)), "Parsing error");
         Assert.False(await form.ValidateAsync());
