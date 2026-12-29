@@ -10,7 +10,7 @@ Continue in this checkout on **`codex/validation-cleanup`**. Check `git status -
 
 ## Database and performance plan
 
-1. **Pending edits are bounded (done).** Every read that returns pending edits rejects more than 5,000 changes before loading them. See [behaviour, evidence and open points](reviews/PENDING_EDIT_LIMITS.md). A per-rope cap on new submissions is undecided.
+1. **Pending edits are bounded (done).** Every read that returns pending edits rejects more than 5,000 changes before loading them. See [behaviour, evidence and open points](reviews/PENDING_EDIT_LIMITS.md). Each rope accepts at most 50 submissions awaiting review.
 2. **Synchronous database paths are removed (done).** Rate limits now apply per visitor on App Service through an app change, which takes effect at the next release. See [evidence and the live check to run](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). Avoid live load tests without approval.
 3. **Legacy calculation table removed (done).** Migration 14 is applied in production and `RopeParison_Local`. See [the removal](reviews/LEGACY_CALCULATION_TABLE.md).
 4. Next, revisit [individual authorization](reviews/BACKEND_AUTHORIZATION.md) and [durable decision history](reviews/GROUPED_EDIT_SUBMISSIONS.md). No identity provider has been selected.

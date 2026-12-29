@@ -21,7 +21,20 @@ These shared locks can deadlock with an approval or rejection. A new concurrency
 - An oversized rope shows the message and no partial list. The rope selector stays populated, including on a direct link. Previously a failed record discarded the options already loaded.
 - The message stays visible after choosing an oversized rope from the selector. Previously, resetting the selector raised a second change event, and that reload erased the message. "Rope not found" messages took the same path.
 
-## Verification
+## Cap on new edits
+
+A rope can have at most 50 submissions waiting for review (`RopeWriteLimits.MaximumPendingSubmissionsPerRope`). The owner approved a cap. The number is an initial choice and can be changed in one place.
+
+- One visitor's edit counts once, however many fields it changes. Each older ungrouped change also counts once.
+- Blazor and HTTP share the check. The page shows a message and keeps the form filled in. HTTP returns 409 `pending_edit_limit`.
+- Submissions for one rope take turns through an update lock, so simultaneous edits cannot exceed the cap. Other ropes are unaffected.
+- Approving or rejecting an edit frees a place. Existing queues above the cap stay reviewable.
+
+With at most about 20 fields per edit, one rope can no longer reach the 5,000-change read limit through submissions. The tradeoff is that someone could fill a rope's queue and block further edits to it until a moderator clears it.
+
+Three SQL cases cover the boundary, eight simultaneous submissions and the HTTP response. In Edge, the 50th edit was accepted and the 51st was refused with the form kept.
+
+## Verification of the read limits
 
 - Isolated Release build: zero warnings and errors. **323 tests pass with SQL enabled**, none skipped (252 unit, 71 SQL).
 - Five new SQL cases cover exactly 5,000 changes with whole groups, 5,001 rejected before any change is selected, other ropes and the selector remaining usable, cancellation before and after the count, and a competing approval against both the selected-rope and moderation-page reads.
@@ -30,5 +43,4 @@ These shared locks can deadlock with an approval or rejection. A new concurrency
 
 ## Open points
 
-- Nothing stops a rope reaching the limit. Public submissions have no per-rope cap, and Blazor submissions bypass the HTTP rate limits. Above the limit, neither page can list the edits, so clearing them needs known submission IDs through the API, deletion of the rope, or SQL. A cap on new submissions would prevent this but changes public behaviour, so it needs a decision.
 - 5,000 is a safety bound. The server rendered that page in about 0.1 seconds locally, but the Edge check took 15 to 26 seconds to finish displaying 2,500 submission cards. Paging submissions would be the remedy if real backlogs grow.

@@ -41,22 +41,34 @@ public partial class RopeDataService
             if (suggestions.Count == 0) return;
             if (suggestions.Select(s => s.RopeProperty).Distinct().Count() != suggestions.Count)
                 throw new InvalidOperationException("A submission cannot propose the same field twice.");
-            await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-            await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
-            var rope = await db.Ropes.SingleOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken)
-                ?? throw new RopeNotFoundException(ropeId);
-            CheckVersion(db, rope, expectedVersion);
-            var submissionId = Guid.NewGuid();
-            foreach (var dto in suggestions)
+            await RunSerializableAsync(async db =>
             {
-                var suggestion = new RopeEditSuggestion();
-                UpdateRopeEditSuggestion(suggestion, dto);
-                suggestion.RopeEditSuggestionId = 0;
-                suggestion.SubmissionId = submissionId;
-                rope.RopeEditSuggestions.Add(suggestion);
-            }
-            await SaveChangesAsync(db, cancellationToken);
-            await transaction.CommitAsync(cancellationToken);
+                // The update lock makes submissions for one rope take turns, so two cannot both claim the last place.
+                var rope = await db.Ropes.FromSql($"SELECT * FROM dbo.Ropes WITH (UPDLOCK) WHERE RopeId = {ropeId}").SingleOrDefaultAsync(cancellationToken)
+                    ?? throw new RopeNotFoundException(ropeId);
+                CheckVersion(db, rope, expectedVersion);
+                await CheckPendingSubmissionLimitAsync(db, ropeId, cancellationToken);
+                var submissionId = Guid.NewGuid();
+                foreach (var dto in suggestions)
+                {
+                    var suggestion = new RopeEditSuggestion();
+                    UpdateRopeEditSuggestion(suggestion, dto);
+                    suggestion.RopeEditSuggestionId = 0;
+                    suggestion.SubmissionId = submissionId;
+                    rope.RopeEditSuggestions.Add(suggestion);
+                }
+                await SaveChangesAsync(db, cancellationToken);
+                return true;
+            }, cancellationToken);
+        }
+
+        private static async Task CheckPendingSubmissionLimitAsync(DataContext db, int ropeId, CancellationToken cancellationToken)
+        {
+            var pending = db.RopeEditSuggestions.Where(s => s.RopeId == ropeId);
+            // Legacy suggestions have no submission id and each counts as one submission.
+            var count = await pending.CountAsync(s => s.SubmissionId == null, cancellationToken)
+                + await pending.Where(s => s.SubmissionId != null).Select(s => s.SubmissionId).Distinct().CountAsync(cancellationToken);
+            if (count >= RopeWriteLimits.MaximumPendingSubmissionsPerRope) throw new PendingEditLimitException();
         }
 
         public async Task RemoveRopeAsync(int ropeId, byte[] expectedVersion, CancellationToken cancellationToken = default)

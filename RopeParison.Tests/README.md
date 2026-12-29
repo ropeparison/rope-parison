@@ -59,7 +59,7 @@ Set NODE_PATH to the parent node_modules directory if Playwright is installed ou
 
 ## Pending-edit limits
 
-SqlPendingEditLimitTests seeds backlogs at and above the 5,000-change limit in disposable databases, and runs an approval against an open read. See [the evidence](../reviews/PENDING_EDIT_LIMITS.md).
+SqlPendingEditLimitTests seeds backlogs at and above the 5,000-change limit in disposable databases, and runs an approval against an open read. SqlPendingEditCapTests covers the limit of 50 waiting submissions per rope. See [the evidence](../reviews/PENDING_EDIT_LIMITS.md).
 
 ## Computed measurements
 

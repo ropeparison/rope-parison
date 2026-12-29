@@ -222,6 +222,7 @@ public sealed class V1ContractTests
     public void Problem_mapping_preserves_conflicts_and_redacts_unexpected_details()
     {
         Assert.Equal(409, V1ErrorMapper.Map(new RopeConflictException(), "trace").Status);
+        Assert.Equal("pending_edit_limit", V1ErrorMapper.Map(new PendingEditLimitException(), "trace").Code);
         Assert.Equal("duplicate_name", V1ErrorMapper.Map(new DuplicateRopeNameException(), "trace").Code);
         Assert.Equal(404, V1ErrorMapper.Map(new RopeNotFoundException(9), "trace").Status);
         Assert.Equal(422, V1ErrorMapper.Map(new RopeReadLimitException(), "trace").Status);
