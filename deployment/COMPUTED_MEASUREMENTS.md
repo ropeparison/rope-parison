@@ -23,7 +23,7 @@ WHERE Diameter <= 0 OR MassPerUnitLength <= 0 OR SheathPercentage <= 0 OR Sheath
 
 ## Remove the legacy table
 
-Not yet run in production. Get approval for the production change first. Migration 14 drops `dbo.RopeCalculatedParameterSets`. The live release (`eefa9f8`) and later code do not query it, so this can run before or after an app deployment. The October release cannot run afterwards.
+The owner completed this in production on 29 December 2026, with 164 ropes and 105 estimates. Migration 14 drops `dbo.RopeCalculatedParameterSets`. The live release (`eefa9f8`) and later code do not query it, so this can run before or after an app deployment. The October release cannot run afterwards.
 
 1. Confirm that SimpleBugTracker's code does not query the table. The script detects dependent SQL objects, not queries inside application code.
 2. In a fresh query on `RopeParisonData`, run the whole [removal script](Remove-LegacyCalculations.sql) as one batch. It requires migration 13 and stops if another SQL object uses the table. It can be rerun.

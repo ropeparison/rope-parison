@@ -28,7 +28,15 @@ With the setting on, each visitor has a separate budget. Only the last address i
 
 The setting accepts the header from any direct peer, so it relies on App Service being the only route to the app. Microsoft describes that as a tradeoff and suggests trusting the exact proxy address where possible. App Service has no fixed proxy address.
 
-Recommended next step, needing approval because it changes hosting: confirm the address the live app sees, then enable the setting. Existing limits stay as they are until then.
+### Fix, ready for the next release
+
+`AppServiceClientAddress` now does this in the app, so no Azure setting changes. It runs only where App Service sets `WEBSITE_SITE_NAME`. Elsewhere the header is still ignored. It reads only the visitor address, not the forwarded scheme or host, and only the last entry. If `ASPNETCORE_FORWARDEDHEADERS_ENABLED` is ever set, the app leaves the work to that switch, because reading a second entry would trust one supplied by the caller.
+
+It accepts the header from any direct peer, with the tradeoff described above. Revisit this if another proxy, such as a CDN, is placed in front of App Service. Visitors would then share the CDN's addresses.
+
+Nine new test cases cover address and port parsing, spoofed entries, missing and invalid headers, the platform switch and separate visitor budgets. The running app gave the results in the second row of the table with `WEBSITE_SITE_NAME` set.
+
+After deployment, confirm it on the live site: use up the read limit from one connection, then check that a second connection, such as a phone on mobile data, still gets a response. This has not been done, because the fix is not live.
 
 ## HTTP-only coverage
 

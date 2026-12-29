@@ -60,6 +60,8 @@ builder.Services.AddV1RateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
+app.UseAppServiceClientAddress(app.Configuration);
+
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
