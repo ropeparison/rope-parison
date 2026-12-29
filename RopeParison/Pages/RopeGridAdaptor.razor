@@ -27,7 +27,7 @@
         {
             Skip = request.Skip,
             Take = request.Select?.Count == 1 ? 50 : request.Take == 0 ? 50 : request.Take,
-            Sorts = request.Sorted?.Select(s => new RopeSort(s.Name, s.Direction == "descending")).ToList() ?? new(),
+            Sorts = request.Sorted?.Select(s => new RopeSort(s.Name ?? throw new InvalidOperationException("Missing sort column."), s.Direction == "descending")).ToList() ?? new(),
             Filters = request.Where?.Select(ToFilter).ToList() ?? new()
         };
         // The page owns persisted predicates. Filter/clear events refresh this snapshot;

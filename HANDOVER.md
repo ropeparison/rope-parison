@@ -14,7 +14,7 @@ Start here when continuing the shareable comparison branch.
 
 PR #17 merged into main. Keep the original local development branches private. Remote: `https://github.com/ropeparison/rope-parison`.
 
-Infrastructure housekeeping is complete. Next address dependencies and code cleanup, then database and performance, then individual sign-in and durable moderation history. See [the comparison contract and release checklist](reviews/SHAREABLE_URLS.md). Verify Git status before editing.
+Infrastructure housekeeping and local dependency and code cleanup are complete. Next review database and performance, then individual sign-in and durable moderation history. See [the comparison contract and release checklist](reviews/SHAREABLE_URLS.md). Verify Git status before editing.
 
 ## Completed work and evidence
 
@@ -69,9 +69,9 @@ Blazor calls services directly. API limits are process-local and apply to HTTP r
 
 - Account sign-in/authorization policies and durable submission/decision history remain outstanding. Approval/rejection removes suggestion rows; grouping is not an audit log.
 - HTTP and Blazor rope commands/uniqueness checks now use async I/O; synchronous compatibility methods and maintenance helpers remain. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. The HTTP moderator page preflights/bounds child changes; legacy suggestion-inclusive Blazor reads still bound only parents. Production load/concurrency budgets have not been established.
-- Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. Existing build warnings and legacy measurement-label inconsistencies remain. HTTP v1 routes are live. Integration tests and generated client types are in the repository.
+- Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. The local Release build is warning-free. Legacy measurement labels still merit a consistency review. HTTP v1 routes are live. Integration tests and generated client types are in the repository.
 - [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are live. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The GitHub deployment passed live checks.
-- The [validation upgrade](reviews/OPERATION_FORMS.md) is complete locally. The EF Core patch cleared the NuGet advisories. Continue with unused components, browser scripts and build warnings. Review Community License eligibility and open-source registration separately from key validity.
+- The [validation upgrade](reviews/OPERATION_FORMS.md) is complete locally. The EF Core patch cleared the NuGet advisories. The unused grid, demo route and old browser scripts were removed locally. See [browser checks](reviews/SHAREABLE_URLS.md). Review Community License eligibility and open-source registration separately from key validity.
 - GitHub application deployment succeeded. See [infrastructure checks](infra/README.md) and [recovery steps](deployment/README.md). A restore rehearsal remains outstanding.
 
 ## Infrastructure ownership and safe continuation
@@ -89,4 +89,4 @@ Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free
 
 ## Prompt for the next chat
 
-> Read HANDOVER.md and confirm the latest branch and release record before continuing dependency and code cleanup. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.
+> Read HANDOVER.md and confirm the latest branch and release record before starting the database and performance review. Verify Git status. Follow the user’s next request. Use explicit local SQL overrides, validate changes, update documentation and commit locally after each stage. No automatic deployment, push, merge or Angular pilot. Keep private artifacts untouched.

@@ -1,3 +1,4 @@
+@inject IGraphService graphService
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 @using System.Linq
@@ -69,8 +70,6 @@
     //-----------------------------------------------
     //Services
     //-----------------------------------------------
-    [Inject]
-    private IGraphService graphService { get; set; }
     //-----------------------------------------------
     //ServicesEND
     //-----------------------------------------------

@@ -63,6 +63,7 @@ public sealed partial class SqlApprovalTests
     {
         var read = V1RopeMapper.Read(rope).Values;
         var json = JsonSerializer.SerializeToNode(read, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+        Assert.NotNull(rope.Brand);
         json["brandId"] = rope.Brand.BrandId;
         return json.Deserialize<RopeValues>(new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
     }

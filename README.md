@@ -26,4 +26,4 @@ Start with [the current handover](HANDOVER.md) for branch checkpoints, local set
 
 The [December release](deployment/PRODUCTION_RELEASE_20261229.md) runs on .NET 10 with shareable comparisons, SQL-computed measurements and the v1 HTTP API. GitHub Actions builds and tests PRs. Production deployment requires a separate opt-in and environment review. See [release and recovery instructions](deployment/README.md).
 
-The next application stages cover dependencies and code cleanup, then database and performance work. Individual moderator accounts and durable history follow. Angular remains deferred.
+Dependency and code cleanup is complete locally. Database and performance work comes next. Individual moderator accounts and durable history follow. Angular remains deferred.

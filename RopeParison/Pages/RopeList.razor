@@ -1,4 +1,5 @@
 @page "/ropeList"
+@inject IRopeService ropeService
 @using RopeParison.Logic.Services;
 @using RopeParison.Protocol;
 
@@ -21,11 +22,9 @@
 </div>
 @if (ropes != null)
 {
-    <div class="dropdown">
-        <button class="btn btn-primary dropdown-toggle" type="button" id="columnVisibilityDropdown" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-            Column Visibility
-        </button>
-        <div class="dropdown-menu" aria-labelledby="columnVisibilityDropdown">
+    <details class="my-2">
+        <summary class="btn btn-primary dropdown-toggle">Column Visibility</summary>
+        <div class="border rounded p-2 mt-1">
             @foreach (var column in columnVisibility.Keys)
             {
                 <div class="form-check">
@@ -36,7 +35,7 @@
                 </div>
             }
         </div>
-    </div>
+    </details>
 
     <table class="table">
         <thead>
@@ -171,8 +170,8 @@
                 <tr>
                     <td hidden="@ColumnHidden("RopeId")">@rope.RopeId</td>
                     <td hidden="@ColumnHidden("Name")">@rope.Name</td>
-                    <td hidden="@ColumnHidden("Brand")">@rope.Brand.Name</td>
-                    <td hidden="@ColumnHidden("Category")">@rope.Category.DisplayName</td>
+                    <td hidden="@ColumnHidden("Brand")">@rope.Brand?.Name</td>
+                    <td hidden="@ColumnHidden("Category")">@rope.Category?.DisplayName</td>
                     <td hidden="@ColumnHidden("Diameter")">@rope.Diameter</td>
                     <td hidden="@ColumnHidden("Weight")">@rope.MassPerUnitLength</td>
                     <td hidden="@ColumnHidden("Area")">@rope.RopeCalculatedParameterSet.Area</td>
@@ -209,8 +208,6 @@
     private readonly RopeParison.ReadHelpers.LatestRead reads = new();
     public void Dispose() => reads.Dispose();
 
-    [Inject]
-    private IRopeService ropeService { get; set; }
 
     protected override Task OnInitializedAsync() => LoadPage();
     private Task ApplyFilter() { pageNumber = 0; return LoadPage(); }

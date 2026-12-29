@@ -4,14 +4,14 @@ namespace RopeParison.GraphHelpers
 {
     public class SeriesData
     {
-        public List<ChartPoint> DataSource { get; set; }
+        public required List<ChartPoint> DataSource { get; init; }
 
-        public string Name { get; set; }
-        public string XName { get; set; }
-        public string YName { get; set; }
-        public string Size { get; set; }
-        public string XAxisName { get; set; }
-        public string YAxisName { get; set; }
-        public string Fill { get; set; }
+        public required string Name { get; init; }
+        public required string XName { get; init; }
+        public required string YName { get; init; }
+        public string? Size { get; init; }
+        public required string XAxisName { get; init; }
+        public required string YAxisName { get; init; }
+        public string? Fill { get; init; }
     }
 }

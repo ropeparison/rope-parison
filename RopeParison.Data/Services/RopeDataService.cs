@@ -200,7 +200,8 @@ namespace RopeParison.Data.Services
 
         private void UpdateRope(Rope rope, RopeDto dto)
         {
-            //rope.RopeId = dto.RopeId;
+            ArgumentNullException.ThrowIfNull(dto.Brand);
+            ArgumentNullException.ThrowIfNull(dto.Category);
 
             rope.Name = dto.Name;
             UpdateRopeBrand(rope, dto.Brand.BrandId);

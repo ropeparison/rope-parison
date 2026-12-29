@@ -4,9 +4,9 @@ namespace RopeParison.GraphHelpers
 {
     public class AxesData
     {
-        public string Name { get; set; }
+        public required string Name { get; init; }
         public Syncfusion.Blazor.Charts.ValueType ValueType { get; set; }
-        public string Title { get; set; }
+        public required string Title { get; init; }
         public ChartRangePadding RangePadding { get; set; }
     }
 }

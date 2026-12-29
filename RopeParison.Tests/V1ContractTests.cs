@@ -97,7 +97,7 @@ public sealed class V1ContractTests
     public void Create_maps_only_editable_inputs_and_leaves_derived_values_for_backend_calculation()
     {
         var data = new RecordingRopeDataService();
-        var input = V1RopeMapper.Create(new() { Values = Values }, TestFixture.Rope().Brand);
+        var input = V1RopeMapper.Create(new() { Values = Values }, Assert.IsType<BrandDto>(TestFixture.Rope().Brand));
         Assert.Equal(0, input.RopeId);
         Assert.False(input.Verified);
         Assert.Empty(input.RowVersion);
@@ -113,10 +113,12 @@ public sealed class V1ContractTests
     {
         var current = TestFixture.Rope();
         var original = JsonSerializer.Serialize(current);
+        Assert.NotNull(current.Brand);
         var proposal = V1RopeMapper.Proposal(new() { ExpectedVersion = VersionToken.Encode(current.RowVersion), Values = Values with { DiameterMm = 12 } }, current, current.Brand);
         Assert.Equal(current.RopeId, proposal.RopeId);
         Assert.Equal(current.RowVersion, proposal.RowVersion);
         Assert.Equal(12, proposal.Diameter);
+        Assert.NotNull(proposal.Brand);
         proposal.Brand.Name = "Changed locally";
         proposal.RowVersion[0] = 2;
         Assert.Equal(original, JsonSerializer.Serialize(current));
@@ -127,6 +129,7 @@ public sealed class V1ContractTests
     {
         var current = TestFixture.Rope();
         var stale = new byte[8]; stale[0] = 1;
+        Assert.NotNull(current.Brand);
         Assert.Throws<RopeConflictException>(() => V1RopeMapper.Proposal(new() { ExpectedVersion = VersionToken.Encode(stale), Values = Values }, current, current.Brand));
     }
 
@@ -139,8 +142,8 @@ public sealed class V1ContractTests
     {
         var body = CreateJson(); body["values"]!.AsObject().Remove("sheathPercentage");
         var request = JsonSerializer.Deserialize<CreateRopeSubmissionRequest>(body.ToJsonString(), Json)!;
-        Assert.Null(V1RopeMapper.Create(request, TestFixture.Rope().Brand).SheathPercentage);
-        var bad = V1RopeMapper.Create(new() { Values = Values with { DiameterMm = -1 } }, TestFixture.Rope().Brand);
+        Assert.Null(V1RopeMapper.Create(request, Assert.IsType<BrandDto>(TestFixture.Rope().Brand)).SheathPercentage);
+        var bad = V1RopeMapper.Create(new() { Values = Values with { DiameterMm = -1 } }, Assert.IsType<BrandDto>(TestFixture.Rope().Brand));
         var data = new RecordingRopeDataService();
         Assert.Throws<FluentValidation.ValidationException>(() => TestFixture.Service(data).AddRope(bad));
         Assert.Null(data.Added);

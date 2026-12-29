@@ -174,6 +174,7 @@ public sealed partial class SqlApprovalTests
                 db.SaveChanges();
                 var dto = TestFixture.Rope();
                 dto.RopeId = 0;
+                Assert.NotNull(dto.Brand);
                 dto.Brand.BrandId = brand.BrandId;
                 Service.AddRope(dto);
                 var rope = db.Ropes.Single();

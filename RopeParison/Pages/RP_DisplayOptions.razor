@@ -12,8 +12,8 @@
 
 
 @code {
-    [Parameter]
-    public DisplayOptions initialValue { get; set; }
+    [Parameter, EditorRequired]
+    public DisplayOptions initialValue { get; set; } = new();
 
     [Parameter]
     public EventCallback<DisplayOptions> DisplayOptionsChanged { get; set; }
