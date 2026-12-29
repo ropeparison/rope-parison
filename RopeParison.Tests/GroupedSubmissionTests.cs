@@ -7,23 +7,23 @@ namespace RopeParison.Tests;
 public sealed class GroupedSubmissionTests
 {
     [Fact]
-    public void Multiple_changes_use_one_persistence_call()
+    public async Task Multiple_changes_use_one_persistence_call()
     {
         var data = new RecordingRopeDataService();
         var original = TestFixture.Rope();
         var edited = TestFixture.Rope();
         edited.Diameter = 11;
         edited.MassPerUnitLength = 65;
-        TestFixture.Service(data).SubmitRopeEditSuggestion(original, edited);
+        await TestFixture.Service(data).SubmitRopeEditSuggestionAsync(original, edited);
         Assert.Equal(1, data.SubmissionWrites);
         Assert.Equal(2, data.Suggestions.Count);
     }
 
     [Fact]
-    public void Unchanged_edit_does_not_create_a_submission()
+    public async Task Unchanged_edit_does_not_create_a_submission()
     {
         var data = new RecordingRopeDataService();
-        TestFixture.Service(data).SubmitRopeEditSuggestion(TestFixture.Rope(), TestFixture.Rope());
+        await TestFixture.Service(data).SubmitRopeEditSuggestionAsync(TestFixture.Rope(), TestFixture.Rope());
         Assert.Equal(0, data.SubmissionWrites);
     }
 }
@@ -38,7 +38,7 @@ public sealed partial class SqlApprovalTests
         edited.ImpactForce55kgOneStrand = 6;
         edited.DynamicElongation55kgOneStrand = 30;
         edited.DropsBeforeBreak55kgOneStrand = 6;
-        fixture.Service.SubmitRopeEditSuggestion(original, edited);
+        await fixture.Service.SubmitRopeEditSuggestionAsync(original, edited);
         using var db = fixture.CreateDbContext();
         var group = db.RopeEditSuggestions.Where(s => s.SubmissionId != null).ToList();
         Assert.True(group.Count > 1);
@@ -53,7 +53,7 @@ public sealed partial class SqlApprovalTests
         var id = await SubmitHalfCategoryAsync(f);
         var dto = (await f.Data.GetRopeById_IncEditSuggestionsAsync(f.RopeId));
         Assert.Contains(dto.RopeEditSuggestions, s => s.SubmissionId.HasValue);
-        f.Service.ApproveRopeEditSuggestion(id, f.RopeId, f.Version, TestFixture.EditPassword);
+        await f.Service.ApproveRopeEditSuggestionAsync(id, f.RopeId, f.Version, TestFixture.EditPassword);
         using var db = f.CreateDbContext();
         var rope = db.Ropes.Single();
         Assert.Equal(Category.Half, rope.Category);
@@ -82,7 +82,7 @@ public sealed partial class SqlApprovalTests
         using var before = f.CreateDbContext();
         var count = before.RopeEditSuggestions.Count();
         f.Failure.Enabled = true;
-        Assert.Throws<InjectedFailure>(() => f.Service.ApproveRopeEditSuggestion(id, f.RopeId, f.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<InjectedFailure>(() => f.Service.ApproveRopeEditSuggestionAsync(id, f.RopeId, f.Version, TestFixture.EditPassword));
         using var db = f.CreateDbContext();
         Assert.Equal(count, db.RopeEditSuggestions.Count());
         Assert.Equal(Category.Single, db.Ropes.Single().Category);
@@ -96,8 +96,8 @@ public sealed partial class SqlApprovalTests
         var original = (await f.Data.GetRopeByIdAsync(f.RopeId));
         var edit = (await f.Data.GetRopeByIdAsync(f.RopeId));
         edit.Diameter = 11;
-        f.Service.SubmitRopeEditSuggestion(original, edit);
-        f.Service.DeleteRopeEditSuggestion(id, TestFixture.EditPassword);
+        await f.Service.SubmitRopeEditSuggestionAsync(original, edit);
+        await f.Service.DeleteRopeEditSuggestionAsync(id, TestFixture.EditPassword);
         using var db = f.CreateDbContext();
         Assert.Equal(2, db.RopeEditSuggestions.Count());
         Assert.Single(db.RopeEditSuggestions.Where(s => s.SubmissionId != null));
@@ -115,7 +115,7 @@ public sealed partial class SqlApprovalTests
         invalid.DropsBeforeBreak55kgOneStrand = 0;
         db.SaveChanges();
         var count = db.RopeEditSuggestions.Count();
-        Assert.Throws<FluentValidation.ValidationException>(() => f.Service.ApproveRopeEditSuggestion(id, f.RopeId, f.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(() => f.Service.ApproveRopeEditSuggestionAsync(id, f.RopeId, f.Version, TestFixture.EditPassword));
         Assert.Equal(count, db.RopeEditSuggestions.Count());
         Assert.Equal(Category.Single, db.Ropes.Single().Category);
     }
@@ -132,7 +132,7 @@ public sealed partial class SqlApprovalTests
             db.Ropes.Single().MassPerUnitLength = 61;
             db.SaveChanges();
         }
-        Assert.Throws<RopeConflictException>(() => f.Service.SubmitRopeEditSuggestion(original, edit));
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.SubmitRopeEditSuggestionAsync(original, edit));
         using var check = f.CreateDbContext();
         Assert.Single(check.RopeEditSuggestions);
     }

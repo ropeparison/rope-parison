@@ -2,16 +2,16 @@
 
 ## Start here
 
-Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the pending-edit limit commit, the newest change to application code in the log. This branch is local only. Switching to main or starting from a fresh clone would lose the cleanup work from view.
+Continue in this checkout on **`codex/validation-cleanup`**. Check `git status --short --branch` and `git log -6 --oneline`. The latest tested code is the async-only data access commit. Documentation commits follow it. This branch is local only. Switching to main or starting from a fresh clone would lose the cleanup work from view.
 
 - **Live** — PR #17, `eefa9f8` on remote main, with migration 13. The local main branch is older. Do not merge or publish the earlier private development history.
-- **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`) and [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md). The last full Release build had zero warnings and errors. All 323 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
+- **Local** — release and infrastructure records (`d52bcd2`, `2ca55e9`), shared form validation (`c7537ca`), EF patch (`1ca88c5`), UI cleanup (`0f1723f`), [pending-edit limits](reviews/PENDING_EDIT_LIMITS.md) and [async-only data access](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). The last full Release build had zero warnings and errors. All 327 tests passed with SQL enabled, along with local Edge checks. Earlier counts below and in reviews are historical.
 - **Next** — database and performance work. Individual accounts and durable moderation history come afterwards. Keep Blazor Server. Angular is deferred.
 
 ## Database and performance plan
 
 1. **Pending edits are bounded (done).** Every read that returns pending edits rejects more than 5,000 changes before loading them. See [behaviour, evidence and open points](reviews/PENDING_EDIT_LIMITS.md). A per-rope cap on new submissions is undecided.
-2. Audit remaining synchronous methods and callers before removing compatibility paths. Review [rate limits](reviews/API_RATE_LIMITING.md) behind Azure's proxy and the limits of HTTP-only coverage. Avoid live load tests without approval.
+2. **Synchronous database paths are removed (done).** Live rate limits probably apply to all visitors together, because the app does not read forwarded addresses behind Azure's proxy. Enabling that is a hosting change and needs approval. See [evidence and recommendation](reviews/SYNC_PATHS_AND_RATE_LIMITS.md). Avoid live load tests without approval.
 3. Review legacy calculation table dependencies and the [rollback procedure](deployment/COMPUTED_MEASUREMENTS.md). Keep the table while the October reader is a rollback option. Any removal needs its own migration and recovery plan.
 4. After those stages, revisit [individual authorization](reviews/BACKEND_AUTHORIZATION.md) and [durable decision history](reviews/GROUPED_EDIT_SUBMISSIONS.md). No identity provider has been selected.
 
@@ -73,7 +73,7 @@ Blazor calls services directly. API limits are process-local and apply to HTTP r
 ## Remaining limits and release work
 
 - Account sign-in/authorization policies and durable submission/decision history remain outstanding. Approval/rejection removes suggestion rows; grouping is not an audit log.
-- HTTP and Blazor rope commands/uniqueness checks now use async I/O; synchronous compatibility methods and maintenance helpers remain. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. All suggestion-inclusive reads count and bound child changes. Production load/concurrency budgets have not been established.
+- All rope and brand database operations use async I/O. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. All suggestion-inclusive reads count and bound child changes. Production load/concurrency budgets have not been established.
 - Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. The local Release build is warning-free. Legacy measurement labels still merit a consistency review. HTTP v1 routes are live. Integration tests and generated client types are in the repository.
 - [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are live. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The GitHub deployment passed live checks.
 - The [validation upgrade](reviews/OPERATION_FORMS.md) is complete locally. The EF Core patch cleared the NuGet advisories. The unused grid, demo route and old browser scripts were removed locally. See [browser checks](reviews/SHAREABLE_URLS.md). Review Community License eligibility and open-source registration separately from key validity.

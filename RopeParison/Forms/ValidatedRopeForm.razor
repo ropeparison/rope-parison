@@ -20,7 +20,7 @@
     {
         if (ReferenceEquals(validation?.Context.Model, Model)) return;
         validation?.Dispose();
-        validation = new(Model, new RopeDtoValidator(RopeService, asynchronousUniqueness: true),
+        validation = new(Model, new RopeDtoValidator(RopeService),
             error => Serilog.Log.Error(error, "Rope form validation failed"));
     }
 

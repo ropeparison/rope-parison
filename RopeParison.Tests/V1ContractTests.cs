@@ -94,7 +94,7 @@ public sealed class V1ContractTests
     }
 
     [Fact]
-    public void Create_maps_only_editable_inputs_and_leaves_derived_values_for_backend_calculation()
+    public async Task Create_maps_only_editable_inputs_and_leaves_derived_values_for_backend_calculation()
     {
         var data = new RecordingRopeDataService();
         var input = V1RopeMapper.Create(new() { Values = Values }, Assert.IsType<BrandDto>(TestFixture.Rope().Brand));
@@ -103,7 +103,7 @@ public sealed class V1ContractTests
         Assert.Empty(input.RowVersion);
         Assert.Empty(input.RopeEditSuggestions);
         Assert.Null(input.RopeCalculatedParameterSet.Area);
-        TestFixture.Service(data).AddRope(input);
+        await TestFixture.Service(data).AddRopeAsync(input);
         Assert.Equal(25 * Math.PI, data.Added!.RopeCalculatedParameterSet.Area!.Value, 10);
         Assert.Equal(1, data.Added.RopeCalculatedParameterSet.SheathThickness!.Value, 10);
     }
@@ -138,14 +138,14 @@ public sealed class V1ContractTests
         Assert.Throws<ApiContractException>(() => V1RopeMapper.Create(new() { Values = Values }, new() { BrandId = 2, Name = "Other" }));
 
     [Fact]
-    public void Complete_values_let_omitted_optional_measurements_clear_and_still_use_backend_validation()
+    public async Task Complete_values_let_omitted_optional_measurements_clear_and_still_use_backend_validation()
     {
         var body = CreateJson(); body["values"]!.AsObject().Remove("sheathPercentage");
         var request = JsonSerializer.Deserialize<CreateRopeSubmissionRequest>(body.ToJsonString(), Json)!;
         Assert.Null(V1RopeMapper.Create(request, Assert.IsType<BrandDto>(TestFixture.Rope().Brand)).SheathPercentage);
         var bad = V1RopeMapper.Create(new() { Values = Values with { DiameterMm = -1 } }, Assert.IsType<BrandDto>(TestFixture.Rope().Brand));
         var data = new RecordingRopeDataService();
-        Assert.Throws<FluentValidation.ValidationException>(() => TestFixture.Service(data).AddRope(bad));
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(() => TestFixture.Service(data).AddRopeAsync(bad));
         Assert.Null(data.Added);
     }
 

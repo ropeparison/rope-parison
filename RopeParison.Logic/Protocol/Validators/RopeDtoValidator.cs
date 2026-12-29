@@ -10,18 +10,15 @@ namespace RopeParison.Logic.Protocol.Validators
     {
         private IRopeService _ropeService;
 
-        public RopeDtoValidator(IRopeService ropeService, bool asynchronousUniqueness = false)
+        public RopeDtoValidator(IRopeService ropeService)
         {
             _ropeService = ropeService;
 
             RuleFor(p => p.Name).NotEmpty().WithMessage(MustBeSpecified("Name"));
             RuleFor(p => p.Name).MaximumLength(150).WithMessage("Name cannot be longer than 150 characters.");
-            if (asynchronousUniqueness)
-                RuleFor(p => p.Name).MustAsync((rope, name, token) => _ropeService.IsRopeNameUniqueAsync(rope.RopeId, name!, token))
-                    .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
-            else
-                RuleFor(p => p.Name).Must((rope, name) => _ropeService.IsRopeNameUnique(rope.RopeId, name!))
-                    .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
+            // Uses async I/O, so callers must validate with ValidateAsync.
+            RuleFor(p => p.Name).MustAsync((rope, name, token) => _ropeService.IsRopeNameUniqueAsync(rope.RopeId, name!, token))
+                .WithMessage("Name must be unique.").When(p => !string.IsNullOrWhiteSpace(p.Name));
 
             RuleFor(p => p.Brand).NotEmpty().WithMessage(MustBeSpecified("Brand"));
             RuleFor(p => p.Brand).Must(b => b == null || b.BrandId > 0).WithMessage("Select a valid brand.");

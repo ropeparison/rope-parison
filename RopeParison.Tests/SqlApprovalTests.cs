@@ -30,7 +30,7 @@ public sealed partial class SqlApprovalTests
     public async Task Approval_commits_measurements_calculations_and_suggestion_removal_together()
     {
         using var fixture = new SqlFixture();
-        fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
+        await fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
         using var db = fixture.CreateDbContext();
         var rope = db.Ropes.Single();
         Assert.Equal(12, rope.Diameter);
@@ -40,36 +40,36 @@ public sealed partial class SqlApprovalTests
         Assert.Empty(db.RopeEditSuggestions);
         Assert.True((await fixture.Data.GetRopeByIdAsync(fixture.RopeId)).Verified);
         Assert.Equal(1.2, (await fixture.Data.GetRopeByIdAsync(fixture.RopeId)).RopeCalculatedParameterSet.SheathThickness!.Value, 10);
-        Assert.Throws<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
     }
 
     [SqlServerFact]
-    public void Failure_after_SQL_writes_rolls_back_rope_calculations_and_suggestion_deletion()
+    public async Task Failure_after_SQL_writes_rolls_back_rope_calculations_and_suggestion_deletion()
     {
         using var fixture = new SqlFixture();
         fixture.Failure.Enabled = true;
-        Assert.Throws<InjectedFailure>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<InjectedFailure>(() => fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
     [SqlServerFact]
-    public void Mismatched_target_is_rejected_without_changing_either_record()
+    public async Task Mismatched_target_is_rejected_without_changing_either_record()
     {
         using var fixture = new SqlFixture();
-        Assert.Throws<SubmissionTargetMismatchException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId + 1, fixture.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<SubmissionTargetMismatchException>(() => fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId + 1, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
     [SqlServerFact]
-    public void Missing_suggestion_is_reported_without_updating_rope()
+    public async Task Missing_suggestion_is_reported_without_updating_rope()
     {
         using var fixture = new SqlFixture();
-        Assert.Throws<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId + 1, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<SubmissionNotFoundException>(() => fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId + 1, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
     [SqlServerFact]
-    public void Invalid_result_is_rejected_and_suggestion_remains_pending()
+    public async Task Invalid_result_is_rejected_and_suggestion_remains_pending()
     {
         using var fixture = new SqlFixture();
         using (var db = fixture.CreateDbContext())
@@ -77,12 +77,12 @@ public sealed partial class SqlApprovalTests
             db.RopeEditSuggestions.Single().Diameter = 0;
             db.SaveChanges();
         }
-        Assert.Throws<FluentValidation.ValidationException>(() => fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<FluentValidation.ValidationException>(() => fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword));
         fixture.AssertUnchanged();
     }
 
     [SqlServerFact]
-    public void Brand_approval_preserves_the_new_foreign_key()
+    public async Task Brand_approval_preserves_the_new_foreign_key()
     {
         using var fixture = new SqlFixture();
         int brandId;
@@ -97,7 +97,7 @@ public sealed partial class SqlApprovalTests
             suggestion.BrandId = brandId;
             db.SaveChanges();
         }
-        fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
+        await fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
         using var check = fixture.CreateDbContext();
         Assert.Equal(brandId, check.Ropes.Single().BrandId);
         Assert.Empty(check.RopeEditSuggestions);
@@ -105,7 +105,7 @@ public sealed partial class SqlApprovalTests
 
     private sealed class InjectedFailure : Exception { }
     [SqlServerFact]
-    public void Category_approval_clears_measurements_that_no_longer_apply()
+    public async Task Category_approval_clears_measurements_that_no_longer_apply()
     {
         using var fixture = new SqlFixture();
         using (var db = fixture.CreateDbContext())
@@ -124,7 +124,7 @@ public sealed partial class SqlApprovalTests
             suggestion.Category = Category.Single;
             db.SaveChanges();
         }
-        fixture.Service.ApproveRopeEditSuggestion(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
+        await fixture.Service.ApproveRopeEditSuggestionAsync(fixture.SuggestionId, fixture.RopeId, fixture.Version, TestFixture.EditPassword);
         using var check = fixture.CreateDbContext();
         var updated = check.Ropes.Single();
         Assert.Equal(Category.Single, updated.Category);
@@ -168,7 +168,7 @@ public sealed partial class SqlApprovalTests
 
         public SqlFixture()
         {
-            Data = new RopeDataService(this, new RopeEditSuggestionDataService(this));
+            Data = new RopeDataService(this, new RopeEditSuggestionDataService());
             Service = new RopeService(Data, new CategoryService(), TestFixture.Passwords());
             try
             {
@@ -181,7 +181,8 @@ public sealed partial class SqlApprovalTests
                 dto.RopeId = 0;
                 Assert.NotNull(dto.Brand);
                 dto.Brand.BrandId = brand.BrandId;
-                Service.AddRope(dto);
+                // Constructors cannot await. Run off the test context so this cannot deadlock.
+                Task.Run(() => Service.AddRopeAsync(dto)).GetAwaiter().GetResult();
                 var rope = db.Ropes.Single();
                 rope.Verified = true;
                 RopeId = rope.RopeId;

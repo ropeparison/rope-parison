@@ -36,20 +36,6 @@ namespace RopeParison.Logic.Services
         Task RemoveRopeAsync(int ropeId, byte[] expectedVersion, string? password, CancellationToken cancellationToken = default);
         Task VerifyRopeAsync(int ropeId, byte[] expectedVersion, string? password, CancellationToken cancellationToken = default);
         Task<bool> IsRopeNameUniqueAsync(int ropeId, string name, CancellationToken cancellationToken = default);
-
-        //Updates
-        void AddRope(RopeDto rope);
-        bool SubmitRopeEditSuggestion(RopeDto rope, RopeDto ropeEdit);
-        void ApproveRopeEditSuggestion(int ropeEditSuggestionId, int ropeId, byte[] expectedVersion, string? password);
-        void DeleteRopeEditSuggestion(int ropeEditSuggestionId, string? password);
-        void UpdateRope(RopeDto rope, string? password);
-        void RemoveRope(int ropeId, byte[] expectedVersion, string? password);
-        void VerifyRope(int ropeId, byte[] expectedVersion, string? password);
-
-        //Other
-        bool IsRopeNameUnique(int ropeId, string name);
-
-        
     }
 
     public partial class RopeService : IRopeService
@@ -107,27 +93,6 @@ namespace RopeParison.Logic.Services
             await _ropeDataService.ImplementRopeEditSuggestionAsync(submissionId, ropeId, expectedVersion, PrepareForWriteAsync, cancellationToken);
         }
 
-        public void AddRope(RopeDto ropeDto)
-        {
-            PrepareForWrite(ropeDto);
-            ropeDto.Verified = false;
-
-            _ropeDataService.AddRope(ropeDto);
-        }
-
-        public bool SubmitRopeEditSuggestion(RopeDto rope, RopeDto ropeEdit)
-        {
-            ArgumentNullException.ThrowIfNull(rope);
-            ArgumentNullException.ThrowIfNull(ropeEdit);
-            if (rope.RopeId <= 0 || rope.RopeId != ropeEdit.RopeId)
-                throw new InvalidOperationException("The edit must refer to the selected rope.");
-            PrepareForWrite(ropeEdit);
-            var changes = BuildEditChanges(rope, ropeEdit);
-            if (changes.Count == 0) return false;
-            _ropeDataService.AddRopeEditSuggestions(rope.RopeId, rope.RowVersion, changes);
-            return true;
-        }
-
         private static List<RopeEditSuggestionDto> BuildEditChanges(RopeDto rope, RopeDto ropeEdit)
         {
             RopeEditSuggestionDto rES = new RopeEditSuggestionDto();
@@ -163,60 +128,12 @@ namespace RopeParison.Logic.Services
             return changes;
         }
 
-        public void ApproveRopeEditSuggestion(int ropeEditSuggestionId, int ropeId, byte[] expectedVersion, string? password)
-        {
-            RequirePassword(password, _passwordService.CheckPassword_Edit);
-            _ropeDataService.ImplementRopeEditSuggestion(ropeEditSuggestionId, ropeId, expectedVersion, PrepareForWrite);
-        }
-
-        public void DeleteRopeEditSuggestion(int ropeEditSuggestionId, string? password)
-        {
-            RequirePassword(password, _passwordService.CheckPassword_Edit);
-            _ropeDataService.DeleteRopeEditSuggestion(ropeEditSuggestionId);
-        }
-
-        public void UpdateRope(RopeDto ropeDto, string? password)
-        {
-            RequirePassword(password, _passwordService.CheckPassword_Edit);
-            PrepareForWrite(ropeDto);
-
-            _ropeDataService.UpdateRope(ropeDto);
-        }
-
-        public void RemoveRope(int ropeId, byte[] expectedVersion, string? password)
-        {
-            RequirePassword(password, _passwordService.CheckPassword_Delete);
-            _ropeDataService.RemoveRope(ropeId, expectedVersion);
-        }
-
-        public void VerifyRope(int ropeId, byte[] expectedVersion, string? password)
-        {
-            RequirePassword(password, _passwordService.CheckPassword_Verify);
-            _ropeDataService.VerifyRope(ropeId, expectedVersion);
-        }
-
-
-
-        public bool IsRopeNameUnique(int ropeId, string name)
-        {
-            return _ropeDataService.IsRopeNameUnique(ropeId, name);
-        }
-
         private static void RequirePassword(string? password, Func<string, bool> check)
         {
             if (string.IsNullOrWhiteSpace(password) || !check(password))
                 throw new UnauthorizedAccessException("The password does not authorize this operation.");
         }
 
-        private void PrepareForWrite(RopeDto rope)
-        {
-            ArgumentNullException.ThrowIfNull(rope);
-            rope.Name = rope.Name?.Trim();
-            new RopeDtoValidator(this).ValidateAndThrow(rope);
-            SetRopeValuesNullBasedOnCategory(rope);
-            UpdateRopeCalculatedParameterSet(rope);
-        }
-        
         public void SetRopeValuesNullBasedOnCategory(RopeDto rope)
         {
             if (!_categoryService.Has_ImpactForce55kgOneStrand(rope)) { rope.ImpactForce55kgOneStrand = null; }

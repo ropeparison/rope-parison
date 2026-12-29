@@ -123,13 +123,13 @@ public sealed class PureCalculatorTests
     }
 
     [Fact]
-    public void Unsupported_numeric_range_never_reaches_persistence_or_partially_updates_calculations()
+    public async Task Unsupported_numeric_range_never_reaches_persistence_or_partially_updates_calculations()
     {
         var data = new RecordingRopeDataService();
         var rope = TestFixture.Rope();
         rope.Diameter = 1e200;
         rope.RopeCalculatedParameterSet.Area = 123;
-        Assert.Throws<ArgumentOutOfRangeException>(() => TestFixture.Service(data).AddRope(rope));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => TestFixture.Service(data).AddRopeAsync(rope));
         Assert.Null(data.Added);
         Assert.Equal(123, rope.RopeCalculatedParameterSet.Area);
     }

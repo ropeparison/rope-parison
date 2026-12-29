@@ -16,12 +16,12 @@ public sealed partial class SqlApprovalTests
         int missing = f.RopeId + 100;
         await Assert.ThrowsAsync<RopeNotFoundException>(() => f.Service.GetRopeByIdAsync(missing));
         await Assert.ThrowsAsync<RopeNotFoundException>(() => f.Service.GetRopeById_IncEditSuggestionsAsync(missing));
-        Assert.Throws<RopeNotFoundException>(() => f.Service.VerifyRope(missing, f.Version, TestFixture.VerifyPassword));
-        Assert.Throws<RopeNotFoundException>(() => f.Service.RemoveRope(missing, f.Version, TestFixture.DeletePassword));
+        await Assert.ThrowsAsync<RopeNotFoundException>(() => f.Service.VerifyRopeAsync(missing, f.Version, TestFixture.VerifyPassword));
+        await Assert.ThrowsAsync<RopeNotFoundException>(() => f.Service.RemoveRopeAsync(missing, f.Version, TestFixture.DeletePassword));
         var update = (await f.Data.GetRopeByIdAsync(f.RopeId));
         update.RopeId = missing;
         update.Name = "Missing rope";
-        Assert.Throws<RopeNotFoundException>(() => f.Service.UpdateRope(update, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<RopeNotFoundException>(() => f.Service.UpdateRopeAsync(update, TestFixture.EditPassword));
     }
 
     [SqlServerFact]
@@ -32,10 +32,10 @@ public sealed partial class SqlApprovalTests
         var second = (await f.Data.GetRopeByIdAsync(f.RopeId));
         first.Name = "New name";
         second.Name = "  NEW NAME  ";
-        Assert.True(f.Data.IsRopeNameUnique(0, first.Name));
-        Assert.True(f.Data.IsRopeNameUnique(0, second.Name));
-        f.Data.AddRope(first); // Deliberately bypass preflight validation to exercise the SQL constraint.
-        Assert.Throws<DuplicateRopeNameException>(() => f.Data.AddRope(second));
+        Assert.True(await f.Data.IsRopeNameUniqueAsync(0, first.Name));
+        Assert.True(await f.Data.IsRopeNameUniqueAsync(0, second.Name));
+        await f.Data.AddRopeAsync(first); // Deliberately bypass preflight validation to exercise the SQL constraint.
+        await Assert.ThrowsAsync<DuplicateRopeNameException>(() => f.Data.AddRopeAsync(second));
         using var db = f.CreateDbContext();
         Assert.Equal(2, db.Ropes.Count());
         Assert.Empty(db.RopeCalculatedParameterSets);
@@ -49,16 +49,16 @@ public sealed partial class SqlApprovalTests
         var first = (await f.Data.GetRopeByIdAsync(f.RopeId));
         var stale = (await f.Data.GetRopeByIdAsync(f.RopeId));
         first.MassPerUnitLength = 65;
-        f.Service.UpdateRope(first, TestFixture.EditPassword);
+        await f.Service.UpdateRopeAsync(first, TestFixture.EditPassword);
         Assert.False(first.RowVersion.SequenceEqual(stale.RowVersion));
         stale.Diameter = 11;
-        Assert.Throws<RopeConflictException>(() => f.Service.UpdateRope(stale, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.UpdateRopeAsync(stale, TestFixture.EditPassword));
         var saved = (await f.Data.GetRopeByIdAsync(f.RopeId));
         Assert.Equal(65, saved.MassPerUnitLength);
         Assert.Equal(10, saved.Diameter);
         Assert.Equal(65 / (25 * Math.PI * 1000), saved.RopeCalculatedParameterSet.Density!.Value, 10);
         saved.Diameter = 11;
-        f.Service.UpdateRope(saved, TestFixture.EditPassword); // A reviewed fresh snapshot can be saved.
+        await f.Service.UpdateRopeAsync(saved, TestFixture.EditPassword); // A reviewed fresh snapshot can be saved.
         Assert.Equal(11, (await f.Data.GetRopeByIdAsync(f.RopeId)).Diameter);
     }
 
@@ -69,24 +69,24 @@ public sealed partial class SqlApprovalTests
         var stale = (await f.Data.GetRopeByIdAsync(f.RopeId));
         var fresh = (await f.Data.GetRopeByIdAsync(f.RopeId));
         fresh.MassPerUnitLength = 65;
-        f.Service.UpdateRope(fresh, TestFixture.EditPassword);
-        Assert.Throws<RopeConflictException>(() => f.Service.VerifyRope(f.RopeId, stale.RowVersion, TestFixture.VerifyPassword));
-        Assert.Throws<RopeConflictException>(() => f.Service.RemoveRope(f.RopeId, stale.RowVersion, TestFixture.DeletePassword));
-        Assert.Throws<RopeConflictException>(() => f.Service.ApproveRopeEditSuggestion(f.SuggestionId, f.RopeId, stale.RowVersion, TestFixture.EditPassword));
+        await f.Service.UpdateRopeAsync(fresh, TestFixture.EditPassword);
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.VerifyRopeAsync(f.RopeId, stale.RowVersion, TestFixture.VerifyPassword));
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.RemoveRopeAsync(f.RopeId, stale.RowVersion, TestFixture.DeletePassword));
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.ApproveRopeEditSuggestionAsync(f.SuggestionId, f.RopeId, stale.RowVersion, TestFixture.EditPassword));
         fresh.RowVersion = Array.Empty<byte>();
-        Assert.Throws<RopeConflictException>(() => f.Service.UpdateRope(fresh, TestFixture.EditPassword));
+        await Assert.ThrowsAsync<RopeConflictException>(() => f.Service.UpdateRopeAsync(fresh, TestFixture.EditPassword));
         using var db = f.CreateDbContext();
         Assert.Single(db.RopeEditSuggestions);
         Assert.Equal(65, db.Ropes.Single().MassPerUnitLength);
     }
 
     [SqlServerFact]
-    public void Deleting_a_rope_also_removes_its_related_rows_with_a_fresh_version()
+    public async Task Deleting_a_rope_also_removes_its_related_rows_with_a_fresh_version()
     {
         using var f = new SqlFixture();
         using var db = f.CreateDbContext();
         db.Database.ExecuteSqlRaw("INSERT dbo.RopeCalculatedParameterSets (RopeId) SELECT RopeId FROM dbo.Ropes;");
-        f.Service.RemoveRope(f.RopeId, f.Version, TestFixture.DeletePassword);
+        await f.Service.RemoveRopeAsync(f.RopeId, f.Version, TestFixture.DeletePassword);
         Assert.Empty(db.Ropes);
         Assert.Empty(db.RopeCalculatedParameterSets);
         Assert.Empty(db.RopeEditSuggestions);
@@ -115,10 +115,10 @@ public sealed partial class SqlApprovalTests
         using var f = new SqlFixture();
         var other = (await f.Data.GetRopeByIdAsync(f.RopeId));
         other.Name = "Other rope";
-        f.Data.AddRope(other);
+        await f.Data.AddRopeAsync(other);
         var update = (await f.Data.GetRopes_AllAsync()).Single(r => r.Name == "Other rope");
         update.Name = " TEST ROPE ";
-        Assert.Throws<DuplicateRopeNameException>(() => f.Data.UpdateRope(update));
+        await Assert.ThrowsAsync<DuplicateRopeNameException>(() => f.Data.UpdateRopeAsync(update));
         Assert.Equal("Other rope", (await f.Data.GetRopeByIdAsync(update.RopeId)).Name);
     }
 
