@@ -95,7 +95,7 @@ public sealed class ColumnDisplayTests
         var metadata = new RopePropertyInformationsDto();
         Assert.Equal("Name", metadata.Name.Label());
         Assert.Equal("Diameter (mm)", metadata.Diameter.Label());
-        Assert.Equal("Area (mm²)", metadata.RoCaPaSePrIn.Area.Label());
+        Assert.Equal("Area (mm\u00B2)", metadata.RoCaPaSePrIn.Area.Label());
         Assert.Null(RopeDisplayFormatting.GridFormat(metadata.Diameter));
         Assert.Equal("##0.##", RopeDisplayFormatting.GridFormat(metadata.RoCaPaSePrIn.SheathThickness));
         Assert.Null(RopeDisplayFormatting.GridFormat(metadata.Brand));
