@@ -7,7 +7,7 @@ Start here when continuing the shareable comparison branch.
 - Keep Blazor Server and the existing HTTP API. Angular is deferred. Prioritize comparison usability and correctness.
 - The coordinated `major-update` release was deployed on 14 October. Follow-up work is now on `codex/shareable-urls`, renamed from the unused Angular-pilot branch at the user's request. Validate, document and commit locally after every stage; further deployments require authorization.
 - Individual sign-in is a required later improvement, explicitly deferred by the user. Google accounts are a possible provider, not a chosen implementation. Retain backend shared-password enforcement in the meantime.
-- Recent application stages are local only. Do not infer authorization to push, merge, enable production workflows, change hosting, migrate production SQL or deploy from authorization to continue local development.
+- The December release is live. Do not infer authorization to push, merge, enable production workflows, change hosting, migrate production SQL or deploy from authorization to continue local development.
 - The user allows updates to the existing untracked `CLAUDE.md`. Keep it uncommitted. Do not include private inputs, state, plans, credentials or logs in commits.
 
 ## Repository and chat locations
@@ -18,7 +18,7 @@ The current local stage is shareable comparisons. See [the comparison contract a
 
 ## Completed work and evidence
 
-**Shareable comparisons, local only.** Readable v1 links, shared sidebar selection, independent display settings, a single responsive navigation header, readable grid columns, mobile cards, charts that resize with the sidebar, reset, clipboard fallback and history restoration are implemented. All 310 C# cases and the local Edge regression suite passed. Production remains the 14 October release. See [browser and test evidence](reviews/SHAREABLE_URLS.md).
+**Shareable comparisons, deployed.** Readable v1 links, shared sidebar selection, independent display settings, a single responsive navigation header, readable grid columns, mobile cards, charts that resize with the sidebar, reset, clipboard fallback and history restoration are implemented. All 310 C# cases and the local Edge regression suite passed. Production runs eefa9f8. See [browser and test evidence](reviews/SHAREABLE_URLS.md).
 
 | Area | Current outcome | Evidence |
 | --- | --- | --- |
@@ -59,9 +59,9 @@ The local development URL normally uses http://localhost:5169. Use explicit loca
 
 ## Release position
 
-The approved 14 October application release deployed bae57b9 on .NET 10 with the validated Syncfusion key and twelve Data migrations. Verification retained 164 ropes, including 162 published. Read [the release record](deployment/PRODUCTION_RELEASE_20261014.md) for evidence, recovery constraints and OIDC limitations. Older preparation notes describe historical work.
+The previous 14 October application release deployed bae57b9 on .NET 10 with the validated Syncfusion key and twelve Data migrations. Verification retained 164 ropes, including 162 published. Read [the release record](deployment/PRODUCTION_RELEASE_20261014.md) for evidence, recovery constraints and OIDC limitations. Older preparation notes describe historical work.
 
-For this branch, follow the [manual SQL release](deployment/COMPUTED_MEASUREMENTS.md) before deploying a fresh sanitized app build. No push, merge, deployment or workflow enablement is authorized by this handover.
+The [29 December release](deployment/PRODUCTION_RELEASE_20261229.md) is live with migration 13. Start future changes from current main. The original local development history contains a license key and must stay private. No push, merge, deployment or workflow enablement is authorized by this handover.
 
 Blazor calls services directly. API limits are process-local and apply to HTTP routes. The [v1 reference](api/v1/README.md) covers the generated client. Angular and account sign-in remain deferred.
 
@@ -70,7 +70,7 @@ Blazor calls services directly. API limits are process-local and apply to HTTP r
 - Account sign-in/authorization policies and durable submission/decision history remain outstanding. Approval/rejection removes suggestion rows; grouping is not an audit log.
 - HTTP and Blazor rope commands/uniqueness checks now use async I/O; synchronous compatibility methods and maintenance helpers remain. Read pages cap at 200; chart/full-series/selector/choice limits are 5,000 and explicitly reject oversized results. The HTTP moderator page preflights/bounds child changes; legacy suggestion-inclusive Blazor reads still bound only parents. Production load/concurrency budgets have not been established.
 - Column visibility/formatting and operation-specific forms are extracted; callbacks are awaited and timed toast/chart recreation is removed. Existing build warnings and legacy measurement-label inconsistencies remain. HTTP v1 routes, integration tests and generated client types are complete locally.
-- [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are implemented locally. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The new app is awaiting GitHub review.
+- [Computed measurements](reviews/COMPUTED_MEASUREMENTS.md) are live. SQL derives all six values on read. The mass fraction approximation corrected 105 thickness estimates and left 59 unavailable. All 314 C# tests, the Edge suite and six client tests passed. The owner confirmed migration 13 committed in production (164 ropes, 105 estimates, 59 missing). The GitHub deployment passed live checks.
 - Replace the archived Blazored validation adapter/move to a supported compatible validation version in a tested stage. Review Community License eligibility and open-source registration separately from key validity.
 - The manual deployment workflow and restore rehearsal still need verification. Preserve the existing credentials and private rollback artifacts.
 
@@ -85,7 +85,7 @@ Subscription `RopeParisonSubscription`, resource group `RopeParison`. Shared SQL
 
 The old `tfstate/production.tfstate` is a retained historical copy. Bootstrap is owner-operated and excluded from automated applies. Read [state operations](infra/STATE_OPERATIONS.md) and [stable desired SQL inputs](infra/README.md) before any authenticated planning; do not regenerate desired settings from live Azure and silently accept drift. State/plan files can contain secrets; retain ignored private storage and protected access.
 
-Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free checks use `infra/Test-Infrastructure.ps1`. Workflows are `.github/workflows/main_ropeparison.yml`, `infrastructure-checks.yml` and manual `infrastructure-production.yml`. The main application YAML was retained and updated, not deleted. Credentialed manual dispatch must first become available on the default branch. Planning permits `main`/`major-update`; apply and app deployment require `main`, environment approval and their separate explicit write opt-ins. Do not merge solely to test the workflow without a release decision.
+Terraform 1.16.5/AzureRM 4.81.0 locks include Windows and Linux. Credential-free checks use `infra/Test-Infrastructure.ps1`. Workflows are `.github/workflows/main_ropeparison.yml`, `infrastructure-checks.yml` and manual `infrastructure-production.yml`. The main application YAML was retained and updated, not deleted. Application dispatch and Azure sign-in succeeded on main. Planning permits `main`/`major-update`; apply and app deployment require `main`, environment approval and their separate explicit write opt-ins. Do not merge solely to test the workflow without a release decision.
 
 ## Prompt for the next chat
 

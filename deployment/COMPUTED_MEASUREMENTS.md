@@ -1,6 +1,6 @@
 # Manual release of computed measurements
 
-The owner confirmed the production SQL committed on 29 December 2026 with 164 ropes, 105 estimates and 59 missing percentages. Skip the apply step for this deployment. Application release still needs approval. The updated app requires migration 13, and the previous app continues reading legacy values until replaced.
+The owner confirmed the production SQL committed on 29 December 2026 with 164 ropes, 105 estimates and 59 missing percentages. Skip the apply step for this deployment. The [application release](PRODUCTION_RELEASE_20261229.md) is complete. The updated app requires migration 13, and the previous app continues reading legacy values until replaced.
 
 ## Before the release
 
