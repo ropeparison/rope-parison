@@ -6,18 +6,27 @@ namespace RopeParison.Data.Services;
 
 public partial class RopeDataService
 {
-    private IQueryable<Rope> CreateReadQuery(DataContext db, bool suggestions = false)
-    {
-        var query = GetAllRopesQueryable(db).AsNoTracking();
-        return suggestions ? query.Include(r => r.RopeEditSuggestions).ThenInclude(s => s.Brand) : query;
-    }
+    private IQueryable<Rope> CreateReadQuery(DataContext db) => GetAllRopesQueryable(db).AsNoTracking();
 
-    private async Task<List<RopeDto>> ReadCompleteAsync(IQueryable<Rope> query, CancellationToken cancellationToken)
+    private async Task<List<RopeDto>> ReadCompleteAsync(IQueryable<Rope> query, CancellationToken cancellationToken) =>
+        (await ReadCompleteRowsAsync(query, cancellationToken)).Select(ToDto).ToList();
+
+    private static async Task<List<Rope>> ReadCompleteRowsAsync(IQueryable<Rope> query, CancellationToken cancellationToken)
     {
         var rows = await query.Take(RopeReadLimits.MaximumSeriesRows + 1).ToListAsync(cancellationToken);
         if (rows.Count > RopeReadLimits.MaximumSeriesRows) throw new RopeReadLimitException();
-        return rows.Select(ToDto).ToList();
+        return rows;
     }
+
+    // Both suggestion-inclusive lists contain every rope that has a pending edit,
+    // so their child set is the whole suggestion table.
+    private Task<List<RopeDto>> ReadCompleteWithSuggestionsAsync(Func<IQueryable<Rope>, IQueryable<Rope>> select, CancellationToken cancellationToken) =>
+        ReadSuggestionsConsistentlyAsync(async db =>
+        {
+            var ropes = await ReadCompleteRowsAsync(select(CreateReadQuery(db)), cancellationToken);
+            await AttachSuggestionsAsync(ropes, db.RopeEditSuggestions, cancellationToken);
+            return ropes.Select(ToDto).ToList();
+        }, cancellationToken);
 
     public async Task<List<RopeDto>> GetRopes_AllAsync(CancellationToken cancellationToken = default)
     {
@@ -25,11 +34,8 @@ public partial class RopeDataService
         return await ReadCompleteAsync(CreateReadQuery(db), cancellationToken);
     }
 
-    public async Task<List<RopeDto>> GetRopes_All_IncEditSuggestionsAsync(CancellationToken cancellationToken = default)
-    {
-        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-        return await ReadCompleteAsync(CreateReadQuery(db, true), cancellationToken);
-    }
+    public Task<List<RopeDto>> GetRopes_All_IncEditSuggestionsAsync(CancellationToken cancellationToken = default) =>
+        ReadCompleteWithSuggestionsAsync(ropes => ropes, cancellationToken);
 
     public async Task<List<RopeDto>> GetRopes_VerifiedAsync(bool verified, CancellationToken cancellationToken = default)
     {
@@ -37,11 +43,8 @@ public partial class RopeDataService
         return await ReadCompleteAsync(CreateReadQuery(db).Where(r => r.Verified == verified), cancellationToken);
     }
 
-    public async Task<List<RopeDto>> GetRopes_WithEditSuggestionsAsync(CancellationToken cancellationToken = default)
-    {
-        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-        return await ReadCompleteAsync(CreateReadQuery(db, true).Where(r => r.RopeEditSuggestions.Any()), cancellationToken);
-    }
+    public Task<List<RopeDto>> GetRopes_WithEditSuggestionsAsync(CancellationToken cancellationToken = default) =>
+        ReadCompleteWithSuggestionsAsync(ropes => ropes.Where(r => r.RopeEditSuggestions.Any()), cancellationToken);
 
     public async Task<RopeDto> GetRopeByIdAsync(int ropeId, CancellationToken cancellationToken = default)
     {
@@ -50,12 +53,14 @@ public partial class RopeDataService
             ?? throw new RopeNotFoundException(ropeId));
     }
 
-    public async Task<RopeDto> GetRopeById_IncEditSuggestionsAsync(int ropeId, CancellationToken cancellationToken = default)
-    {
-        await using var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken);
-        return ToDto(await CreateReadQuery(db, true).FirstOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken)
-            ?? throw new RopeNotFoundException(ropeId));
-    }
+    public Task<RopeDto> GetRopeById_IncEditSuggestionsAsync(int ropeId, CancellationToken cancellationToken = default) =>
+        ReadSuggestionsConsistentlyAsync(async db =>
+        {
+            var rope = await CreateReadQuery(db).FirstOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken)
+                ?? throw new RopeNotFoundException(ropeId);
+            await AttachSuggestionsAsync(new[] { rope }, db.RopeEditSuggestions.Where(s => s.RopeId == ropeId), cancellationToken);
+            return ToDto(rope);
+        }, cancellationToken);
 
     public async Task<List<RopeDto>> GetRopes_FilteredAAsync(RopeFilterADto filter, CancellationToken cancellationToken = default)
     {

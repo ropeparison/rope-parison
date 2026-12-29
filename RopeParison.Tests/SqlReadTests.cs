@@ -214,6 +214,7 @@ public sealed partial class SqlApprovalTests
         public int AsyncReads { get; private set; }
         public int TrackedCount { get; set; }
         public List<string> Sql { get; } = new();
+        public Action<string>? OnAsyncRead { get; set; }
         public override InterceptionResult<DbDataReader> ReaderExecuting(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result)
         {
             if (Enabled) { SyncReads++; throw new InvalidOperationException("A query used synchronous database I/O."); }
@@ -221,7 +222,7 @@ public sealed partial class SqlApprovalTests
         }
         public override ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
         {
-            if (Enabled) { AsyncReads++; Sql.Add(command.CommandText); }
+            if (Enabled) { AsyncReads++; Sql.Add(command.CommandText); OnAsyncRead?.Invoke(command.CommandText); }
             return ValueTask.FromResult(result);
         }
     }

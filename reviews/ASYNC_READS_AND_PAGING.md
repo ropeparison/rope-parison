@@ -44,7 +44,7 @@ dotnet test RopeParison.Tests/RopeParison.Tests.csproj --configuration Release -
 
 ## Remaining work and resolution plan
 
-This addresses the read-path portion of F15 and some awaited lifecycle/callback work in F14. Transactional writes and their validation/uniqueness reads still use synchronous EF operations; converting those requires a separate change preserving transaction, authorization and concurrency tests. Tables still map a bounded entity page; only lookup/choice queries project directly in SQL. Parent entities are bounded, but existing suggestion-inclusive compatibility reads do not yet independently cap child suggestions.
+This addresses the read-path portion of F15 and some awaited lifecycle/callback work in F14. Transactional writes and their validation/uniqueness reads still use synchronous EF operations; converting those requires a separate change preserving transaction, authorization and concurrency tests. Tables still map a bounded entity page; only lookup/choice queries project directly in SQL. Parent entities are bounded, and child suggestions were [bounded later](PENDING_EDIT_LIMITS.md).
 
 1. Category applicability and separate chart/view state were completed in the [following structural stage](SHARED_CATEGORY_RULES_AND_CHART_STATE.md); [pure calculator extraction](PURE_CALCULATOR.md) is also complete. Application-port ownership and client metadata/form boundaries are next; see [current handover](../HANDOVER.md).
 2. Chart recreation and attribute/display callbacks were subsequently cleaned up. The column-visibility callback and toast timing still need attention (F14); these stages do not claim to fix all UI async work.

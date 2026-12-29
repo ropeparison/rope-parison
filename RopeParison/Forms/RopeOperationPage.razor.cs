@@ -35,7 +35,9 @@ public partial class RopeOperationPage
         await Reload(metadata: true);
     }
 
-    private Task SelectionChanged() => Reload(refreshOptions: false);
+    // Resetting the selector after a failed read or completed write raises this event again.
+    // Reloading an empty selection would erase the message explaining why it was reset.
+    private Task SelectionChanged() => selectedId <= 0 && rope.RopeId <= 0 ? Task.CompletedTask : Reload(refreshOptions: false);
 
     private async Task Reload(bool metadata = false, bool refreshOptions = true, bool clearCompleted = false)
     {
@@ -49,15 +51,17 @@ public partial class RopeOperationPage
         {
             var newBrands = metadata ? await BrandService.GetAllBrandsAsync(read.Token) : brands;
             var newOptions = refreshOptions && operation != RopeOperation.Add ? await RopeService.GetRopeOptionsAsync(mode, read.Token) : options;
+            if (!read.IsCurrent) return;
+            // Publish the selector and metadata first, so a failed record still leaves a usable page.
+            brands = newBrands;
+            if (metadata) categories = CategoryService.GetAllCategorys();
+            options = newOptions;
             var selected = id > 0
                 ? operation is RopeOperation.SuggestEdit or RopeOperation.Moderate
                     ? await RopeService.GetRopeById_IncEditSuggestionsAsync(id, read.Token)
                     : await RopeService.GetRopeByIdAsync(id, read.Token)
                 : new RopeDto();
             if (!read.IsCurrent) return;
-            brands = newBrands;
-            if (metadata) categories = CategoryService.GetAllCategorys();
-            options = newOptions;
             rope = selected;
             proposal = operation == RopeOperation.SuggestEdit ? RopeFormDisplay.CreateProposal(selected) : new();
             if (clearCompleted && !rope.RopeEditSuggestions.Any()) { selectedId = 0; ResetModels(); }
