@@ -170,10 +170,19 @@ async function check(browser, name, options) {
 
     // Chart: every plotted rope, picking a point, and changing an axis.
     await tab('Chart').click();
-    const points = page.locator('.plot circle:not(.chosen):not(.ring)');
+    const points = page.locator('.plot .point');
     await points.first().waitFor();
     await until(points, n => n === total, 'expected a point for every rope');
     await page.waitForFunction(() => document.querySelector('.plot svg').clientWidth === document.querySelector('.plot').clientWidth);
+    // Single, half and twin have a colour each. Half and twin combines two, and triple is a triangle.
+    const legend = page.getByRole('list', { name: 'Colours' });
+    assert.deepEqual((await legend.getByRole('listitem').allInnerTexts()).map(t => t.trim()),
+        ['Single', 'Half', 'Twin', 'Half and twin', 'Triple', 'In your comparison']);
+    const fills = await page.evaluate(() => ['.single circle', '.half circle', '.twin circle', '.triple path', '.halfTwin circle', '.halfTwin path']
+        .map(s => getComputedStyle(document.querySelector('.plot ' + s)).fill));
+    assert.equal(new Set(fills.slice(0, 4)).size, 4);
+    assert.deepEqual(fills.slice(4), fills.slice(1, 3));
+    assert.equal(await page.locator('.plot .chosen').count(), 2);
     const box = await points.nth(40).boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.locator('.picked li').first().waitFor();

@@ -33,7 +33,10 @@ import { rangeKeys } from '../selection';
       @for (rope of store.results(); track rope.id) {
         <li class="card">
           <a [routerLink]="['/rope', rope.id]">
-            <span class="quiet">{{ rope.brand.name }} · {{ category(rope.values.category) }}</span>
+            <span class="quiet"
+              >{{ rope.brand.name }} · <span [class]="'dot ' + rope.values.category"></span>
+              {{ category(rope.values.category) }}</span
+            >
             <strong>{{ rope.values.name }}</strong>
           </a>
           <dl class="stats">

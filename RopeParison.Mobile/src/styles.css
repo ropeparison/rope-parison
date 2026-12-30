@@ -10,7 +10,11 @@
   --on-accent: light-dark(#ffffff, #0d2136);
   --tint: light-dark(#e4effb, #1d3650);
   --point: light-dark(#257de0, #338ced);
-  --chosen: light-dark(#f47230, #e76624);
+  /* Every pair stays distinct with the common kinds of colour blindness. */
+  --single: var(--point);
+  --half: light-dark(#c4278a, #e449a5);
+  --twin: light-dark(#b18406, #b39a27);
+  --triple: light-dark(#14641b, #00814a);
   --error: light-dark(#b3261e, #ffb4ab);
   --tabs: 60px;
 }
@@ -575,13 +579,28 @@ app-compare > h1 {
 .plot .grid {
   stroke: var(--line);
 }
-.plot circle {
-  fill: var(--point);
+.plot circle,
+.plot .edge {
   stroke: var(--surface);
   stroke-width: 2;
+  stroke-linejoin: round;
 }
-.plot .chosen {
-  fill: var(--chosen);
+.plot .single {
+  fill: var(--single);
+}
+.plot .half,
+.plot .halfTwin {
+  fill: var(--half);
+}
+.plot .twin,
+.plot .oftwin {
+  fill: var(--twin);
+}
+.plot .triple {
+  fill: var(--triple);
+}
+.plot .chosen .edge {
+  stroke: var(--ink);
 }
 .plot .ring {
   fill: none;
@@ -589,18 +608,39 @@ app-compare > h1 {
 }
 .legend {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 .dot {
+  display: inline-block;
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--point);
+}
+.dot.single {
+  background: var(--single);
+}
+.dot.half {
+  background: var(--half);
+}
+.dot.twin {
+  background: var(--twin);
+}
+.dot.halfTwin {
+  background: linear-gradient(90deg, var(--half) 50%, var(--twin) 50%);
+}
+.dot.triple {
+  width: 14px;
+  height: 12px;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--triple);
 }
 .dot.chosen {
-  background: var(--chosen);
-  margin-left: 8px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  vertical-align: -1px;
 }
 .picked li {
   display: flex;
