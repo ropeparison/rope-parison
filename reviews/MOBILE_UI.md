@@ -11,7 +11,7 @@
 
 ## What it does
 
-- **Ropes** (`/`): search, category buttons, filters for diameter, weight and brand, and sorting by any measurement.
+- **Ropes** (`/`): search, category buttons, filters for brand and any measurement, and sorting by any measurement.
 - **Rope** (`/rope/1035`): every recorded measurement. Tests that don't apply are left out.
 - **Compare** (`/compare?ropes=1192,1193`): up to four ropes side by side, with their names always in view. The address can be shared, and the choice is remembered in the browser.
 - **Chart** (`/chart`): any measurement against any other. Tap a point to see its ropes. The values are also available as a table.
@@ -28,6 +28,18 @@ Added on 30 December 2026, after the first version. Both forms send to the exist
 - An edit loads the rope again when the form opens. If the rope changes before the edit is sent, the form says so and offers the latest values.
 - Mistakes are shown beside each field, and the first one gets focus. What was typed is kept after any refusal or lost connection.
 - Moderation stays on the classic site. The classic edit page also lists edits already waiting for a rope. The new form doesn't, because the public API doesn't return them.
+
+## Filtering by any measurement
+
+Added on 30 December 2026, after feedback that the chart's filters only covered diameter and weight.
+
+- The list and chart share one set of filters. The list offers diameter and weight first. The chart offers its two chosen axes first. "Filter by another measurement" adds any other, so the panel stays short on a phone.
+- **Tests stay separate.** Impact force, drops and elongation have one range for each test weight and number of strands, because their results can't be compared.
+- **Ropes without the figure are hidden** once a range is set, because they can't be shown to meet it. The panel says how many ropes have the figure.
+- A range still applies after the chart's axes change. The count on the Filters button shows it, and the panel lists it.
+- Calculated values match as they are shown, so 0.884 mm matches limits of 0.88. Empty boxes show the lowest and highest recorded values.
+- List cards also show each measurement that has a range.
+- Correcting a decimal used to move the cursor, so changing 9.5 to 9.7 could give 79. The boxes are no longer rewritten during typing.
 
 ## Decisions
 
@@ -49,6 +61,8 @@ Added on 30 December 2026, after the first version. Both forms send to the exist
 These are the checks from the first version. It has been live since 30 December 2026.
 
 The forms add four Angular tests (18 in total) and four hosting cases. `mobile.cjs` now also opens both forms at each size, sends an unchanged edit and checks the category rules. A separate Edge check sent a real edit and a new rope to [a throwaway database](ROPE_HISTORY.md), and confirmed that a duplicate name is refused with the form kept.
+
+The measurement ranges add three Angular tests (21 in total). `mobile.cjs` also adds, empties and clears ranges on the list and chart, and corrects a decimal key by key. It passed at all three sizes. The test server had no Syncfusion key, so that run used a temporary copy of the script that removed the licence banner covering the classic site's menu. No C# code changed, so the .NET tests were not run again.
 
 ## Open points
 

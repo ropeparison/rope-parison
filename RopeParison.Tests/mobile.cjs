@@ -52,7 +52,15 @@ async function check(browser, name, options) {
     await page.getByRole('button', { name: /^Filters/ }).click();
     const sheet = page.getByRole('dialog');
     await sheet.getByLabel('Sort by').selectOption('diameterMm');
-    await sheet.getByLabel('To', { exact: true }).first().fill('9.5');
+    // Correct a limit one key at a time, because rewriting the field would move the cursor.
+    const range = legend => sheet.getByRole('group', { name: legend });
+    const limit = range(/^Diameter/).getByLabel('To', { exact: true });
+    await limit.click();
+    await page.keyboard.type('9.7', { delay: 60 });
+    await page.keyboard.press('Backspace', { delay: 60 });
+    await page.waitForTimeout(100);
+    await page.keyboard.type('5', { delay: 60 });
+    assert.equal(await limit.inputValue(), '9.5');
     await sheet.getByRole('button', { name: 'Thickest first' }).click();
     await screen('filters');
     await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
@@ -60,6 +68,26 @@ async function check(browser, name, options) {
     assert.match(await cards.first().innerText(), /9\.5 mm/);
     await screen('filtered');
     await page.getByRole('button', { name: 'Clear filters' }).click();
+
+    // Any other measurement can be added. Ropes without that figure drop out, and cards show it.
+    await until(cards, n => n === total, 'expected every rope');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    const more = sheet.getByLabel('Filter by another measurement');
+    await more.selectOption('sheathPercentage');
+    await range(/^Sheath share/).getByLabel('From', { exact: true }).fill('40');
+    await range(/^Sheath share/).getByText(/\d+ of \d+ ropes have this figure/).waitFor();
+    assert.equal(await more.locator('option[value=sheathPercentage]').count(), 0);
+    await screen('ranges');
+    await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
+    const sheathed = await until(cards, n => n > 0 && n < total, 'expected ropes with a thick sheath');
+    await until(cards.filter({ hasText: 'Sheath share' }), n => n === sheathed, 'expected the figure on each card');
+    await screen('ranged');
+    // Emptying the range keeps its fields, and brings every rope back.
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    await range(/^Sheath share/).getByLabel('From', { exact: true }).fill('');
+    await until(cards, n => n === total, 'expected every rope');
+    assert.ok(await range(/^Sheath share/).isVisible());
+    await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
 
     // A rope's own page, then back to the same place in the list.
     await cards.nth(30).scrollIntoViewIfNeeded();
@@ -132,7 +160,23 @@ async function check(browser, name, options) {
     await screen('chart');
     await page.getByLabel('Up').selectOption('impactForce80kgOneStrandKn');
     await page.getByText(/without both values are left out/).waitFor();
-    await until(points, n => n > 0 && n < total, 'expected fewer points');
+    const plotted = await until(points, n => n > 0 && n < total, 'expected fewer points');
+    // The sheet starts with the chosen axes.
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    assert.match(await sheet.getByRole('group').nth(1).innerText(), /^Impact force, 80 kg, one strand \(kN\)/);
+    await range(/^Impact force, 80 kg, one strand/).getByLabel('To', { exact: true }).fill('8.5');
+    await screen('chart-filters');
+    await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
+    await until(points, n => n > 0 && n < plotted, 'expected only soft catches');
+    await screen('chart-ranged');
+    // A range survives a change of axis, and stays in the sheet so it can be removed.
+    await page.getByLabel('Up').selectOption('massPerMetreGrams');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    assert.equal(await range(/^Impact force, 80 kg, one strand/).getByLabel('To', { exact: true }).inputValue(), '8.5');
+    await sheet.getByRole('button', { name: 'Clear all' }).click();
+    await until(range(/^Impact force, 80 kg, one strand/).locator('input:placeholder-shown'), n => n === 2, 'expected empty limits');
+    await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
+    await until(points, n => n === total, 'expected every point again');
 
     // Each site links to the other. The chart has to return through a full page load.
     await page.getByRole('link', { name: 'Classic site' }).click();

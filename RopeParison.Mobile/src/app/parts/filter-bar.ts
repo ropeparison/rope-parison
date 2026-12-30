@@ -5,17 +5,18 @@ import {
   computed,
   inject,
   input,
+  signal,
   viewChild,
 } from '@angular/core';
 import type { ApiCategory } from '@api/types';
-import { CATEGORIES, MEASURE_GROUPS, fullLabel, orderLabels } from '../measures';
+import { CATEGORIES, MEASURE_GROUPS, MeasureKey, fullLabel, orderLabels } from '../measures';
 import { RopeStore } from '../rope-store';
-import { Filters } from '../selection';
-
-type Bound = 'diameterMin' | 'diameterMax' | 'weightMin' | 'weightMax';
+import { rangeKeys } from '../selection';
+import { RangeField } from './range-field';
 
 @Component({
   selector: 'app-filter-bar',
+  imports: [RangeField],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="searchrow">
@@ -85,33 +86,22 @@ type Bound = 'diameterMin' | 'diameterMax' | 'weightMin' | 'weightMax';
             }
           </div>
         }
-        @for (range of ranges; track range.name) {
-          <fieldset class="range">
-            <legend>{{ range.name }}</legend>
-            <label>
-              From
-              <input
-                type="number"
-                inputmode="decimal"
-                min="0"
-                step="any"
-                [value]="store.filters()[range.min]"
-                (input)="setBound(range.min, $event)"
-              />
-            </label>
-            <label>
-              To
-              <input
-                type="number"
-                inputmode="decimal"
-                min="0"
-                step="any"
-                [value]="store.filters()[range.max]"
-                (input)="setBound(range.max, $event)"
-              />
-            </label>
-          </fieldset>
+        @for (key of rangeKeys(); track key) {
+          <app-range-field [key]="key" />
         }
+        <label class="field">
+          Filter by another measurement
+          <select #more (change)="addRange(more)">
+            <option value="">Choose a measurement</option>
+            @for (group of otherGroups(); track group.name) {
+              <optgroup [label]="group.name">
+                @for (m of group.measures; track m.key) {
+                  <option [value]="m.key">{{ label(m) }}</option>
+                }
+              </optgroup>
+            }
+          </select>
+        </label>
         <fieldset class="brands">
           <legend>Brand</legend>
           @for (brand of store.brands(); track brand.id) {
@@ -134,6 +124,8 @@ type Bound = 'diameterMin' | 'diameterMax' | 'weightMin' | 'weightMax';
 })
 export class FilterBar {
   readonly sortable = input(true);
+  /** The ranges always offered. Others are added when wanted, which keeps the sheet short. */
+  readonly mainRanges = input<readonly MeasureKey[]>(['diameterMm', 'massPerMetreGrams']);
   protected readonly store = inject(RopeStore);
   protected readonly categories = CATEGORIES;
   protected readonly groups = MEASURE_GROUPS;
@@ -143,13 +135,21 @@ export class FilterBar {
     { key: 'name', label: 'Name' },
     { key: 'brand', label: 'Brand' },
   ];
-  protected readonly ranges: { name: string; min: Bound; max: Bound }[] = [
-    { name: 'Diameter (mm)', min: 'diameterMin', max: 'diameterMax' },
-    { name: 'Weight (g/m)', min: 'weightMin', max: 'weightMax' },
-  ];
+  /** Kept until the sheet is next opened, so that emptying a range doesn't remove its fields. */
+  private readonly extraRanges = signal<readonly MeasureKey[]>([]);
+  protected readonly rangeKeys = computed(() => [
+    ...new Set([...this.mainRanges(), ...this.extraRanges()]),
+  ]);
+  protected readonly otherGroups = computed(() =>
+    MEASURE_GROUPS.map(({ name, measures }) => ({
+      name,
+      measures: measures.filter((m) => !this.rangeKeys().includes(m.key)),
+    })).filter((group) => group.measures.length),
+  );
   private readonly sheet = viewChild.required<ElementRef<HTMLDialogElement>>('sheet');
 
   protected open(): void {
+    this.extraRanges.set(rangeKeys(this.store.filters()));
     this.sheet().nativeElement.showModal();
   }
 
@@ -162,9 +162,9 @@ export class FilterBar {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
-  protected setBound(bound: Bound, event: Event): void {
-    const value = (event.target as HTMLInputElement).valueAsNumber;
-    this.store.setFilters({ [bound]: Number.isFinite(value) ? value : null } as Partial<Filters>);
+  protected addRange(select: HTMLSelectElement): void {
+    if (select.value) this.extraRanges.update((keys) => [...keys, select.value as MeasureKey]);
+    select.value = '';
   }
 
   protected toggleCategory(code: ApiCategory): void {

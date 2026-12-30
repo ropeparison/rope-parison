@@ -4,8 +4,8 @@
 
 Continue in this checkout on **`codex/moderation-history-editing`**. Check `git status --short --branch` and `git log -6 --oneline` first.
 
-- **Live** — pull requests 18 and 19 on remote main (`3320897`): the cleanup, limits and the [mobile-first Angular site](reviews/MOBILE_UI.md), which is the default at `/`. Blazor is the classic site from `/ropes`. The owner confirmed that visitors get separate rate limits.
-- **Awaiting merge** — [rope history](reviews/ROPE_HISTORY.md), and adding and editing ropes on the new site.
+- **Live** — remote main (`6a60ee3`): the cleanup, limits, [rope history](reviews/ROPE_HISTORY.md) and the [mobile-first Angular site](reviews/MOBILE_UI.md), which is the default at `/` and can add and edit ropes. Blazor is the classic site from `/ropes`. The owner confirmed that visitors get separate rate limits.
+- **Awaiting push** — `codex/mobile-range-filters`: [filters for every measurement](reviews/MOBILE_UI.md#filtering-by-any-measurement) on the new site.
 - **Database ready** — the owner ran [Add-RopeHistory.sql](deployment/Add-RopeHistory.sql) on `RopeParisonData` on 30 December 2026, so production has migration 15. Production has no required reviewer, so a merge to main deploys by itself while `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` is `true`.
 - **Next** — individual sign-in, which would let the history show who made each change. Moderation is only on the classic site.
 

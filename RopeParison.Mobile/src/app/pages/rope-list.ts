@@ -14,6 +14,7 @@ import {
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeStore } from '../rope-store';
+import { rangeKeys } from '../selection';
 
 @Component({
   selector: 'app-rope-list',
@@ -60,14 +61,18 @@ export class RopeList {
   protected readonly store = inject(RopeStore);
   protected readonly category = categoryLabel;
   protected readonly testNote = shortTest;
-  private readonly sorted = computed(() => MEASURE_BY_KEY.get(this.store.filters().sort));
+  /** What the list is sorted or limited by. */
+  private readonly relevant = computed(() => {
+    const filters = this.store.filters();
+    const sorted = MEASURE_BY_KEY.get(filters.sort);
+    return [...(sorted ? [sorted] : []), ...rangeKeys(filters).map(measure)];
+  });
 
-  /** The headline figures, plus whatever the list is sorted by. */
+  /** The headline figures, plus any others that explain why the rope is here. */
   protected stats(rope: RopeResponse): Measure[] {
     const { impact, drops } = headline(rope.values.category);
     const shown = [measure('diameterMm'), measure('massPerMetreGrams'), impact, drops];
-    const sorted = this.sorted();
-    return sorted && !shown.includes(sorted) ? [...shown, sorted] : shown;
+    return [...new Set([...shown, ...this.relevant()])];
   }
 
   protected show(rope: RopeResponse, m: Measure): string {

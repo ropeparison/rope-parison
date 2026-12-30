@@ -11,7 +11,15 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import type { RopeResponse } from '@api/types';
-import { MEASURE_GROUPS, Measure, MeasureKey, format, fullLabel, measure, read } from '../measures';
+import {
+  MEASURE_GROUPS,
+  MeasureKey,
+  axisLabel,
+  format,
+  fullLabel,
+  measure,
+  read,
+} from '../measures';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeStore } from '../rope-store';
@@ -25,7 +33,7 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Chart</h1>
-    <app-filter-bar class="filterbar" [sortable]="false" />
+    <app-filter-bar class="filterbar" [sortable]="false" [mainRanges]="axisKeys()" />
     <div class="axes">
       @for (axis of axes; track axis.name) {
         <label class="field">
@@ -145,11 +153,13 @@ export class Chart {
   protected readonly measureGroups = MEASURE_GROUPS;
   protected readonly label = fullLabel;
   protected readonly show = format;
+  protected readonly axisLabel = axisLabel;
   protected readonly pad = PAD;
   protected readonly axes = [
     { name: 'Across', key: this.store.chartX },
     { name: 'Up', key: this.store.chartY },
   ];
+  protected readonly axisKeys = computed(() => [this.store.chartX(), this.store.chartY()]);
   protected readonly x = computed(() => measure(this.store.chartX()));
   protected readonly y = computed(() => measure(this.store.chartY()));
   protected readonly width = signal(340);
@@ -207,10 +217,6 @@ export class Chart {
       observer.observe(element);
       destroy.onDestroy(() => observer.disconnect());
     });
-  }
-
-  protected axisLabel(m: Measure): string {
-    return m.unit ? `${fullLabel(m)} (${m.unit})` : fullLabel(m);
   }
 
   protected value(event: Event): MeasureKey {
