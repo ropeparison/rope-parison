@@ -41,6 +41,19 @@ Added on 30 December 2026, after feedback that the chart's filters only covered 
 - List cards also show each measurement that has a range.
 - Correcting a decimal used to move the cursor, so changing 9.5 to 9.7 could give 79. The boxes are no longer rewritten during typing.
 
+## Shareable links
+
+Added on 30 December 2026. Before this, only comparisons and rope pages could be shared.
+
+- The list and chart addresses follow the search, category, brand, ranges, order and axes. For example, `/?category=single&diameter=9-9.5&sort=weight-desc` or `/chart?category=half&y=impact-80`. Settings left at their defaults are omitted.
+- A range is `from-to`, and either end can be empty: `diameter=-9.5` means up to 9.5 mm.
+- The names match the classic site's links and are listed in `link.ts`. Saved links depend on them, so add names but don't change them. The new site's links have no `v`, because `/?v=1` goes to the classic site.
+- Anything unrecognised in a link is ignored. Unlike the classic site, there is no notice.
+- **Share** in the header opens the share menu on phones and tablets, and copies the address on computers. It works on every page.
+- Changes replace the current address instead of adding to the browser's history, so Back leaves the page rather than undoing one filter at a time. The address is written at most about three times a second, because Safari refuses more than 100 changes in 30 seconds.
+- An address with settings replaces the visitor's own. An address without any keeps them, so "All ropes" returns to the filtered list.
+- A list or chart link doesn't include the ropes being compared. Those have their own link.
+
 ## Rope end marks
 
 Added on 30 December 2026. The site shows the marks printed on certified ropes: a circled 1 for single, a circled ½ for half and two linked rings in a circle for twin. A half and twin rope shows two marks and a triple rope shows all three.
@@ -75,6 +88,8 @@ The measurement ranges add four Angular tests (22 in total). `mobile.cjs` also a
 
 The rope end marks add one Angular test (23 in total). `mobile.cjs` also checks the marks for each category, that the buttons keep their names, and that they fit without scrolling. It passed at all three sizes. 
 With the filters, chart colours, classic chart changes and rope end marks combined, all 366 .NET tests passed with SQL enabled, along with the 23 Angular tests, `mobile.cjs` at all three sizes and `comparisons.cjs`. `mobile.cjs` now also checks that the marks use the chart's colours.
+
+Shareable links add five Angular tests (28 in total). `mobile.cjs` also shares a list and a chart at each size, opens each link as a new visitor, and checks that the same ropes appear in the same order. The share menu and clipboard are replaced with stand-ins there. It passed at all three sizes. No C# code changed, so the .NET tests were not run again.
 
 ## Open points
 

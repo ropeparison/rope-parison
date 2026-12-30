@@ -11,6 +11,7 @@ import {
   read,
   shortTest,
 } from '../measures';
+import { syncAddress } from '../link';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeSymbols } from '../parts/rope-symbols';
@@ -71,6 +72,10 @@ export class RopeList {
     const sorted = MEASURE_BY_KEY.get(filters.sort);
     return [...(sorted ? [sorted] : []), ...rangeKeys(filters).map(measure)];
   });
+
+  constructor() {
+    syncAddress('list');
+  }
 
   /** The headline figures, plus any others that explain why the rope is here. */
   protected stats(rope: RopeResponse): Measure[] {

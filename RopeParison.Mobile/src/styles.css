@@ -141,6 +141,23 @@ button.link {
   display: inline-flex;
   align-items: center;
 }
+app-share-button {
+  position: relative;
+  margin-left: auto;
+  padding-right: 8px;
+}
+.top .copied:not(:empty) {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--page);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
 .brand {
   font-weight: 750;
   font-size: 1.15rem;

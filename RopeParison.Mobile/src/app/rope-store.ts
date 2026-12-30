@@ -1,6 +1,7 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { ApiError, RopeParisonV1Client } from '@api/client';
 import type { RopeResponse } from '@api/types';
+import { DEFAULT_VIEW, Page, View } from './link';
 import { MeasureKey } from './measures';
 import { Filters, NO_FILTERS, Range, parseIds, select, sheetFilterCount } from './selection';
 
@@ -45,8 +46,14 @@ export class RopeStore {
   readonly ropes = signal<readonly RopeResponse[]>([]);
   readonly filters = signal<Filters>(NO_FILTERS);
   readonly compareIds = signal<readonly number[]>(this.savedCompare());
-  readonly chartX = signal<MeasureKey>('diameterMm');
-  readonly chartY = signal<MeasureKey>('massPerMetreGrams');
+  readonly chartX = signal<MeasureKey>(DEFAULT_VIEW.x);
+  readonly chartY = signal<MeasureKey>(DEFAULT_VIEW.y);
+  /** Everything that a link to the list or chart carries. */
+  readonly view = computed<View>(() => ({
+    filters: this.filters(),
+    x: this.chartX(),
+    y: this.chartY(),
+  }));
 
   readonly byId = computed(() => new Map(this.ropes().map((rope) => [rope.id, rope])));
   readonly results = computed(() => select(this.ropes(), this.filters()));
@@ -89,6 +96,18 @@ export class RopeStore {
 
   setFilters(change: Partial<Filters>): void {
     this.filters.update((current) => ({ ...current, ...change }));
+  }
+
+  /** Opens a link. The list doesn't set the chart's axes, and the chart doesn't set the order. */
+  setView({ filters, x, y }: View, page: Page): void {
+    if (page === 'list') {
+      this.filters.set(filters);
+      return;
+    }
+    const { sort, descending } = this.filters();
+    this.filters.set({ ...filters, sort, descending });
+    this.chartX.set(x);
+    this.chartY.set(y);
   }
 
   setRange(key: MeasureKey, range: Range): void {
