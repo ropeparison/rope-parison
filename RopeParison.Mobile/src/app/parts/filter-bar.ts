@@ -136,6 +136,7 @@ export class FilterBar {
   protected readonly basics = [
     { key: 'name', label: 'Name' },
     { key: 'brand', label: 'Brand' },
+    { key: 'category', label: 'Category' },
   ];
   /** Kept until the sheet is next opened, so that emptying a range doesn't remove its fields. */
   private readonly extraRanges = signal<readonly MeasureKey[]>([]);

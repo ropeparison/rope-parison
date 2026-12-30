@@ -467,6 +467,170 @@ app-range-field {
 li.message {
   grid-column: 1 / -1;
 }
+.listhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .listhead {
+    padding: 10px 0 2px;
+  }
+  .listhead .summary {
+    padding: 0;
+  }
+}
+.listhead .summary {
+  margin-right: auto;
+}
+.layouts {
+  display: flex;
+}
+.layouts button:first-child {
+  border-radius: 10px 0 0 10px;
+}
+.layouts button + button {
+  margin-left: -1px;
+  border-radius: 0 10px 10px 0;
+}
+.layouts [aria-pressed='true'] {
+  position: relative;
+}
+
+/* The table can be wider than the rest of the page. It scrolls inside its box, which lets the
+   headings and names stay in view. */
+app-rope-table {
+  --wide: min(100vw - 48px, 1900px);
+  display: block;
+  width: max(100%, var(--wide));
+  margin-top: 8px;
+  margin-inline: min(0px, (100% - var(--wide)) / 2);
+}
+.tablebox {
+  width: fit-content;
+  max-width: 100%;
+  max-height: max(360px, 100dvh - 270px);
+  margin: 0 auto;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ropes {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+}
+.ropes th,
+.ropes td {
+  padding: 0 12px;
+  height: 44px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  text-align: left;
+  white-space: nowrap;
+}
+.ropes tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.ropes .number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ropes thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  vertical-align: bottom;
+}
+.ropes th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-right: 1px solid var(--line);
+}
+.ropes thead th:first-child {
+  z-index: 2;
+}
+.ropes thead button {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-width: 96px;
+  height: 100%;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  text-align: inherit;
+  line-height: 1.25;
+  white-space: normal;
+}
+.ropes thead button:focus-visible {
+  outline-offset: -3px;
+}
+.ropes thead .quiet {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.ropes thead i {
+  color: var(--accent);
+  font-size: 0.625rem;
+  font-style: normal;
+}
+.ropes [aria-sort] button {
+  color: var(--accent);
+}
+.ropes tbody th {
+  font-weight: 600;
+}
+.ropename {
+  display: flex;
+  align-items: center;
+  height: 43px;
+}
+/* A mouse needs less room than a finger, so more ropes fit. */
+@media (pointer: fine) {
+  .ropes th,
+  .ropes td {
+    height: 36px;
+  }
+  .ropename {
+    height: 35px;
+  }
+}
+.ropename label {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  margin-left: -12px;
+  cursor: pointer;
+}
+.ropename input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+.ropename a {
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ropes tbody tr:hover > *,
+.ropes .chosen > * {
+  background: var(--tint);
+}
+.sheet.columns {
+  max-width: 760px;
+}
+.sheet.columns fieldset {
+  break-inside: avoid;
+  margin-bottom: 12px;
+}
 .card {
   display: grid;
   grid-template-columns: 1fr auto;

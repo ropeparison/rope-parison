@@ -1,12 +1,30 @@
 import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 import { ApiError, RopeParisonV1Client } from '@api/client';
 import type { RopeResponse } from '@api/types';
+import { ColumnKey, COLUMNS, defaultColumns, neededColumns } from './columns';
 import { DEFAULT_VIEW, Page, View } from './link';
 import { MeasureKey } from './measures';
 import { Filters, NO_FILTERS, Range, parseIds, select, sheetFilterCount } from './selection';
 
 export const COMPARE_LIMIT = 4;
 const STORAGE_KEY = 'ropeparison.compare';
+const LAYOUT_KEY = 'ropeparison.layout';
+
+function saved(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function save(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    // Private browsing can refuse storage. The choice still lasts for this visit.
+  }
+}
 
 type RopeApi = Pick<
   RopeParisonV1Client,
@@ -45,18 +63,34 @@ export class RopeStore {
   readonly error = signal('');
   readonly ropes = signal<readonly RopeResponse[]>([]);
   readonly filters = signal<Filters>(NO_FILTERS);
-  readonly compareIds = signal<readonly number[]>(this.savedCompare());
+  readonly compareIds = signal<readonly number[]>(parseIds(saved(STORAGE_KEY), COMPARE_LIMIT));
   readonly chartX = signal<MeasureKey>(DEFAULT_VIEW.x);
   readonly chartY = signal<MeasureKey>(DEFAULT_VIEW.y);
+  /** Chosen table columns, or null for the usual ones. */
+  readonly columns = signal<readonly ColumnKey[] | null>(null);
+  /** Wide screens start with the table. Narrow ones always use cards. */
+  readonly layout = signal<'cards' | 'table'>(saved(LAYOUT_KEY) === 'cards' ? 'cards' : 'table');
+  /** Where the table was scrolled to, for coming back to it. */
+  tableScroll = { left: 0, top: 0 };
+
   /** Everything that a link to the list or chart carries. */
   readonly view = computed<View>(() => ({
     filters: this.filters(),
     x: this.chartX(),
     y: this.chartY(),
+    columns: this.columns(),
   }));
 
   readonly byId = computed(() => new Map(this.ropes().map((rope) => [rope.id, rope])));
   readonly results = computed(() => select(this.ropes(), this.filters()));
+  readonly shownColumns = computed(() => {
+    const filters = this.filters();
+    const shown = new Set([
+      ...(this.columns() ?? defaultColumns(this.ropes(), filters)),
+      ...neededColumns(filters),
+    ]);
+    return COLUMNS.filter((key) => shown.has(key));
+  });
   readonly sheetFilters = computed(() => sheetFilterCount(this.filters()));
   readonly filtered = computed(
     () =>
@@ -99,9 +133,10 @@ export class RopeStore {
   }
 
   /** Opens a link. The list doesn't set the chart's axes, and the chart doesn't set the order. */
-  setView({ filters, x, y }: View, page: Page): void {
+  setView({ filters, x, y, columns }: View, page: Page): void {
     if (page === 'list') {
       this.filters.set(filters);
+      this.columns.set(columns);
       return;
     }
     const { sort, descending } = this.filters();
@@ -123,24 +158,17 @@ export class RopeStore {
 
   setCompare(ids: readonly number[]): void {
     this.compareIds.set(ids.slice(0, COMPARE_LIMIT));
-    try {
-      localStorage.setItem(STORAGE_KEY, this.compareIds().join(','));
-    } catch {
-      // Private browsing can refuse storage. The choice still lasts for this visit.
-    }
+    save(STORAGE_KEY, this.compareIds().join(','));
+  }
+
+  setLayout(layout: 'cards' | 'table'): void {
+    this.layout.set(layout);
+    save(LAYOUT_KEY, layout);
   }
 
   toggleCompare(id: number): void {
     const ids = this.compareIds();
     if (ids.includes(id)) this.setCompare(ids.filter((other) => other !== id));
     else if (!this.compareFull()) this.setCompare([...ids, id]);
-  }
-
-  private savedCompare(): number[] {
-    try {
-      return parseIds(localStorage.getItem(STORAGE_KEY), COMPARE_LIMIT);
-    } catch {
-      return [];
-    }
   }
 }

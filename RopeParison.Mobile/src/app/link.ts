@@ -2,6 +2,7 @@ import { DestroyRef, Signal, effect, inject, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import type { ApiCategory } from '@api/types';
+import { COLUMNS, ColumnKey } from './columns';
 import { CATEGORIES, MEASURES, MeasureKey } from './measures';
 import { RopeStore } from './rope-store';
 import { Filters, NO_FILTERS, Range, parseIds } from './selection';
@@ -34,6 +35,7 @@ const NAMES: Record<MeasureKey, string> = {
   densityGramsPerMm3: 'density',
 };
 const KEYS = new Map(MEASURES.map(({ key }) => [NAMES[key], key]));
+const columnName = (key: string) => NAMES[key as MeasureKey] ?? key;
 const categoryName = (code: ApiCategory) => (code === 'halfTwin' ? 'half-twin' : code);
 
 /** What a link to the list or chart carries. */
@@ -41,18 +43,21 @@ export interface View {
   readonly filters: Filters;
   readonly x: MeasureKey;
   readonly y: MeasureKey;
+  /** Table columns, or null for the usual ones. */
+  readonly columns: readonly ColumnKey[] | null;
 }
 export const DEFAULT_VIEW: View = {
   filters: NO_FILTERS,
   x: 'diameterMm',
   y: 'massPerMetreGrams',
+  columns: null,
 };
 
 export type Page = 'list' | 'chart';
 type Params = Record<string, string>;
 
 /** The settings that differ from the defaults, in a fixed order. */
-export function toParams({ filters, x, y }: View, page: Page): Params {
+export function toParams({ filters, x, y, columns }: View, page: Page): Params {
   const params: Params = {};
   const search = filters.search.trim();
   if (search) params['q'] = search;
@@ -66,9 +71,11 @@ export function toParams({ filters, x, y }: View, page: Page): Params {
   if (page === 'chart') {
     if (x !== DEFAULT_VIEW.x) params['x'] = NAMES[x];
     if (y !== DEFAULT_VIEW.y) params['y'] = NAMES[y];
-  } else if (filters.sort !== NO_FILTERS.sort || filters.descending) {
-    const sort = NAMES[filters.sort as MeasureKey] ?? filters.sort;
-    params['sort'] = sort + (filters.descending ? '-desc' : '');
+  } else {
+    if (filters.sort !== NO_FILTERS.sort || filters.descending) {
+      params['sort'] = columnName(filters.sort) + (filters.descending ? '-desc' : '');
+    }
+    if (columns) params['columns'] = columns.map(columnName).join() || 'none';
   }
   return params;
 }
@@ -86,19 +93,21 @@ export function fromParams(
   page: Page,
   brandIds: ReadonlySet<number>,
 ): View {
-  const names = (get('category') ?? '').split(',');
+  const categories = (get('category') ?? '').split(',');
   const ranges: Partial<Record<MeasureKey, Range>> = {};
   for (const { key } of MEASURES) {
     const range = parseRange(get(NAMES[key]));
     if (range) ranges[key] = range;
   }
   const [, sort, descending] = /^(.*?)(-desc)?$/.exec((page === 'list' && get('sort')) || '') ?? [];
-  const sortKey = sort === 'name' || sort === 'brand' ? sort : KEYS.get(sort);
+  const sortKey = sort === 'name' ? sort : COLUMNS.find((key) => columnName(key) === sort);
+  const names = (page === 'list' && get('columns')?.split(',')) || [];
+  const columns = COLUMNS.filter((key) => names.includes(columnName(key)));
   return {
     filters: {
       search: (get('q') ?? '').slice(0, 100),
       categories: CATEGORIES.map((c) => c.code).filter((code) =>
-        names.includes(categoryName(code)),
+        categories.includes(categoryName(code)),
       ),
       brandIds: parseIds(get('brand'), 500).filter((id) => brandIds.has(id)),
       ranges,
@@ -107,6 +116,7 @@ export function fromParams(
     },
     x: (page === 'chart' && KEYS.get(get('x') ?? '')) || DEFAULT_VIEW.x,
     y: (page === 'chart' && KEYS.get(get('y') ?? '')) || DEFAULT_VIEW.y,
+    columns: columns.length || names[0] === 'none' ? columns : null,
   };
 }
 

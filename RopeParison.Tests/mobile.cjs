@@ -9,6 +9,9 @@ const issues = [];
 
 async function check(browser, name, options) {
     const context = await browser.newContext(options);
+    // The first part uses the cards, which every size has. The table is checked at the end.
+    const cardLayout = () => localStorage.getItem('ropeparison.layout') ?? localStorage.setItem('ropeparison.layout', 'cards');
+    await context.addInitScript(cardLayout);
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     page.on('pageerror', e => issues.push(name + ': ' + e.message));
@@ -233,14 +236,14 @@ async function check(browser, name, options) {
         for (const end = Date.now() + 8000; query() !== expected; await page.waitForTimeout(50))
             assert.ok(Date.now() < end, `${name}: expected ${expected}, found ${query()}`);
     }
-    async function openShared() {
+    async function openShared(layout = 'cards') {
         await page.evaluate(() => {
             window.shared = null;
             const keep = url => { window.shared = url; };
             Object.defineProperty(navigator, 'share', { configurable: true, value: async data => keep(data.url) });
             Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async url => keep(url) } });
         });
-        await page.getByRole('button', { name: 'Share' }).click();
+        await page.getByRole('button', { name: 'Share', exact: true }).click();
         const link = await page.waitForFunction(() => window.shared).then(h => h.jsonValue());
         assert.equal(link, page.url());
         if (name === 'desktop') {
@@ -248,6 +251,7 @@ async function check(browser, name, options) {
             await screen('shared');
         }
         const other = await browser.newContext(options);
+        if (layout === 'cards') await other.addInitScript(cardLayout);
         const visitor = await other.newPage();
         visitor.on('pageerror', e => issues.push(name + ' shared: ' + e.message));
         await visitor.goto(link);
@@ -293,6 +297,94 @@ async function check(browser, name, options) {
     await cards.first().waitFor();
     await address('?category=single&diameter=-9.5&sort=weight-desc');
     assert.deepEqual(await links(page), listed);
+
+    // Wide screens can show the list as a table, which is what a new visitor gets. Phones only have cards.
+    const layouts = page.getByRole('group', { name: 'Layout' });
+    if (name !== 'desktop') {
+        assert.equal(await layouts.count(), 0);
+        await page.evaluate(() => localStorage.setItem('ropeparison.layout', 'table'));
+        await page.goto(base + '/?columns=brand,area');
+        await until(cards, n => n === total, 'expected cards on a phone');
+        await page.evaluate(() => localStorage.setItem('ropeparison.layout', 'cards'));
+    } else {
+        await layouts.getByRole('button', { name: 'Table' }).click();
+        await page.getByRole('button', { name: 'Clear filters' }).click();
+        const rows = page.locator('.ropes tbody tr');
+        const heading = title => page.locator('.ropes thead th').filter({ hasText: title });
+        await until(rows, n => n === total, 'expected a row for every rope');
+        assert.ok(await heading('Impact force').count() === 3);
+        // Single ropes have one test each, so the other columns go.
+        await page.getByRole('button', { name: 'Single', exact: true }).click();
+        await until(rows, n => n === singles, 'expected single ropes');
+        await until(heading('Impact force'), n => n === 1, 'expected one impact force test');
+        const column = async title => {
+            const at = await heading(title).evaluate(e => e.cellIndex);
+            return rows.evaluateAll((all, i) => all.map(r => r.cells[i].innerText), at);
+        };
+        const isSorted = (values, sign) => {
+            const known = values.filter(v => v !== '–').map(Number);
+            assert.ok(known.length > 10 && known.every(Number.isFinite));
+            assert.ok(known.every((v, i) => !i || (v - known[i - 1]) * sign >= 0));
+            assert.ok(values.slice(known.length).every(v => v === '–'), 'unknown values should be last');
+        };
+        await heading('Impact force').getByRole('button').click();
+        await address('?category=single&sort=impact-80');
+        isSorted(await column('Impact force'), 1);
+        assert.equal(await heading('Impact force').getAttribute('aria-sort'), 'ascending');
+        await heading('Impact force').getByRole('button').click();
+        await address('?category=single&sort=impact-80-desc');
+        isSorted(await column('Impact force'), -1);
+        // Choose columns. The one used to sort can't be removed.
+        await page.getByRole('button', { name: 'Columns' }).click();
+        const picker = page.getByRole('dialog', { name: 'Columns' });
+        assert.ok(await picker.getByLabel('Impact force, 80 kg, one strand').isDisabled());
+        await picker.getByLabel('Static elongation, 80 kg, one strand').uncheck();
+        await picker.getByLabel('Cross-section').check();
+        await screen('columns');
+        await picker.getByRole('button', { name: 'Done' }).click();
+        await until(heading('Static elongation'), n => n === 0, 'expected the column to go');
+        await until(heading('Cross-section'), n => n === 1, 'expected the new column');
+        await page.waitForURL(url => /columns=brand,category,diameter,weight,impact-80,drops-80,dynamic-80,.*area$/.test(decodeURIComponent(url.search)));
+        // The names and headings stay in view while the numbers scroll.
+        const table = page.getByRole('region', { name: 'Ropes table' });
+        await page.setViewportSize({ width: 920, height: 700 });
+        await table.evaluate(e => e.scrollTo(300, 1200));
+        const edge = await table.boundingBox();
+        const name1 = await page.locator('.ropes thead th').first().boundingBox();
+        assert.ok(Math.abs(name1.x - edge.x) < 2 && Math.abs(name1.y - edge.y) < 2);
+        await screen('table');
+        // Back returns to the same place in the table.
+        const place = await table.evaluate(e => [e.scrollLeft, e.scrollTop]);
+        assert.ok(place[0] > 100 && place[1] > 1000);
+        const middle = await rows.evaluateAll((all, y) => all.findIndex(r => r.getBoundingClientRect().top > y), edge.y + 200);
+        await rows.nth(middle).getByRole('link').click();
+        await page.getByRole('link', { name: 'Suggest an edit' }).waitFor();
+        await page.goBack();
+        await rows.first().waitFor();
+        await page.waitForFunction(([x, y]) => {
+            const e = document.querySelector('.tablebox');
+            return Math.abs(e.scrollLeft - x) < 2 && Math.abs(e.scrollTop - y) < 2;
+        }, place);
+        await page.setViewportSize(options.viewport);
+        // The tick boxes share the comparison and its limit.
+        const free = page.locator('.ropes tbody input:not(:checked)');
+        const compared = page.locator('.tabs .count');
+        for (let count = Number(await compared.innerText()); count < 4; count++) {
+            await free.first().click();
+            await until(compared.filter({ hasText: String(count + 1) }), n => n === 1, 'expected another rope to compare');
+        }
+        assert.ok(await free.first().isDisabled());
+        const shown = await page.locator('.ropes tbody').innerText();
+        shared = await openShared('table');
+        await shared.visitor.locator('.ropes tbody tr').first().waitFor();
+        assert.equal(await shared.visitor.locator('.ropes tbody').innerText(), shown);
+        await shared.close();
+        // The layout is remembered.
+        await page.reload();
+        await rows.first().waitFor();
+        await layouts.getByRole('button', { name: 'Cards' }).click();
+        await until(cards, n => n === singles, 'expected cards again');
+    }
 
     // Each site links to the other. The chart has to return through a full page load.
     await page.getByRole('link', { name: 'Classic site' }).click();

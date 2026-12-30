@@ -29,6 +29,7 @@ describe('links', () => {
     },
     x: DEFAULT_VIEW.x,
     y: DEFAULT_VIEW.y,
+    columns: ['category', 'massPerMetreGrams'],
   };
 
   it('uses short names and leaves out the defaults', () => {
@@ -42,7 +43,10 @@ describe('links', () => {
       'impact-80': '-8.5',
       'sheath-thickness': '0.85-',
       sort: 'weight-desc',
+      columns: 'category,weight',
     });
+    // The chart has no columns or order.
+    expect(toParams(full, 'chart')['columns']).toBeUndefined();
   });
 
   it('reads back what it writes, for every measurement', () => {
@@ -52,6 +56,7 @@ describe('links', () => {
         filters: { ...NO_FILTERS, ranges: { [key]: { min: 1, max: null } } },
         x: key,
         y: key,
+        columns: null,
       };
       const query = new URLSearchParams(toParams(view, 'chart')).toString();
       expect(read(query, 'chart')).toEqual(view);
@@ -66,6 +71,9 @@ describe('links', () => {
       filters: { ...NO_FILTERS, categories: ['twin'], brandIds: [12] },
     });
     expect(read(query, 'chart').x).toBe(DEFAULT_VIEW.x);
+    expect(read('columns=colour').columns).toBeNull();
+    expect(read('columns=weight,colour,brand').columns).toEqual(['brand', 'massPerMetreGrams']);
+    expect(read('columns=none').columns).toEqual([]);
   });
 });
 

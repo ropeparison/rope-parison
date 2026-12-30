@@ -1,5 +1,13 @@
 import type { ApiCategory, RopeResponse } from '@api/types';
-import { MEASURE_BY_KEY, Measure, MeasureKey, measure, read, rounded } from './measures';
+import {
+  CATEGORIES,
+  MEASURE_BY_KEY,
+  Measure,
+  MeasureKey,
+  measure,
+  read,
+  rounded,
+} from './measures';
 
 /** Inclusive limits, in the unit shown. */
 export interface Range {
@@ -15,7 +23,7 @@ export interface Filters {
   readonly brandIds: readonly number[];
   /** Only measures with at least one limit. */
   readonly ranges: Readonly<Partial<Record<MeasureKey, Range>>>;
-  /** 'name', 'brand' or a measure key. */
+  /** 'name', 'brand', 'category' or a measure key. */
   readonly sort: string;
   readonly descending: boolean;
 }
@@ -32,6 +40,9 @@ export const NO_FILTERS: Filters = {
 const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
 export const rangeKeys = (f: Filters): MeasureKey[] => Object.keys(f.ranges) as MeasureKey[];
+
+/** Categories sort in the order of their buttons. */
+const rank = (rope: RopeResponse) => CATEGORIES.findIndex((c) => c.code === rope.values.category);
 
 /** An unknown value is never in range, because it can't be shown to meet the limit. */
 function within(rope: RopeResponse, m: Measure, { min, max }: Range): boolean {
@@ -72,6 +83,9 @@ export function select(ropes: readonly RopeResponse[], f: Filters): RopeResponse
     }
     if (f.sort === 'brand') {
       return a.brand.name.localeCompare(b.brand.name, 'en') * direction || byName(a, b);
+    }
+    if (f.sort === 'category') {
+      return (rank(a) - rank(b)) * direction || byName(a, b);
     }
     return byName(a, b) * direction;
   });
