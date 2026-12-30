@@ -24,6 +24,7 @@ import {
 } from '../measures';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
+import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeStore } from '../rope-store';
 import { niceScale } from '../scale';
 
@@ -33,7 +34,7 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
 
 @Component({
   selector: 'app-chart',
-  imports: [CompareToggle, FilterBar, RouterLink],
+  imports: [CompareToggle, FilterBar, RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Chart</h1>
@@ -125,7 +126,10 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
         <p class="axisname end">{{ axisLabel(x()) }}</p>
         <ul class="summary legend" aria-label="Colours">
           @for (category of shownCategories(); track category.code) {
-            <li><span [class]="'dot ' + category.code"></span> {{ category.label }}</li>
+            <li>
+              <span [class]="'dot ' + category.code"></span>
+              <app-rope-symbols [category]="category.code" /> {{ category.label }}
+            </li>
           }
           @if (comparedPoints().length) {
             <li><span class="dot chosen"></span> In your comparison</li>

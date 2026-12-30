@@ -2,18 +2,22 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { MEASURE_GROUPS, categoryLabel, format, read } from '../measures';
 import { CompareToggle } from '../parts/compare-toggle';
+import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeStore } from '../rope-store';
 
 @Component({
   selector: 'app-rope-detail',
-  imports: [CompareToggle, RouterLink],
+  imports: [CompareToggle, RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="back"><a routerLink="/">‹ All ropes</a></p>
     @if (rope(); as rope) {
       <div class="title">
         <div>
-          <p class="quiet">{{ rope.brand.name }} · {{ category(rope.values.category) }}</p>
+          <p class="quiet">
+            {{ rope.brand.name }} · <app-rope-symbols [category]="rope.values.category" />
+            {{ category(rope.values.category) }}
+          </p>
           <h1>{{ rope.values.name }}</h1>
         </div>
         <app-compare-toggle [rope]="rope" />

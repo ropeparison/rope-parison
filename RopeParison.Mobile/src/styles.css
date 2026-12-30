@@ -240,7 +240,97 @@ main > :not(router-outlet) {
 }
 .chip {
   flex: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
   border-radius: 22px;
+}
+/* The names don't fit in one row on a phone. They stay for screen readers, and on every card. */
+@media (max-width: 699px) {
+  .chips {
+    gap: 6px;
+  }
+  .chip {
+    padding: 0 9px;
+  }
+  .chip .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The marks from rope ends, in the same colours as the chart. */
+app-rope-symbols {
+  display: inline-flex;
+  gap: 2px;
+  vertical-align: -0.25em;
+}
+app-rope-symbols svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+app-rope-symbols .bold {
+  stroke-width: 2.4;
+}
+app-rope-symbols .single {
+  color: var(--single);
+}
+app-rope-symbols .half {
+  color: var(--half);
+}
+app-rope-symbols .twin {
+  color: var(--twin);
+}
+app-rope-symbols .triple {
+  color: var(--triple);
+}
+.chip app-rope-symbols svg {
+  width: 20px;
+  height: 20px;
+  color: inherit;
+}
+@media (max-width: 359px) {
+  .chips {
+    gap: 4px;
+  }
+  .chip {
+    padding: 0 7px;
+  }
+  .chip app-rope-symbols svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+.legend app-rope-symbols {
+  margin-left: 4px;
+}
+.title app-rope-symbols {
+  vertical-align: -0.4em;
+}
+.title app-rope-symbols svg {
+  width: 22px;
+  height: 22px;
+}
+.compare app-rope-symbols {
+  display: flex;
+  gap: 1px;
+}
+.compare.many app-rope-symbols svg {
+  width: 16px;
+  height: 16px;
 }
 
 .sheet {
