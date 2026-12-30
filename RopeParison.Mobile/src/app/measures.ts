@@ -153,6 +153,8 @@ export function orderLabels(sort: string): readonly [string, string] {
     case 'name':
     case 'brand':
       return ['A to Z', 'Z to A'];
+    case 'category':
+      return ['Single first', 'Triple first'];
     case 'diameterMm':
       return ['Thinnest first', 'Thickest first'];
     case 'massPerMetreGrams':

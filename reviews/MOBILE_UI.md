@@ -51,9 +51,21 @@ Added on 30 December 2026. Before this, only comparisons and rope pages could be
 - The names match the classic site's links and are listed in `link.ts`. Saved links depend on them, so add names but don't change them. The new site's links have no `v`, because `/?v=1` goes to the classic site.
 - Anything unrecognised in a link is ignored. Unlike the classic site, there is no notice.
 - **Share** in the header opens the share menu on phones and tablets, and copies the address on computers. It works on every page.
-- Changes replace the current address instead of adding to the browser's history, so Back leaves the page rather than undoing one filter at a time. The address is written at most about three times a second, because Safari refuses more than 100 changes in 30 seconds.
+- Changes replace the current address instead of adding to the browser's history, so Back leaves the page rather than undoing one filter at a time. The address is written at most about three times a second, because Safari refuses more than 100 changes in 30 seconds. It waits while another page is opening, because writing then would cancel it.
 - An address with settings replaces the visitor's own. An address without any keeps them, so "All ropes" returns to the filtered list.
 - A list or chart link doesn't include the ropes being compared. Those have their own link.
+
+## Table for wide screens
+
+Added on 30 December 2026, because the classic table was the main reason to go back to the classic site on a computer.
+
+- From 900 pixels wide, the list is a table with one row for each rope. Buttons switch between table and cards, and the browser remembers the choice. Narrower screens always use cards.
+- **Columns:** at first, every recorded figure that ropes in the chosen categories have. For single ropes that is 11 columns, which fit in 1280 pixels. "Columns" changes them and adds the calculated figures. A column used to sort or filter always shows.
+- **Order:** choosing a heading sorts by it, and choosing it again reverses. Unknown values stay last. The classic table can sort by several columns, but this one can't.
+- **Links** carry chosen columns, such as `columns=brand,weight`. The names match the classic site's.
+- **Scrolling:** the table scrolls inside its own box, so the headings and rope names stay in view. Back returns to the same place.
+- The tick boxes choose ropes to compare, with the usual limit of four.
+- Each column uses the same number of decimals throughout, so 9 mm is shown as 9.0.
 
 ## Rope end marks
 
@@ -91,6 +103,8 @@ The rope end marks add one Angular test (23 in total). `mobile.cjs` also checks 
 With the filters, chart colours, classic chart changes and rope end marks combined, all 366 .NET tests passed with SQL enabled, along with the 23 Angular tests, `mobile.cjs` at all three sizes and `comparisons.cjs`. `mobile.cjs` now also checks that the marks use the chart's colours.
 
 Shareable links add five Angular tests (28 in total). `mobile.cjs` also shares a list and a chart at each size, opens each link as a new visitor, and checks that the same ropes appear in the same order. The share menu and clipboard are replaced with stand-ins there. It passed at all three sizes. No C# code changed, so the .NET tests were not run again.
+
+The table adds four Angular tests, and the rope opening fix adds one (33 in total). `mobile.cjs` now also sorts the table, chooses columns, scrolls, uses Back, ticks ropes and shares a link at 1280 × 800, and checks that phones keep the cards. It passed three times in a row at all three sizes. A separate Edge check with slowed page code opened a rope straight after a search: 0 of 6 times before the fix and 6 of 6 after. No C# code changed, so the .NET tests were not run again.
 
 ## Open points
 

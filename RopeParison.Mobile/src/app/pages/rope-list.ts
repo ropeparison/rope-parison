@@ -1,5 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import type { RopeResponse } from '@api/types';
 import {
   MEASURE_BY_KEY,
@@ -12,52 +19,84 @@ import {
   shortTest,
 } from '../measures';
 import { syncAddress } from '../link';
+import { ColumnPicker } from '../parts/column-picker';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeSymbols } from '../parts/rope-symbols';
+import { RopeTable } from '../parts/rope-table';
 import { RopeStore } from '../rope-store';
 import { rangeKeys } from '../selection';
 
+/** Room for the names and several figures. Set in rope-list.ts only, so the two can't disagree. */
+const WIDE = '(min-width: 900px)';
+
 @Component({
   selector: 'app-rope-list',
-  imports: [CompareToggle, FilterBar, RopeSymbols, RouterLink],
+  imports: [ColumnPicker, CompareToggle, FilterBar, RopeSymbols, RopeTable, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Ropes</h1>
     <app-filter-bar class="filterbar" />
-    <p class="summary" role="status">
-      {{ store.results().length }} {{ store.results().length === 1 ? 'rope' : 'ropes' }}
-      @if (store.filtered()) {
-        <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
+    <div class="listhead">
+      <p class="summary" role="status">
+        {{ store.results().length }} {{ store.results().length === 1 ? 'rope' : 'ropes' }}
+        @if (store.filtered()) {
+          <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
+        }
+      </p>
+      @if (wide()) {
+        @if (store.layout() === 'table') {
+          <app-column-picker />
+        }
+        <div class="layouts" role="group" aria-label="Layout">
+          <button
+            type="button"
+            [attr.aria-pressed]="store.layout() === 'table'"
+            (click)="store.setLayout('table')"
+          >
+            Table
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="store.layout() === 'cards'"
+            (click)="store.setLayout('cards')"
+          >
+            Cards
+          </button>
+        </div>
       }
-    </p>
-    <ul class="cards">
-      @for (rope of store.results(); track rope.id) {
-        <li class="card">
-          <a [routerLink]="['/rope', rope.id]">
-            <span class="quiet"
-              >{{ rope.brand.name }} · <app-rope-symbols [category]="rope.values.category" />
-              {{ category(rope.values.category) }}</span
-            >
-            <strong>{{ rope.values.name }}</strong>
-          </a>
-          <dl class="stats">
-            @for (m of stats(rope); track m.key) {
-              <div>
-                <dt>{{ m.label }}</dt>
-                <dd>{{ show(rope, m) }}</dd>
-                @if (m.test) {
-                  <dd class="test">{{ testNote(m) }}</dd>
-                }
-              </div>
-            }
-          </dl>
-          <app-compare-toggle [rope]="rope" />
-        </li>
-      } @empty {
-        <li class="message">No ropes match. Try removing a filter.</li>
-      }
-    </ul>
+    </div>
+    @if (wide() && store.layout() === 'table') {
+      <app-rope-table [restore]="back" />
+    } @else {
+      <ul class="cards">
+        @for (rope of store.results(); track rope.id) {
+          <li class="card">
+            <a [routerLink]="['/rope', rope.id]">
+              <span class="quiet"
+                >{{ rope.brand.name }} · <app-rope-symbols [category]="rope.values.category" />
+                {{ category(rope.values.category) }}</span
+              >
+              <strong>{{ rope.values.name }}</strong>
+            </a>
+            <dl class="stats">
+              @for (m of stats(rope); track m.key) {
+                <div>
+                  <dt>{{ m.label }}</dt>
+                  <dd>{{ show(rope, m) }}</dd>
+                  @if (m.test) {
+                    <dd class="test">{{ testNote(m) }}</dd>
+                  }
+                </div>
+              }
+            </dl>
+            <app-compare-toggle [rope]="rope" />
+          </li>
+        } @empty {
+          <li class="message">No ropes match. Try removing a filter.</li>
+        }
+      </ul>
+    }
     <p class="summary">Missing a rope? <a routerLink="/add">Add it</a>.</p>
     <p class="summary"><a href="/about">About RopeParison</a></p>
   `,
@@ -73,8 +112,19 @@ export class RopeList {
     return [...(sorted ? [sorted] : []), ...rangeKeys(filters).map(measure)];
   });
 
+  protected readonly wide = signal(false);
+  /** The router restores the page's own scrolling on Back, but not scrolling inside the table. */
+  protected readonly back = inject(Router).currentNavigation()?.trigger === 'popstate';
+
   constructor() {
     syncAddress('list');
+    const query = globalThis.matchMedia?.(WIDE);
+    if (query) {
+      const update = () => this.wide.set(query.matches);
+      update();
+      query.addEventListener('change', update);
+      inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
+    }
   }
 
   /** The headline figures, plus any others that explain why the rope is here. */
