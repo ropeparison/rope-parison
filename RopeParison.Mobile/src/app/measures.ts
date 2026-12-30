@@ -116,6 +116,29 @@ export function format(m: Measure, value: number | null): string {
   return m.unit === '%' ? `${text}%` : m.unit ? `${text} ${m.unit}` : text;
 }
 
+const STEPS: Partial<Record<MeasureKey, number>> = {
+  massPerMetreGrams: 1,
+  dynamicElongation55kgOneStrandPercentage: 0.5,
+  dynamicElongation80kgOneStrandPercentage: 0.5,
+  dynamicElongation80kgTwoStrandPercentage: 0.5,
+  staticElongation80kgOneStrandPercentage: 0.5,
+  staticElongation80kgTwoStrandPercentage: 0.5,
+  radialSheathThicknessMm: 0.05,
+  areaMm2: 1,
+  sheathAreaMm2: 1,
+  coreAreaMm2: 1,
+};
+
+/** How far one press of an arrow moves a limit. The rest move by the last digit shown. */
+export const stepOf = (m: Measure): number => STEPS[m.key] ?? 10 ** -m.decimals;
+
+/** The next multiple of the step above or below a value, never below zero. */
+export function stepFrom(m: Measure, value: number, up: boolean): number {
+  const steps = value / stepOf(m);
+  const next = up ? Math.floor(steps + 1e-6) + 1 : Math.ceil(steps - 1e-6) - 1;
+  return Number((Math.max(0, next) * stepOf(m)).toFixed(m.decimals));
+}
+
 /** The number people see, for matching a typed limit against a calculated value. */
 export const rounded = (m: Measure, value: number): number =>
   Number(value.toLocaleString('en-GB', { maximumFractionDigits: m.decimals, useGrouping: false }));

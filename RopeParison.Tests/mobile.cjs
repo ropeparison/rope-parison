@@ -55,6 +55,26 @@ async function check(browser, name, options) {
     // Correct a limit one key at a time, because rewriting the field would move the cursor.
     const range = legend => sheet.getByRole('group', { name: legend });
     const limit = range(/^Diameter/).getByLabel('To', { exact: true });
+    // The arrows start from the number shown in an empty box, by keyboard and by mouse.
+    for (const [label, key, sign] of [['From', 'ArrowUp', 1], ['To', 'ArrowDown', -1], ['From', 'ArrowDown', -1], ['To', 'ArrowUp', 1]]) {
+        const box = range(/^Diameter/).getByLabel(label, { exact: true });
+        const shown = Number(await box.getAttribute('placeholder'));
+        await box.focus();
+        for (const presses of [1, 2]) {
+            await page.keyboard.press(key);
+            assert.equal(await box.inputValue(), String(Number((shown + sign * presses * 0.1).toFixed(1))));
+            await page.waitForTimeout(60);
+        }
+        await box.fill('');
+        await page.waitForTimeout(60);
+        if (name === 'desktop') {
+            const { x, y, width, height } = await box.boundingBox();
+            await page.mouse.click(x + width - 21, y + height / 2 + (sign > 0 ? -5 : 5));
+            assert.equal(await box.inputValue(), String(Number((shown + sign * 0.1).toFixed(1))));
+            await box.fill('');
+            await page.waitForTimeout(60);
+        }
+    }
     await limit.click();
     await page.keyboard.type('9.7', { delay: 60 });
     await page.keyboard.press('Backspace', { delay: 60 });

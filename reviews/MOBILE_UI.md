@@ -37,7 +37,7 @@ Added on 30 December 2026, after feedback that the chart's filters only covered 
 - **Tests stay separate.** Impact force, drops and elongation have one range for each test weight and number of strands, because their results can't be compared.
 - **Ropes without the figure are hidden** once a range is set, because they can't be shown to meet it. The panel says how many ropes have the figure.
 - A range still applies after the chart's axes change. The count on the Filters button shows it, and the panel lists it.
-- Calculated values match as they are shown, so 0.884 mm matches limits of 0.88. Empty boxes show the lowest and highest recorded values.
+- Calculated values match as they are shown, so 0.884 mm matches limits of 0.88. Empty boxes show the lowest and highest recorded values, and the arrows step from those instead of from zero. Each measurement has its own step, such as 0.1 mm for diameter and 1 g/m for weight.
 - List cards also show each measurement that has a range.
 - Correcting a decimal used to move the cursor, so changing 9.5 to 9.7 could give 79. The boxes are no longer rewritten during typing.
 
@@ -62,7 +62,7 @@ These are the checks from the first version. It has been live since 30 December 
 
 The forms add four Angular tests (18 in total) and four hosting cases. `mobile.cjs` now also opens both forms at each size, sends an unchanged edit and checks the category rules. A separate Edge check sent a real edit and a new rope to [a throwaway database](ROPE_HISTORY.md), and confirmed that a duplicate name is refused with the form kept.
 
-The measurement ranges add three Angular tests (21 in total). `mobile.cjs` also adds, empties and clears ranges on the list and chart, and corrects a decimal key by key. It passed at all three sizes. The test server had no Syncfusion key, so that run used a temporary copy of the script that removed the licence banner covering the classic site's menu. No C# code changed, so the .NET tests were not run again.
+The measurement ranges add four Angular tests (22 in total). `mobile.cjs` also adds, empties and clears ranges on the list and chart, uses the arrows by keyboard and mouse, and corrects a decimal key by key. It passed at all three sizes. The test server had no Syncfusion key, so that run used a temporary copy of the script that removed the licence banner covering the classic site's menu. No C# code changed, so the .NET tests were not run again.
 
 ## Open points
 

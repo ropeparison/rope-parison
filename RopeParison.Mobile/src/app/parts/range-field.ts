@@ -8,7 +8,7 @@ import {
   input,
   viewChild,
 } from '@angular/core';
-import { MeasureKey, axisLabel, measure, read } from '../measures';
+import { MeasureKey, axisLabel, measure, read, stepFrom, stepOf } from '../measures';
 import { RopeStore } from '../rope-store';
 import { ANY } from '../selection';
 
@@ -28,9 +28,9 @@ const parse = (field: HTMLInputElement) =>
           type="number"
           inputmode="decimal"
           min="0"
-          step="any"
+          [step]="step()"
           [placeholder]="known().low"
-          (input)="change()"
+          (input)="change($event)"
         />
       </label>
       <label>
@@ -40,9 +40,9 @@ const parse = (field: HTMLInputElement) =>
           type="number"
           inputmode="decimal"
           min="0"
-          step="any"
+          [step]="step()"
           [placeholder]="known().high"
-          (input)="change()"
+          (input)="change($event)"
         />
       </label>
       @if (known().count < store.ropes().length) {
@@ -58,6 +58,7 @@ export class RangeField {
   readonly key = input.required<MeasureKey>();
   protected readonly store = inject(RopeStore);
   protected readonly label = computed(() => axisLabel(measure(this.key())));
+  protected readonly step = computed(() => stepOf(measure(this.key())));
   protected readonly known = computed(() => {
     const m = measure(this.key());
     const values = this.store
@@ -88,10 +89,28 @@ export class RangeField {
     });
   }
 
-  protected change(): void {
+  protected change(event: Event): void {
+    this.startFromShown(event);
     this.store.setRange(this.key(), {
       min: parse(this.from().nativeElement),
       max: parse(this.to().nativeElement),
     });
+  }
+
+  /**
+   * Browsers step an empty field from zero. Step from the limit shown in it instead. There is no
+   * event for a press of the arrows, but only typing sets these input types, and a first step from
+   * zero can only give zero or one step.
+   */
+  private startFromShown(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const { min, max } = this.store.filters().ranges[this.key()] ?? ANY;
+    const wasEmpty = (field === this.from().nativeElement ? min : max) === null;
+    const type = (event as InputEvent).inputType;
+    const typed = !!type && type !== 'insertReplacementText';
+    const value = field.valueAsNumber;
+    if (!wasEmpty || typed || !field.placeholder || (value !== 0 && value !== this.step())) return;
+    const next = stepFrom(measure(this.key()), Number(field.placeholder), value !== 0);
+    field.value = String(next);
   }
 }
