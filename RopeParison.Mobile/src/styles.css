@@ -434,7 +434,6 @@ app-range-field {
 /* A limit that has been set looks chosen, like a category button. The rest only suggest a number. */
 .range input::placeholder {
   color: light-dark(#6b7783, #8b97a4);
-  font-style: italic;
   opacity: 1;
 }
 .range input:not(:placeholder-shown) {
