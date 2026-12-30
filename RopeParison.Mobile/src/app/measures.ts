@@ -178,6 +178,12 @@ export const CATEGORIES: readonly { code: ApiCategory; label: string }[] = [
 export const categoryLabel = (code: ApiCategory): string =>
   CATEGORIES.find((c) => c.code === code)?.label ?? code;
 
+/** What a rope is certified for. Half and twin covers two uses, and triple all three. */
+export function certifiedUses(code: ApiCategory): readonly ('single' | 'half' | 'twin')[] {
+  if (code === 'triple') return ['single', 'half', 'twin'];
+  return code === 'halfTwin' ? ['half', 'twin'] : [code];
+}
+
 /** The impact and drop tests that best represent each category. */
 export function headline(code: ApiCategory): { impact: Measure; drops: Measure } {
   switch (code) {

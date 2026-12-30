@@ -13,12 +13,13 @@ import {
 } from '../measures';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
+import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeStore } from '../rope-store';
 import { rangeKeys } from '../selection';
 
 @Component({
   selector: 'app-rope-list',
-  imports: [CompareToggle, FilterBar, RouterLink],
+  imports: [CompareToggle, FilterBar, RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Ropes</h1>
@@ -34,7 +35,7 @@ import { rangeKeys } from '../selection';
         <li class="card">
           <a [routerLink]="['/rope', rope.id]">
             <span class="quiet"
-              >{{ rope.brand.name }} · <span [class]="'dot ' + rope.values.category"></span>
+              >{{ rope.brand.name }} · <app-rope-symbols [category]="rope.values.category" />
               {{ category(rope.values.category) }}</span
             >
             <strong>{{ rope.values.name }}</strong>

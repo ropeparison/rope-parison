@@ -13,10 +13,11 @@ import { CATEGORIES, MEASURE_GROUPS, MeasureKey, fullLabel, orderLabels } from '
 import { RopeStore } from '../rope-store';
 import { rangeKeys } from '../selection';
 import { RangeField } from './range-field';
+import { RopeSymbols } from './rope-symbols';
 
 @Component({
   selector: 'app-filter-bar',
-  imports: [RangeField],
+  imports: [RangeField, RopeSymbols],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="searchrow">
@@ -43,7 +44,8 @@ import { RangeField } from './range-field';
           [attr.aria-pressed]="store.filters().categories.includes(category.code)"
           (click)="toggleCategory(category.code)"
         >
-          {{ category.label }}
+          <app-rope-symbols [category]="category.code" />
+          <span class="name">{{ category.label }}</span>
         </button>
       }
     </div>

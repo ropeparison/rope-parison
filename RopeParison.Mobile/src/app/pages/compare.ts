@@ -9,12 +9,13 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MEASURE_GROUPS, categoryLabel, format, read } from '../measures';
+import { RopeSymbols } from '../parts/rope-symbols';
 import { COMPARE_LIMIT, RopeStore } from '../rope-store';
 import { parseIds } from '../selection';
 
 @Component({
   selector: 'app-compare',
-  imports: [RouterLink],
+  imports: [RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>Compare</h1>
@@ -43,6 +44,7 @@ import { parseIds } from '../selection';
           <tr>
             @for (rope of ropes(); track rope.id) {
               <td class="actions">
+                <app-rope-symbols [category]="rope.values.category" />
                 <span class="quiet">{{ category(rope.values.category) }}</span>
                 <button
                   type="button"

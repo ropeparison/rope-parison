@@ -1,10 +1,25 @@
 import type { RopeResponse } from '@api/types';
-import { MEASURES, format, measure, orderLabels, read, shortTest, stepFrom } from './measures';
+import {
+  MEASURES,
+  certifiedUses,
+  format,
+  measure,
+  orderLabels,
+  read,
+  shortTest,
+  stepFrom,
+} from './measures';
 import { Filters, NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
 import { niceScale } from './scale';
 import { rope } from './testing';
 
 const names = (ropes: RopeResponse[]) => ropes.map((r) => r.values.name);
+
+it('shows a rope end mark for each certified use', () => {
+  expect(certifiedUses('single')).toEqual(['single']);
+  expect(certifiedUses('halfTwin')).toEqual(['half', 'twin']);
+  expect(certifiedUses('triple')).toEqual(['single', 'half', 'twin']);
+});
 
 describe('select', () => {
   const ropes = [

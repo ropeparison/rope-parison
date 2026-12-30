@@ -41,6 +41,23 @@ async function check(browser, name, options) {
     assert.ok(total > 100);
     if (name === 'phone') assert.ok((await cards.first().boundingBox()).height < 145, 'test notes should fit on one line');
     await screen('list');
+    // Each category shows the rope end marks for its certified uses. On a phone the buttons show only
+    // those, fit in one row, and keep their names for screen readers.
+    const categories = page.getByRole('group', { name: 'Rope category' });
+    for (const [label, uses] of [['Single', ['single']], ['Half', ['half']], ['Twin', ['twin']],
+        ['Half and twin', ['half', 'twin']], ['Triple', ['single', 'half', 'twin']]]) {
+        const chip = categories.getByRole('button', { name: label, exact: true });
+        assert.deepEqual(await chip.locator('svg').evaluateAll(all => all.map(e => e.dataset.use)), uses);
+        assert.equal((await chip.locator('.name').boundingBox()).width > 1, name === 'desktop');
+        await chip.click();
+        await until(cards, n => n > 0 && n < total, 'expected one category');
+        const card = cards.first().getByRole('link');
+        assert.ok((await card.innerText()).includes(label));
+        assert.equal(await card.locator('svg').count(), uses.length);
+        await chip.click();
+        await until(cards, n => n === total, 'expected every rope');
+    }
+    assert.ok(await categories.evaluate(e => e.scrollWidth <= e.clientWidth), name + ': category buttons need scrolling');
     const search = page.getByRole('searchbox');
     await search.fill('core protect');
     await until(cards, n => n > 0 && n < 10, 'expected a few matches');

@@ -41,6 +41,15 @@ Added on 30 December 2026, after feedback that the chart's filters only covered 
 - List cards also show each measurement that has a range.
 - Correcting a decimal used to move the cursor, so changing 9.5 to 9.7 could give 79. The boxes are no longer rewritten during typing.
 
+## Rope end marks
+
+Added on 30 December 2026. The site shows the marks printed on certified ropes: a circled 1 for single, a circled ½ for half and two linked rings in a circle for twin. A half and twin rope shows two marks and a triple rope shows all three.
+
+- **Where:** list cards, the rope page, the comparison, the chart legend and the category buttons. Below 700 pixels the buttons show only the marks, so all five fit in one row. Their names stay for screen readers, and every card shows the name beside its marks.
+- **Colour:** they match the chart, so half and twin is magenta and gold like its split dot, and all three triple marks are green like its triangle. In buttons they follow the text colour. The chart itself is unchanged. On list cards they replace the small chart mark.
+- **Source:** the designs follow [Edelrid's summary of EN 892](https://avs.edelrid.com/images/attribut/EN_892.pdf), which lists them as required markings. The full standard is sold, so it was not checked. The shapes in `rope-symbols.ts` were drawn for this site.
+- **Permission:** [UIAA 101](https://www.theuiaa.org/documents/safety-standards/UIAA_101-DynamicRopes-2025.pdf) reserves the UIAA name mark and mountain logo for approved equipment. It sets no rule for these three marks. Don't add the UIAA logo or the CE mark.
+
 ## Decisions
 
 - **Hosting:** the build is static files in `wwwroot/app`, so it deploys inside the existing app. It needs no Azure resource, setting, database change or cross-origin rule.
@@ -63,6 +72,8 @@ These are the checks from the first version. It has been live since 30 December 
 The forms add four Angular tests (18 in total) and four hosting cases. `mobile.cjs` now also opens both forms at each size, sends an unchanged edit and checks the category rules. A separate Edge check sent a real edit and a new rope to [a throwaway database](ROPE_HISTORY.md), and confirmed that a duplicate name is refused with the form kept.
 
 The measurement ranges add four Angular tests (22 in total). `mobile.cjs` also adds, empties and clears ranges on the list and chart, uses the arrows by keyboard and mouse, and corrects a decimal key by key. It passed at all three sizes. The test server had no Syncfusion key, so that run used a temporary copy of the script that removed the licence banner covering the classic site's menu. No C# code changed, so the .NET tests were not run again.
+
+The rope end marks add one Angular test (23 in total). `mobile.cjs` also checks the marks for each category, that the buttons keep their names, and that they fit without scrolling. It passed at all three sizes. No C# code or classic page changed, so the .NET tests and `comparisons.cjs` were not run again.
 
 ## Open points
 
