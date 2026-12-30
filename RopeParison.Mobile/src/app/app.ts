@@ -9,25 +9,8 @@ import { RopeStore } from './rope-store';
   template: `
     <header class="top">
       <a class="brand" routerLink="/">RopeParison</a>
-      <a class="quiet" href="/">Full site</a>
+      <a class="quiet" href="/ropes">Classic site</a>
     </header>
-    <main>
-      @switch (store.status()) {
-        @case ('ready') {
-          <router-outlet />
-        }
-        @case ('failed') {
-          <section class="message" role="alert">
-            <h1>Ropes didn’t load</h1>
-            <p>{{ store.error() }}</p>
-            <button class="primary" type="button" (click)="store.load()">Try again</button>
-          </section>
-        }
-        @default {
-          <p class="message" role="status">Loading ropes…</p>
-        }
-      }
-    </main>
     <nav class="tabs" aria-label="Main">
       <a
         routerLink="/"
@@ -67,6 +50,23 @@ import { RopeStore } from './rope-store';
         Chart
       </a>
     </nav>
+    <main>
+      @switch (store.status()) {
+        @case ('ready') {
+          <router-outlet />
+        }
+        @case ('failed') {
+          <section class="message" role="alert">
+            <h1>Ropes didn’t load</h1>
+            <p>{{ store.error() }}</p>
+            <button class="primary" type="button" (click)="store.load()">Try again</button>
+          </section>
+        }
+        @default {
+          <p class="message" role="status">Loading ropes…</p>
+        }
+      }
+    </main>
   `,
 })
 export class App {

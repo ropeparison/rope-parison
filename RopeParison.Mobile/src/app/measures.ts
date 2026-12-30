@@ -116,6 +116,25 @@ export function format(m: Measure, value: number | null): string {
   return m.unit === '%' ? `${text}%` : m.unit ? `${text} ${m.unit}` : text;
 }
 
+/** Fits on one line in a list card. */
+export const shortTest = (m: Measure): string =>
+  (m.test ?? '').replace('one strand', '1 strand').replace('two strands', '2 strands');
+
+/** Names for ascending and descending order. */
+export function orderLabels(sort: string): readonly [string, string] {
+  switch (sort) {
+    case 'name':
+    case 'brand':
+      return ['A to Z', 'Z to A'];
+    case 'diameterMm':
+      return ['Thinnest first', 'Thickest first'];
+    case 'massPerMetreGrams':
+      return ['Lightest first', 'Heaviest first'];
+    default:
+      return ['Lowest first', 'Highest first'];
+  }
+}
+
 export const fullLabel = (m: Measure): string => (m.test ? `${m.label}, ${m.test}` : m.label);
 
 export const CATEGORIES: readonly { code: ApiCategory; label: string }[] = [

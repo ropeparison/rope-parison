@@ -28,9 +28,10 @@
             "styles": [
               "src/styles.css"
             ],
-            "baseHref": "/m/",
+            "baseHref": "/",
+            "deployUrl": "/app/",
             "outputPath": {
-              "base": "../RopeParison/wwwroot/m",
+              "base": "../RopeParison/wwwroot/app",
               "browser": ""
             }
           },

@@ -1,5 +1,5 @@
 import type { RopeResponse } from '@api/types';
-import { MEASURES, format, measure, read } from './measures';
+import { MEASURES, format, measure, orderLabels, read, shortTest } from './measures';
 import { NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
 import { niceScale } from './scale';
 import { rope } from './testing';
@@ -62,6 +62,13 @@ describe('measures', () => {
     expect(new Set(MEASURES.map((m) => m.key)).size).toBe(MEASURES.length);
     expect(format(measure('sheathPercentage'), null)).toBe('–');
     expect(format(measure('sheathPercentage'), 0)).toBe('0%');
+  });
+
+  it('names the order for each kind of sort and shortens test notes', () => {
+    expect(orderLabels('massPerMetreGrams')).toEqual(['Lightest first', 'Heaviest first']);
+    expect(orderLabels('brand')[1]).toBe('Z to A');
+    expect(shortTest(measure('impactForce80kgTwoStrandKn'))).toBe('80 kg, 2 strands');
+    expect(shortTest(measure('diameterMm'))).toBe('');
   });
 
   it('converts density to g/cm³', () => {

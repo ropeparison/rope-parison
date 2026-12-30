@@ -48,69 +48,75 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
         {{ hidden }} without both values {{ hidden === 1 ? 'is' : 'are' }} left out.
       }
     </p>
-    <p class="axisname">{{ axisLabel(y()) }}</p>
-    <div class="plot" #plot>
-      <svg
-        role="img"
-        [attr.aria-label]="label(y()) + ' against ' + label(x()) + '. The values are listed below.'"
-        [attr.width]="width()"
-        [attr.height]="height()"
-        (click)="pick($event)"
-        (pointermove)="hover($event)"
-      >
-        @for (tick of yTicks(); track tick.value) {
-          <line
-            class="grid"
-            [attr.x1]="pad.left"
-            [attr.x2]="width() - pad.right"
-            [attr.y1]="tick.at"
-            [attr.y2]="tick.at"
-          />
-          <text [attr.x]="pad.left - 6" [attr.y]="tick.at + 4" text-anchor="end">
-            {{ tick.value }}
-          </text>
+    <div class="chartarea">
+      <div>
+        <p class="axisname">{{ axisLabel(y()) }}</p>
+        <div class="plot" #plot>
+          <svg
+            role="img"
+            [attr.aria-label]="
+              label(y()) + ' against ' + label(x()) + '. The values are listed below.'
+            "
+            [attr.width]="width()"
+            [attr.height]="height()"
+            (click)="pick($event)"
+            (pointermove)="hover($event)"
+          >
+            @for (tick of yTicks(); track tick.value) {
+              <line
+                class="grid"
+                [attr.x1]="pad.left"
+                [attr.x2]="width() - pad.right"
+                [attr.y1]="tick.at"
+                [attr.y2]="tick.at"
+              />
+              <text [attr.x]="pad.left - 6" [attr.y]="tick.at + 4" text-anchor="end">
+                {{ tick.value }}
+              </text>
+            }
+            @for (tick of xTicks(); track tick.value) {
+              <text [attr.x]="tick.at" [attr.y]="height() - 8" text-anchor="middle">
+                {{ tick.value }}
+              </text>
+            }
+            @for (point of points(); track point.rope.id) {
+              <circle [attr.cx]="point.cx" [attr.cy]="point.cy" r="5" />
+            }
+            @for (point of comparedPoints(); track point.rope.id) {
+              <circle class="chosen" [attr.cx]="point.cx" [attr.cy]="point.cy" r="7" />
+            }
+            @if (active(); as spot) {
+              <circle class="ring" [attr.cx]="spot.cx" [attr.cy]="spot.cy" r="11" />
+            }
+          </svg>
+        </div>
+        <p class="axisname end">{{ axisLabel(x()) }}</p>
+        @if (comparedPoints().length) {
+          <p class="summary legend">
+            <span class="dot"></span> Rope <span class="dot chosen"></span> In your comparison
+          </p>
         }
-        @for (tick of xTicks(); track tick.value) {
-          <text [attr.x]="tick.at" [attr.y]="height() - 8" text-anchor="middle">
-            {{ tick.value }}
-          </text>
-        }
-        @for (point of points(); track point.rope.id) {
-          <circle [attr.cx]="point.cx" [attr.cy]="point.cy" r="5" />
-        }
-        @for (point of comparedPoints(); track point.rope.id) {
-          <circle class="chosen" [attr.cx]="point.cx" [attr.cy]="point.cy" r="7" />
-        }
+      </div>
+      <section class="picked" aria-live="polite">
         @if (active(); as spot) {
-          <circle class="ring" [attr.cx]="spot.cx" [attr.cy]="spot.cy" r="11" />
+          <p class="summary">{{ show(x(), spot.x) }} and {{ show(y(), spot.y) }}</p>
+          <ul>
+            @for (rope of spot.ropes; track rope.id) {
+              <li>
+                <a [routerLink]="['/rope', rope.id]">
+                  <span class="quiet">{{ rope.brand.name }}</span> {{ rope.values.name }}
+                </a>
+                <app-compare-toggle [rope]="rope" />
+              </li>
+            }
+          </ul>
+        } @else if (points().length) {
+          <p class="summary">Choose a point to see the rope.</p>
+        } @else {
+          <p class="summary">No ropes have both values. Try other measurements or fewer filters.</p>
         }
-      </svg>
+      </section>
     </div>
-    <p class="axisname end">{{ axisLabel(x()) }}</p>
-    @if (comparedPoints().length) {
-      <p class="summary legend">
-        <span class="dot"></span> Rope <span class="dot chosen"></span> In your comparison
-      </p>
-    }
-    <section class="picked" aria-live="polite">
-      @if (active(); as spot) {
-        <p class="summary">{{ show(x(), spot.x) }} and {{ show(y(), spot.y) }}</p>
-        <ul>
-          @for (rope of spot.ropes; track rope.id) {
-            <li>
-              <a [routerLink]="['/ropes', rope.id]">
-                <span class="quiet">{{ rope.brand.name }}</span> {{ rope.values.name }}
-              </a>
-              <app-compare-toggle [rope]="rope" />
-            </li>
-          }
-        </ul>
-      } @else if (points().length) {
-        <p class="summary">Tap a point to see the rope.</p>
-      } @else {
-        <p class="summary">No ropes have both values. Try other measurements or fewer filters.</p>
-      }
-    </section>
     <details>
       <summary>Show values as a table</summary>
       <table class="values">

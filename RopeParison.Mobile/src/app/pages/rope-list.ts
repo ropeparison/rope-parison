@@ -9,6 +9,7 @@ import {
   headline,
   measure,
   read,
+  shortTest,
 } from '../measures';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
@@ -30,7 +31,7 @@ import { RopeStore } from '../rope-store';
     <ul class="cards">
       @for (rope of store.results(); track rope.id) {
         <li class="card">
-          <a [routerLink]="['/ropes', rope.id]">
+          <a [routerLink]="['/rope', rope.id]">
             <span class="quiet">{{ rope.brand.name }} · {{ category(rope.values.category) }}</span>
             <strong>{{ rope.values.name }}</strong>
           </a>
@@ -40,7 +41,7 @@ import { RopeStore } from '../rope-store';
                 <dt>{{ m.label }}</dt>
                 <dd>{{ show(rope, m) }}</dd>
                 @if (m.test) {
-                  <dd class="test">{{ m.test }}</dd>
+                  <dd class="test">{{ testNote(m) }}</dd>
                 }
               </div>
             }
@@ -51,12 +52,14 @@ import { RopeStore } from '../rope-store';
         <li class="message">No ropes match. Try removing a filter.</li>
       }
     </ul>
-    <p class="summary">Missing a rope? <a href="/addRope">Add it on the full site</a>.</p>
+    <p class="summary">Missing a rope? <a href="/addRope">Add it on the classic site</a>.</p>
+    <p class="summary"><a href="/about">About RopeParison</a></p>
   `,
 })
 export class RopeList {
   protected readonly store = inject(RopeStore);
   protected readonly category = categoryLabel;
+  protected readonly testNote = shortTest;
   private readonly sorted = computed(() => MEASURE_BY_KEY.get(this.store.filters().sort));
 
   /** The headline figures, plus whatever the list is sorted by. */
