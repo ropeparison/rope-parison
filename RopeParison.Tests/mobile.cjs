@@ -174,7 +174,7 @@ async function check(browser, name, options) {
     await page.goto(base + '/rope/999999');
     await page.getByRole('heading', { name: 'Rope not found' }).waitFor();
 
-    // A shared comparison, its limit and its address.
+    // A shared comparison, its address, and picking more ropes than fit side by side.
     await page.goto(base + '/compare?ropes=1192,1193,1035,1072');
     await page.locator('.compare thead th').nth(3).waitFor();
     // The names stay in view, and leave most of a small screen for the numbers.
@@ -184,8 +184,16 @@ async function check(browser, name, options) {
     await screen('compare4');
     await tab('Ropes').click();
     await cards.first().waitFor();
-    assert.ok(await page.getByRole('button', { name: /^Compare/, pressed: false }).first().isDisabled());
+    const fifth = page.getByRole('button', { name: /^Pick /, pressed: false }).first();
+    const added = (await fifth.getAttribute('aria-label')).slice(5);
+    await fifth.click();
     await tab('Compare').click();
+    await page.getByText('Showing 4 of your 5 picks').click();
+    await screen('compare-picks');
+    await page.getByRole('button', { name: /^Show / }).click();
+    await page.waitForFunction(text => document.querySelector('.compare thead th').innerText.replace(/\s+/g, ' ').trim() === text, added);
+    await page.getByRole('button', { name: /^Remove/ }).first().click();
+    await page.waitForURL(url => decodeURIComponent(url.search) === '?ropes=1192,1193,1035,1072');
     await page.getByRole('button', { name: /^Remove/ }).last().click();
     await page.waitForURL(url => decodeURIComponent(url.search) === '?ropes=1192,1193,1035');
     await page.getByRole('button', { name: /^Remove/ }).last().click();
@@ -203,7 +211,7 @@ async function check(browser, name, options) {
     // Single, half and twin have a colour each. Half and twin combines two, and triple is a triangle.
     const legend = page.getByRole('list', { name: 'Colours' });
     assert.deepEqual((await legend.getByRole('listitem').allInnerTexts()).map(t => t.trim()),
-        ['Single', 'Half', 'Twin', 'Half and twin', 'Triple', 'In your comparison']);
+        ['Single', 'Half', 'Twin', 'Half and twin', 'Triple', 'Your picks']);
     const fills = await page.evaluate(() => ['.single circle', '.half circle', '.twin circle', '.triple path', '.halfTwin circle', '.halfTwin path']
         .map(s => getComputedStyle(document.querySelector('.plot ' + s)).fill));
     assert.equal(new Set(fills.slice(0, 4)).size, 4);
@@ -216,6 +224,16 @@ async function check(browser, name, options) {
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.locator('.picked li').first().waitFor();
     await screen('chart');
+    // Only the picked ropes, then all of them again.
+    const only = page.getByRole('checkbox', { name: /^Only my picks/ });
+    await only.check();
+    await until(points, n => n === 2, 'expected only the picks');
+    await page.waitForURL(url => decodeURIComponent(url.search) === '?ropes=1192,1193');
+    await screen('chart-picks');
+    await page.reload();
+    await until(points, n => n === 2, 'expected the picks after a reload');
+    await only.uncheck();
+    await until(points, n => n === total, 'expected every rope again');
     await page.getByLabel('Up').selectOption('impactForce80kgOneStrandKn');
     await page.getByText(/without both values are left out/).waitFor();
     const plotted = await until(points, n => n > 0 && n < total, 'expected fewer points');
@@ -280,7 +298,7 @@ async function check(browser, name, options) {
     await search.fill('');
     await address('?category=single&diameter=-9.5&sort=weight-desc');
     assert.equal(await page.evaluate(() => history.length), visits);
-    // The ropes and their order. The comparison buttons differ, because a link to the list doesn't carry those.
+    // The ropes and their order. The pick buttons differ, because a link to the list doesn't carry those.
     const links = where => where.locator('.card a').allInnerTexts();
     const listed = await links(page);
     assert.ok(listed.length > 0 && listed.length < singles);
@@ -372,14 +390,14 @@ async function check(browser, name, options) {
             return Math.abs(e.scrollLeft - x) < 2 && Math.abs(e.scrollTop - y) < 2;
         }, place);
         await page.setViewportSize(options.viewport);
-        // The tick boxes share the comparison and its limit.
+        // The tick boxes share the picks, and go past the four that fit side by side.
         const free = page.locator('.ropes tbody input:not(:checked)');
-        const compared = page.locator('.tabs .count');
-        for (let count = Number(await compared.innerText()); count < 4; count++) {
+        const picked = page.locator('.tabs .count');
+        for (let count = Number(await picked.innerText()); count < 6; count++) {
             await free.first().click();
-            await until(compared.filter({ hasText: String(count + 1) }), n => n === 1, 'expected another rope to compare');
+            await until(picked.filter({ hasText: String(count + 1) }), n => n === 1, 'expected another pick');
         }
-        assert.ok(await free.first().isDisabled());
+        assert.ok(await free.first().isEnabled());
         const shown = await page.locator('.ropes tbody').innerText();
         shared = await openShared('table');
         await shared.visitor.locator('.ropes tbody tr').first().waitFor();

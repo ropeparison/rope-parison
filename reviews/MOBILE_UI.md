@@ -13,7 +13,7 @@
 
 - **Ropes** (`/`): search, category buttons, filters for brand and any measurement, and sorting by any measurement.
 - **Rope** (`/rope/1035`): every recorded measurement. Tests that don't apply are left out.
-- **Compare** (`/compare?ropes=1192,1193`): up to four ropes side by side, with their names always in view. The address can be shared, and the choice is remembered in the browser.
+- **Compare** (`/compare?ropes=1192,1193`): up to four picked ropes side by side, with their names always in view. The address can be shared, and the picks are remembered in the browser.
 - **Chart** (`/chart`): any measurement against any other. Tap a point to see its ropes. The values are also available as a table.
 
 - **Add a rope** (`/add`) and **suggest an edit** (`/rope/1035/edit`): see below.
@@ -54,7 +54,7 @@ Added on 30 December 2026. Before this, only comparisons and rope pages could be
 - **Share** in the header opens the share menu on phones and tablets, and copies the address on computers. It works on every page.
 - Changes replace the current address instead of adding to the browser's history, so Back leaves the page rather than undoing one filter at a time. The address is written at most about three times a second, because Safari refuses more than 100 changes in 30 seconds. It waits while another page is opening, because writing then would cancel it.
 - An address with settings replaces the visitor's own. An address without any keeps them, so "All ropes" returns to the filtered list.
-- A list or chart link doesn't include the ropes being compared. Those have their own link.
+- A list link doesn't include the picked ropes. A comparison link always does, and a chart link does while "Only my picks" is on.
 
 ## Table for wide screens
 
@@ -65,7 +65,7 @@ Added on 30 December 2026, because the classic table was the main reason to go b
 - **Order:** choosing a heading sorts by it, and choosing it again reverses. Unknown values stay last. The classic table can sort by several columns, but this one can't.
 - **Links** carry chosen columns, such as `columns=brand,weight`. The names match the classic site's.
 - **Scrolling:** the table scrolls inside its own box, so the headings and rope names stay in view. Back returns to the same place.
-- The tick boxes choose ropes to compare, with the usual limit of four.
+- The tick boxes pick ropes. See [picking ropes](#picking-ropes).
 - Each column uses the same number of decimals throughout, so 9 mm is shown as 9.0.
 
 ## Rope end marks
@@ -84,7 +84,7 @@ Added on 30 December 2026. The site shows the marks printed on certified ropes: 
 - **Compression:** only `/app` and the rope series response are compressed. They hold public data and no secrets.
 - **Caching:** scripts and styles have hashed names and are cached for a year. The page itself is always checked, so a release shows up on the next visit.
 - **Angular 21**, not 22. Angular 22 needs Node 24.15 and this computer has 24.13.1.
-- **Chart colour:** single is blue, half magenta and twin gold. A rope certified as both half and twin is a dot split between those two colours. Triple covers all three uses, so it is a green triangle, which stands out by shape as well as colour. A triangle split into three colours was tried, but it broke into slivers where ropes overlap on a phone. Every pair passed a colour-blindness and contrast check in the light and dark themes. The classic scatter and bubble charts use the same colours and marks, from one shared file, `RopeParison/wwwroot/css/category-colours.css`. Bubbles are always round, so triple is a green circle on the bubble chart. Ropes being compared have a dark outline instead of a colour. Rarer categories are drawn on top. Ropes with exactly the same values share one dot, and choosing it lists each rope with its category.
+- **Chart colour:** single is blue, half magenta and twin gold. A rope certified as both half and twin is a dot split between those two colours. Triple covers all three uses, so it is a green triangle, which stands out by shape as well as colour. A triangle split into three colours was tried, but it broke into slivers where ropes overlap on a phone. Every pair passed a colour-blindness and contrast check in the light and dark themes. The classic scatter and bubble charts use the same colours and marks, from one shared file, `RopeParison/wwwroot/css/category-colours.css`. Bubbles are always round, so triple is a green circle on the bubble chart. Picked ropes have a dark outline instead of a colour. Rarer categories are drawn on top. Ropes with exactly the same values share one dot, and choosing it lists each rope with its category.
 - **Units:** density is shown in g/cm³. Sheath slippage has no unit because the source data disagrees about it.
 - **Client:** browsers reject `fetch` when it is called as another object's method, which the generated client does by default. The app passes a small wrapper instead.
 
@@ -108,6 +108,18 @@ Shareable links add five Angular tests (28 in total). `mobile.cjs` also shares a
 The table adds four Angular tests, and the rope opening fix adds one (33 in total). `mobile.cjs` now also sorts the table, chooses columns, scrolls, uses Back, ticks ropes and shares a link at 1280 × 800, and checks that phones keep the cards. It passed three times in a row at all three sizes. A separate Edge check with slowed page code opened a rope straight after a search: 0 of 6 times before the fix and 6 of 6 after. No C# code changed, so the .NET tests were not run again.
 
 The waiting edits add two Angular tests (35 in total) and one SQL test. All 367 .NET tests passed with SQL enabled. `mobile.cjs` also opens the edit form for rope 1060, which has an edit waiting in the imported dataset, and passed at all three sizes.
+
+The picks add one Angular test (36 in total). `mobile.cjs` also picks a fifth rope, brings it into the comparison, charts only the picks and reloads that chart, and ticks six ropes in the table. It passed at all three sizes. This part changes no C# code.
+
+## Picking ropes
+
+Added on 30 December 2026. Before this, only the four ropes being compared could be chosen, and the chart could only outline them.
+
+- One set of picks, up to 100, feeds the comparison and the chart. Pick from the cards, the table, a rope's page or a point on the chart. Existing comparisons became picks.
+- **Compare** shows the first four picks. The rest are listed above the table, and **Show** moves one to the front. **Clear picks** starts again.
+- **Only my picks** on the chart plots just those ropes and fits the axes to them. The filters still apply, and the chart says how many picks they hide.
+- While that is on, the address carries the picks, such as `/chart?ropes=1192,1193`. Opening a chart or comparison link that carries picks replaces the visitor's own.
+- The limit of 100 keeps those links short.
 
 ## Open points
 

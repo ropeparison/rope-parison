@@ -6,7 +6,10 @@ import { DEFAULT_VIEW, Page, View } from './link';
 import { MeasureKey } from './measures';
 import { Filters, NO_FILTERS, Range, parseIds, select, sheetFilterCount } from './selection';
 
+/** How many picked ropes fit side by side. */
 export const COMPARE_LIMIT = 4;
+/** Keeps links to a set of picks short enough to share. */
+export const PICK_LIMIT = 100;
 const STORAGE_KEY = 'ropeparison.compare';
 const LAYOUT_KEY = 'ropeparison.layout';
 
@@ -64,7 +67,10 @@ export class RopeStore {
   readonly error = signal('');
   readonly ropes = signal<readonly RopeResponse[]>([]);
   readonly filters = signal<Filters>(NO_FILTERS);
-  readonly compareIds = signal<readonly number[]>(parseIds(saved(STORAGE_KEY), COMPARE_LIMIT));
+  /** The ropes someone has picked, in the order they are compared. */
+  readonly picks = signal<readonly number[]>(parseIds(saved(STORAGE_KEY), PICK_LIMIT));
+  /** Whether the chart leaves out every other rope. */
+  readonly onlyPicks = signal(false);
   readonly chartX = signal<MeasureKey>(DEFAULT_VIEW.x);
   readonly chartY = signal<MeasureKey>(DEFAULT_VIEW.y);
   /** Chosen table columns, or null for the usual ones. */
@@ -80,6 +86,7 @@ export class RopeStore {
     x: this.chartX(),
     y: this.chartY(),
     columns: this.columns(),
+    ropes: this.onlyPicks() ? this.picks() : null,
   }));
 
   readonly byId = computed(() => new Map(this.ropes().map((rope) => [rope.id, rope])));
@@ -99,13 +106,15 @@ export class RopeStore {
       this.filters().search.trim() !== '' ||
       this.filters().categories.length > 0,
   );
-  readonly compared = computed(() =>
-    this.compareIds()
+  readonly pickedRopes = computed(() =>
+    this.picks()
       .map((id) => this.byId().get(id))
       .filter((rope): rope is RopeResponse => rope !== undefined),
   );
-  readonly compareFull = computed(() => this.compareIds().length >= COMPARE_LIMIT);
-  readonly compareParam = computed(() => this.compareIds().join(',') || null);
+  /** The picks shown side by side. */
+  readonly compared = computed(() => this.pickedRopes().slice(0, COMPARE_LIMIT));
+  readonly picksFull = computed(() => this.picks().length >= PICK_LIMIT);
+  readonly picksParam = computed(() => this.picks().join(',') || null);
   readonly brands = computed(() => {
     const brands = new Map<number, { id: number; name: string; count: number }>();
     for (const { brand } of this.ropes()) {
@@ -134,7 +143,7 @@ export class RopeStore {
   }
 
   /** Opens a link. The list doesn't set the chart's axes, and the chart doesn't set the order. */
-  setView({ filters, x, y, columns }: View, page: Page): void {
+  setView({ filters, x, y, columns, ropes }: View, page: Page): void {
     if (page === 'list') {
       this.filters.set(filters);
       this.columns.set(columns);
@@ -144,6 +153,8 @@ export class RopeStore {
     this.filters.set({ ...filters, sort, descending });
     this.chartX.set(x);
     this.chartY.set(y);
+    if (ropes) this.setPicks(ropes);
+    this.onlyPicks.set(!!ropes);
   }
 
   setRange(key: MeasureKey, range: Range): void {
@@ -157,9 +168,11 @@ export class RopeStore {
     this.filters.set({ ...NO_FILTERS, sort, descending });
   }
 
-  setCompare(ids: readonly number[]): void {
-    this.compareIds.set(ids.slice(0, COMPARE_LIMIT));
-    save(STORAGE_KEY, this.compareIds().join(','));
+  setPicks(ids: readonly number[]): void {
+    this.picks.set(ids.slice(0, PICK_LIMIT));
+    save(STORAGE_KEY, this.picks().join(','));
+    // Otherwise the next pick would empty the chart of everything else.
+    if (!ids.length) this.onlyPicks.set(false);
   }
 
   setLayout(layout: 'cards' | 'table'): void {
@@ -167,9 +180,14 @@ export class RopeStore {
     save(LAYOUT_KEY, layout);
   }
 
-  toggleCompare(id: number): void {
-    const ids = this.compareIds();
-    if (ids.includes(id)) this.setCompare(ids.filter((other) => other !== id));
-    else if (!this.compareFull()) this.setCompare([...ids, id]);
+  togglePick(id: number): void {
+    const ids = this.picks();
+    if (ids.includes(id)) this.setPicks(ids.filter((other) => other !== id));
+    else if (!this.picksFull()) this.setPicks([...ids, id]);
+  }
+
+  /** Moves a pick to the front, so that it is one of those shown side by side. */
+  showPick(id: number): void {
+    this.setPicks([id, ...this.picks().filter((other) => other !== id)]);
   }
 }

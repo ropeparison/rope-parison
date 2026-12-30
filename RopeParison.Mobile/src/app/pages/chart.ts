@@ -23,7 +23,7 @@ import {
   read,
 } from '../measures';
 import { syncAddress } from '../link';
-import { CompareToggle } from '../parts/compare-toggle';
+import { PickToggle } from '../parts/pick-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeStore } from '../rope-store';
@@ -35,7 +35,7 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
 
 @Component({
   selector: 'app-chart',
-  imports: [CompareToggle, FilterBar, RopeSymbols, RouterLink],
+  imports: [PickToggle, FilterBar, RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Chart</h1>
@@ -56,10 +56,28 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
         </label>
       }
     </div>
+    <label class="check">
+      <input
+        type="checkbox"
+        [checked]="store.onlyPicks()"
+        [disabled]="!store.picks().length"
+        (change)="store.onlyPicks.set(!store.onlyPicks())"
+      />
+      Only my picks
+      <span class="quiet">
+        {{
+          store.picks().length ? '(' + store.picks().length + ')' : 'Pick ropes in the list first'
+        }}
+      </span>
+    </label>
     <p class="summary" role="status">
       {{ points().length }} {{ points().length === 1 ? 'rope' : 'ropes' }} shown.
-      @if (store.results().length - points().length; as hidden) {
+      @if (shown().length - points().length; as hidden) {
         {{ hidden }} without both values {{ hidden === 1 ? 'is' : 'are' }} left out.
+      }
+      @if (filteredOut(); as hidden) {
+        The filters hide {{ hidden }} of your picks.
+        <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
       }
     </p>
     <div class="chartarea">
@@ -96,23 +114,23 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
             @for (point of drawn(); track point.rope.id) {
               <g
                 [class]="'point ' + point.rope.values.category"
-                [class.chosen]="point.compared"
+                [class.chosen]="point.mine"
                 [attr.transform]="
                   'translate(' +
                   point.cx +
                   ' ' +
                   point.cy +
                   ')' +
-                  (point.compared ? ' scale(1.25)' : '')
+                  (point.mine ? ' scale(1.25)' : '')
                 "
               >
                 @if (point.rope.values.category === 'triple') {
                   <path
                     class="edge"
-                    [attr.d]="point.compared ? 'M0-9L7.8 4.5H-7.8Z' : 'M0-8L6.9 4H-6.9Z'"
+                    [attr.d]="point.mine ? 'M0-9L7.8 4.5H-7.8Z' : 'M0-8L6.9 4H-6.9Z'"
                   />
                 } @else {
-                  <circle class="edge" [attr.r]="point.compared ? 6 : 5.5" />
+                  <circle class="edge" [attr.r]="point.mine ? 6 : 5.5" />
                   @if (point.rope.values.category === 'halfTwin') {
                     <path class="oftwin" d="M0-5A5 5 0 0 1 0 5Z" />
                   }
@@ -132,8 +150,8 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
               <app-rope-symbols [category]="category.code" /> {{ category.label }}
             </li>
           }
-          @if (comparedPoints().length) {
-            <li><span class="dot chosen"></span> In your comparison</li>
+          @if (outlines()) {
+            <li><span class="dot chosen"></span> Your picks</li>
           }
         </ul>
       </div>
@@ -151,7 +169,7 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
                   </span>
                   {{ rope.values.name }}
                 </a>
-                <app-compare-toggle [rope]="rope" />
+                <app-pick-toggle [rope]="rope" />
               </li>
             }
           </ul>
@@ -208,8 +226,16 @@ export class Chart {
   private readonly pickedId = signal<number | null>(null);
   private readonly plot = viewChild.required<ElementRef<HTMLElement>>('plot');
 
+  protected readonly shown = computed(() => {
+    const ropes = this.store.results();
+    const picks = this.store.picks();
+    return this.store.onlyPicks() ? ropes.filter((rope) => picks.includes(rope.id)) : ropes;
+  });
+  protected readonly filteredOut = computed(() =>
+    this.store.onlyPicks() ? this.store.pickedRopes().length - this.shown().length : 0,
+  );
   private readonly data = computed(() =>
-    this.store.results().flatMap((rope) => {
+    this.shown().flatMap((rope) => {
       const x = read(rope, this.x());
       const y = read(rope, this.y());
       return x === null || y === null ? [] : [{ rope, x, y }];
@@ -236,14 +262,14 @@ export class Chart {
   protected readonly points = computed(() =>
     this.data().map((d) => ({ ...d, cx: this.across(d.x), cy: this.up(d.y) })),
   );
-  protected readonly comparedPoints = computed(() =>
-    this.points().filter((point) => this.store.compareIds().includes(point.rope.id)),
+  protected readonly outlines = computed(() =>
+    this.points().some((point) => this.outlined(point.rope)),
   );
   protected readonly drawn = computed(() => {
-    const layer = (point: { compared: boolean; rope: RopeResponse }) =>
-      (point.compared ? 10 : 0) + DRAW_ORDER.indexOf(point.rope.values.category);
+    const layer = (point: { mine: boolean; rope: RopeResponse }) =>
+      (point.mine ? 10 : 0) + DRAW_ORDER.indexOf(point.rope.values.category);
     return this.points()
-      .map((point) => ({ ...point, compared: this.store.compareIds().includes(point.rope.id) }))
+      .map((point) => ({ ...point, mine: this.outlined(point.rope) }))
       .sort((a, b) => layer(a) - layer(b));
   });
   protected readonly shownCategories = computed(() =>
@@ -269,6 +295,11 @@ export class Chart {
       observer.observe(element);
       destroy.onDestroy(() => observer.disconnect());
     });
+  }
+
+  /** Picks stand out from the rest, so there is no need when only picks are shown. */
+  private outlined(rope: RopeResponse): boolean {
+    return !this.store.onlyPicks() && this.store.picks().includes(rope.id);
   }
 
   protected value(event: Event): MeasureKey {

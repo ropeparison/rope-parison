@@ -20,7 +20,7 @@ import {
 } from '../measures';
 import { syncAddress } from '../link';
 import { ColumnPicker } from '../parts/column-picker';
-import { CompareToggle } from '../parts/compare-toggle';
+import { PickToggle } from '../parts/pick-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeTable } from '../parts/rope-table';
@@ -32,7 +32,7 @@ const WIDE = '(min-width: 900px)';
 
 @Component({
   selector: 'app-rope-list',
-  imports: [ColumnPicker, CompareToggle, FilterBar, RopeSymbols, RopeTable, RouterLink],
+  imports: [ColumnPicker, PickToggle, FilterBar, RopeSymbols, RopeTable, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1 class="sr">Ropes</h1>
@@ -90,7 +90,7 @@ const WIDE = '(min-width: 900px)';
                 </div>
               }
             </dl>
-            <app-compare-toggle [rope]="rope" />
+            <app-pick-toggle [rope]="rope" />
           </li>
         } @empty {
           <li class="message">No ropes match. Try removing a filter.</li>

@@ -953,6 +953,24 @@ app-compare > h1 {
   align-content: center;
   overflow-wrap: anywhere;
 }
+.others li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.others {
+  max-width: 560px;
+  padding-bottom: 12px;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
 summary {
   min-height: 44px;
   display: flex;

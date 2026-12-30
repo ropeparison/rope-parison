@@ -23,12 +23,16 @@ function setup(getRopeSeries: () => Promise<{ items: readonly RopeResponse[] }>)
 describe('RopeStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('limits a comparison to four ropes and remembers it', async () => {
+  it('remembers every pick and compares the first four', async () => {
     const store = setup(async () => ({ items: ropes }));
-    for (const { id } of ropes) store.toggleCompare(id);
-    expect(store.compareIds()).toEqual([1, 2, 3, 4]);
-    store.toggleCompare(2);
-    expect(localStorage.getItem('ropeparison.compare')).toBe('1,3,4');
+    for (const { id } of ropes) store.togglePick(id);
+    await store.load();
+    const compared = () => store.compared().map((r) => r.id);
+    expect(compared()).toEqual([1, 2, 3, 4]);
+    store.showPick(5);
+    expect(compared()).toEqual([5, 1, 2, 3]);
+    store.togglePick(2);
+    expect(localStorage.getItem('ropeparison.compare')).toBe('5,1,3,4');
   });
 
   it('explains a rate limit, then recovers on retry', async () => {
@@ -56,16 +60,16 @@ describe('RopeStore', () => {
 
   it('opens a shared comparison and keeps the address in step', async () => {
     const store = setup(async () => ({ items: ropes }));
-    store.setCompare([5]);
+    store.setPicks([5]);
     await store.load();
     const harness = await RouterTestingHarness.create('/compare?ropes=1,2,99');
     await harness.fixture.whenStable();
     expect(store.compared().map((r) => r.id)).toEqual([1, 2]);
     expect(harness.routeNativeElement!.textContent).toContain('One rope in this link is');
-    store.toggleCompare(1);
+    store.togglePick(1);
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/compare?ropes=2,99');
-    store.setCompare([]);
+    store.setPicks([]);
     await harness.fixture.whenStable();
     expect(TestBed.inject(Router).url).toBe('/compare');
   });

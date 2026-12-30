@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
 import type { RopeResponse } from '@api/types';
 import { ColumnKey } from '../columns';
 import { MEASURE_BY_KEY, Measure, categoryLabel, read, rounded, shortTest } from '../measures';
-import { COMPARE_LIMIT, RopeStore } from '../rope-store';
+import { PICK_LIMIT, RopeStore } from '../rope-store';
 import { RopeSymbols } from './rope-symbols';
 
 interface Column {
@@ -59,15 +59,13 @@ interface Column {
                   @case ('name') {
                     <th scope="row">
                       <span class="ropename">
-                        <label [title]="blocked(rope) ? full : 'Compare'">
+                        <label [title]="blocked(rope) ? full : 'Pick'">
                           <input
                             type="checkbox"
-                            [attr.aria-label]="
-                              'Compare ' + rope.brand.name + ' ' + rope.values.name
-                            "
+                            [attr.aria-label]="'Pick ' + rope.brand.name + ' ' + rope.values.name"
                             [checked]="chosen(rope)"
                             [disabled]="blocked(rope)"
-                            (change)="store.toggleCompare(rope.id)"
+                            (change)="store.togglePick(rope.id)"
                           />
                         </label>
                         <a [routerLink]="['/rope', rope.id]">{{ rope.values.name }}</a>
@@ -104,7 +102,7 @@ interface Column {
 export class RopeTable {
   protected readonly store = inject(RopeStore);
   protected readonly category = categoryLabel;
-  protected readonly full = `You can compare ${COMPARE_LIMIT} ropes at once. Remove one first.`;
+  protected readonly full = `You can pick ${PICK_LIMIT} ropes. Remove one first.`;
   /** Whether to return to where the table was last scrolled. */
   readonly restore = input(false);
   private readonly box = viewChild.required<ElementRef<HTMLElement>>('box');
@@ -154,8 +152,8 @@ export class RopeTable {
     return value === null ? '–' : value.toLocaleString('en-GB', digits);
   }
 
-  protected chosen = (rope: RopeResponse) => this.store.compareIds().includes(rope.id);
-  protected blocked = (rope: RopeResponse) => !this.chosen(rope) && this.store.compareFull();
+  protected chosen = (rope: RopeResponse) => this.store.picks().includes(rope.id);
+  protected blocked = (rope: RopeResponse) => !this.chosen(rope) && this.store.picksFull();
 
   protected order(key: string): 'ascending' | 'descending' | null {
     const { sort, descending } = this.store.filters();

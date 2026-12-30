@@ -27,7 +27,7 @@ import { RopeStore } from './rope-store';
       </a>
       <a
         routerLink="/compare"
-        [queryParams]="{ ropes: store.compareParam() }"
+        [queryParams]="{ ropes: store.picksParam() }"
         routerLinkActive="on"
         ariaCurrentWhenActive="page"
         [routerLinkActiveOptions]="thisPage"
@@ -37,7 +37,7 @@ import { RopeStore } from './rope-store';
         </svg>
         <span
           >Compare
-          @if (store.compareIds().length; as count) {
+          @if (store.picks().length; as count) {
             <b class="count">{{ count }}</b>
           }
         </span>
