@@ -105,9 +105,12 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
                 "
               >
                 @if (point.rope.values.category === 'triple') {
-                  <path class="edge" d="M0-9L7.8 4.5H-7.8Z" />
+                  <path
+                    class="edge"
+                    [attr.d]="point.compared ? 'M0-9L7.8 4.5H-7.8Z' : 'M0-8L6.9 4H-6.9Z'"
+                  />
                 } @else {
-                  <circle class="edge" r="6" />
+                  <circle class="edge" [attr.r]="point.compared ? 6 : 5.5" />
                   @if (point.rope.values.category === 'halfTwin') {
                     <path class="oftwin" d="M0-5A5 5 0 0 1 0 5Z" />
                   }
