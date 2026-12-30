@@ -38,7 +38,7 @@ Added on 30 December 2026, after feedback that the chart's filters only covered 
 - **Ropes without the figure are hidden** once a range is set, because they can't be shown to meet it. The panel says how many ropes have the figure.
 - A range still applies after the chart's axes change. The count on the Filters button shows it, and the panel lists it.
 - Calculated values match as they are shown, so 0.884 mm matches limits of 0.88. Empty boxes show the lowest and highest recorded values, and the arrows step from those instead of from zero. Each measurement has its own step, such as 0.1 mm for diameter and 1 g/m for weight.
-- A limit that has been set is bold in a blue box. Suggested numbers are paler and slanted, after feedback that the two looked alike.
+- A limit that has been set is bold in a blue box. Suggested numbers are paler, after feedback that the two looked alike.
 - List cards also show each measurement that has a range.
 - Correcting a decimal used to move the cursor, so changing 9.5 to 9.7 could give 79. The boxes are no longer rewritten during typing.
 
