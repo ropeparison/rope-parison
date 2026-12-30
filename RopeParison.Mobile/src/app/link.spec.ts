@@ -105,6 +105,25 @@ describe('addresses', () => {
     await vi.waitFor(() => expect(url()).toBe('/?category=single&sort=diameter-desc'));
   });
 
+  it('never cancels a page that is opening', async () => {
+    const { store, url } = await open('/');
+    const router = TestBed.inject(Router);
+    let arrive = () => {};
+    const slow = { x: () => new Promise<void>((resolve) => (arrive = resolve)) };
+    router.resetConfig([
+      { path: 'rope/:id', children: [], resolve: slow },
+      ...router.config.filter((r) => r.path !== 'rope/:id'),
+    ]);
+    store.setFilters({ search: 't' });
+    await vi.waitFor(() => expect(url()).toBe('/?q=t'));
+    store.setFilters({ search: 'th' });
+    const opening = router.navigateByUrl('/rope/1');
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    arrive();
+    expect(await opening).toBe(true);
+    expect(url()).toBe('/rope/1');
+  });
+
   it('keeps everything typed while the address catches up', async () => {
     const { store, harness, url } = await open('/');
     for (const search of ['t', 'th', 'thi', 'thin ']) {
