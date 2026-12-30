@@ -33,7 +33,7 @@ The classic site's menu has **Rope History** (`/ropeHistory`), 50 entries to a p
 
 ## Release
 
-Run [the script](../deployment/Add-RopeHistory.sql) on `RopeParisonData` **before merging**, because a merge to main can deploy by itself. Without the table, the new app cannot save additions, edits or decisions. The live app ignores the table, so the script can run at any time before the merge.
+The owner ran [the script](../deployment/Add-RopeHistory.sql) on `RopeParisonData` on 30 December 2026. It reported 164 ropes and an empty history. It had to run before merging, because a merge to main can deploy by itself. Without the table, the new app cannot save additions, edits or decisions. The live app ignores the table, so the script can run at any time before the merge.
 
 The script applies migration 15 (`20261230123000_RopeHistory`). It adds one empty table and changes nothing else. It can be rerun, refuses other databases, and refuses a database without migration 14.
 
