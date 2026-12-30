@@ -26,6 +26,7 @@
             <h3>Scatter</h3>
         </div>
 
+        <RP_CategoryPaint />
         <comparison-chart class="grid-dimensions">
                 <SfChart @key="chartRevision" Width="100%" Height="100%">
 
@@ -48,9 +49,11 @@
                                 XName=@series.XName
                                 YName=@series.YName
                                 Fill="@series.Fill"
+                                ZOrder="@series.Layer"
                                 YAxisName="@series.YAxisName"
                                 XAxisName="@series.XAxisName">
-                                <ChartMarker>
+                                <ChartSeriesBorder Width="1" Color="white"></ChartSeriesBorder>
+                                <ChartMarker Shape="@series.Shape" Width="@series.MarkSize" Height="@series.MarkSize">
                                     <RP_ChartDataLabel Visible="@displayOptions.ChartDataLabelVisible"></RP_ChartDataLabel>
                                 </ChartMarker>
                             </ChartSeries>
@@ -191,7 +194,10 @@
                     YName = yNumeric ? "YDouble" : "YString",
                     XAxisName = "XAxis1",
                     YAxisName = "YAxis1",
-                    Fill = SeriesColors.GetSeriesColor(category),
+                    Fill = CategoryMark.Fill(category),
+                    Layer = CategoryMark.Layer(category),
+                    Shape = CategoryMark.Shape(category),
+                    MarkSize = CategoryMark.Size(category),
                 }
             );
         }

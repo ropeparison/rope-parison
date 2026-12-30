@@ -13,5 +13,8 @@ namespace RopeParison.GraphHelpers
         public required string XAxisName { get; init; }
         public required string YAxisName { get; init; }
         public string? Fill { get; init; }
+        public int Layer { get; init; }
+        public double MarkSize { get; init; }
+        public Syncfusion.Blazor.Charts.ChartShape Shape { get; init; } = Syncfusion.Blazor.Charts.ChartShape.Circle;
     }
 }

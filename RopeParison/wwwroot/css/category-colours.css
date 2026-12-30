@@ -1,0 +1,8 @@
+/* The rope category colours for both sites. The Angular build includes this file.
+   Every pair stays distinct with the common kinds of colour blindness, in light and dark. */
+:root {
+  --rope-single: light-dark(#257de0, #338ced);
+  --rope-half: light-dark(#c4278a, #e449a5);
+  --rope-twin: light-dark(#b18406, #b39a27);
+  --rope-triple: light-dark(#14641b, #00814a);
+}

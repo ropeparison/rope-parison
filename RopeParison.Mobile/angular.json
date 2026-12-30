@@ -26,6 +26,7 @@
               }
             ],
             "styles": [
+              "../RopeParison/wwwroot/css/category-colours.css",
               "src/styles.css"
             ],
             "baseHref": "/",

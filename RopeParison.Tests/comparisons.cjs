@@ -97,6 +97,47 @@ async function run(browser) {
     await table(2);
     console.log('PASS view switches, saved labels and history');
 
+    // Both charts draw each category in its shared colour, with half and twin split between two.
+    for (const view of ['scatter', 'bubble']) {
+        await open('/' + view + '?v=1&x=diameter&y=weight&labels=0&category=all');
+        const series = i => page.locator(`comparison-chart [id*="_Series_${i}_Point_"]`);
+        await series(4).first().waitFor();
+        const marks = await page.evaluate(() => [0, 1, 2, 3, 4].map(i => {
+            const mark = document.querySelector(`comparison-chart [id*="_Series_${i}_Point_"]`);
+            return { tag: mark.tagName, fill: mark.getAttribute('fill'), painted: getComputedStyle(mark).fill };
+        }));
+        assert.deepEqual(marks.map(m => m.fill), ['var(--rope-single)', 'url(#rope-half-twin)', 'var(--rope-triple)', 'var(--rope-half)', 'var(--rope-twin)']);
+        assert.equal(new Set(marks.map(m => m.painted)).size, 5);
+        assert.equal(marks[2].tag, view === 'scatter' ? 'path' : 'ellipse');
+        const stops = await page.locator('#rope-half-twin stop').evaluateAll(all => all.map(s => getComputedStyle(s).stopColor));
+        assert.deepEqual(stops, [marks[3].painted, marks[4].painted]);
+        // Tooltips still name the rope for a dot, a split dot and a triangle. Let the chart
+        // settle first, because its library can throw if the mouse moves over it while it loads.
+        await page.waitForTimeout(2000);
+        const title = page.locator('[id*=tooltip] th');
+        let previous = '';
+        for (const i of [0, 1, 2]) {
+            for (const end = Date.now() + 12000; ;) {
+                // No box while the chart redraws.
+                const box = await series(i).first().boundingBox();
+                if (box) {
+                    await page.mouse.move(box.x - 60, box.y - 60);
+                    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
+                }
+                await page.waitForTimeout(300);
+                const text = await title.count() ? await title.first().innerText() : '';
+                if (text && text !== previous) { previous = text; break; }
+                assert.ok(Date.now() < end, `no tooltip for series ${i} on ${view}`);
+            }
+        }
+        // The chart library throws if the mouse moves over a chart that is being removed.
+        await page.mouse.move(5, 5);
+        await page.waitForTimeout(300);
+    }
+    await open(sorted);
+    await table(2);
+    console.log('PASS category colours and tooltips');
+
     await copy.click();
     await page.getByText('Link copied.').waitFor();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
