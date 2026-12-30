@@ -249,6 +249,44 @@ namespace RopeParison.Migrations
                     b.ToTable("RopeEditSuggestions");
                 });
 
+            modelBuilder.Entity("RopeParison.Data.Model.RopeHistoryEntry", b =>
+                {
+                    b.Property<long>("RopeHistoryEntryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("RopeHistoryEntryId"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("RopeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RopeName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<Guid?>("SubmissionId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("RopeHistoryEntryId");
+
+                    b.ToTable("RopeHistory");
+                });
+
             modelBuilder.Entity("RopeParison.Data.Model.Rope", b =>
                 {
                     b.HasOne("RopeParison.Data.Model.Brand", "Brand")

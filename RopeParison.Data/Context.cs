@@ -15,6 +15,8 @@ namespace RopeParison.Data
 
         public DbSet<RopeEditSuggestion> RopeEditSuggestions { get; set; }
 
+        public DbSet<RopeHistoryEntry> RopeHistory { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             var rope = modelBuilder.Entity<Rope>();
@@ -33,6 +35,11 @@ namespace RopeParison.Data
             rope.HasIndex("NormalizedName").IsUnique().HasDatabaseName("UX_Ropes_NormalizedName").HasFilter(null);
             rope.ToTable("Ropes", t => t.HasCheckConstraint("CK_Ropes_Name_NotBlank", "LEN(LTRIM(RTRIM([Name]))) > 0"));
             modelBuilder.Entity<RopeEditSuggestion>().HasIndex(r => new { r.RopeId, r.SubmissionId });
+
+            var history = modelBuilder.Entity<RopeHistoryEntry>();
+            history.Property(h => h.OccurredAtUtc).HasColumnType("datetime2(3)").HasDefaultValueSql("SYSUTCDATETIME()");
+            history.Property(h => h.Action).HasConversion<string>().HasMaxLength(30);
+            history.Property(h => h.RopeName).HasMaxLength(150);
         }
     }
 }
