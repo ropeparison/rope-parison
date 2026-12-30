@@ -10,11 +10,13 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import type { RopeResponse } from '@api/types';
+import type { ApiCategory, RopeResponse } from '@api/types';
 import {
+  CATEGORIES,
   MEASURE_GROUPS,
   MeasureKey,
   axisLabel,
+  categoryLabel,
   format,
   fullLabel,
   measure,
@@ -25,6 +27,8 @@ import { FilterBar } from '../parts/filter-bar';
 import { RopeStore } from '../rope-store';
 import { niceScale } from '../scale';
 
+/** Common categories first, so that the rarer ones are drawn on top of them. */
+const DRAW_ORDER: readonly ApiCategory[] = ['single', 'halfTwin', 'triple', 'half', 'twin'];
 const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
 
 @Component({
@@ -87,23 +91,43 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
                 {{ tick.value }}
               </text>
             }
-            @for (point of points(); track point.rope.id) {
-              <circle [attr.cx]="point.cx" [attr.cy]="point.cy" r="5" />
-            }
-            @for (point of comparedPoints(); track point.rope.id) {
-              <circle class="chosen" [attr.cx]="point.cx" [attr.cy]="point.cy" r="7" />
+            @for (point of drawn(); track point.rope.id) {
+              <g
+                [class]="'point ' + point.rope.values.category"
+                [class.chosen]="point.compared"
+                [attr.transform]="
+                  'translate(' +
+                  point.cx +
+                  ' ' +
+                  point.cy +
+                  ')' +
+                  (point.compared ? ' scale(1.25)' : '')
+                "
+              >
+                @if (point.rope.values.category === 'triple') {
+                  <path class="edge" d="M0-9L7.8 4.5H-7.8Z" />
+                } @else {
+                  <circle class="edge" r="6" />
+                  @if (point.rope.values.category === 'halfTwin') {
+                    <path class="oftwin" d="M0-5A5 5 0 0 1 0 5Z" />
+                  }
+                }
+              </g>
             }
             @if (active(); as spot) {
-              <circle class="ring" [attr.cx]="spot.cx" [attr.cy]="spot.cy" r="11" />
+              <circle class="ring" [attr.cx]="spot.cx" [attr.cy]="spot.cy" r="12" />
             }
           </svg>
         </div>
         <p class="axisname end">{{ axisLabel(x()) }}</p>
-        @if (comparedPoints().length) {
-          <p class="summary legend">
-            <span class="dot"></span> Rope <span class="dot chosen"></span> In your comparison
-          </p>
-        }
+        <ul class="summary legend" aria-label="Colours">
+          @for (category of shownCategories(); track category.code) {
+            <li><span [class]="'dot ' + category.code"></span> {{ category.label }}</li>
+          }
+          @if (comparedPoints().length) {
+            <li><span class="dot chosen"></span> In your comparison</li>
+          }
+        </ul>
       </div>
       <section class="picked" aria-live="polite">
         @if (active(); as spot) {
@@ -112,7 +136,12 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
             @for (rope of spot.ropes; track rope.id) {
               <li>
                 <a [routerLink]="['/rope', rope.id]">
-                  <span class="quiet">{{ rope.brand.name }}</span> {{ rope.values.name }}
+                  <span class="quiet">
+                    {{ rope.brand.name }} ·
+                    <span [class]="'dot ' + rope.values.category"></span>
+                    {{ categoryLabel(rope.values.category) }}
+                  </span>
+                  {{ rope.values.name }}
                 </a>
                 <app-compare-toggle [rope]="rope" />
               </li>
@@ -138,7 +167,10 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
         <tbody>
           @for (point of points(); track point.rope.id) {
             <tr>
-              <th scope="row">{{ point.rope.brand.name }} {{ point.rope.values.name }}</th>
+              <th scope="row">
+                {{ point.rope.brand.name }} {{ point.rope.values.name }}
+                <span class="quiet">{{ categoryLabel(point.rope.values.category) }}</span>
+              </th>
               <td>{{ show(x(), point.x) }}</td>
               <td>{{ show(y(), point.y) }}</td>
             </tr>
@@ -154,6 +186,7 @@ export class Chart {
   protected readonly label = fullLabel;
   protected readonly show = format;
   protected readonly axisLabel = axisLabel;
+  protected readonly categoryLabel = categoryLabel;
   protected readonly pad = PAD;
   protected readonly axes = [
     { name: 'Across', key: this.store.chartX },
@@ -197,6 +230,16 @@ export class Chart {
   );
   protected readonly comparedPoints = computed(() =>
     this.points().filter((point) => this.store.compareIds().includes(point.rope.id)),
+  );
+  protected readonly drawn = computed(() => {
+    const layer = (point: { compared: boolean; rope: RopeResponse }) =>
+      (point.compared ? 10 : 0) + DRAW_ORDER.indexOf(point.rope.values.category);
+    return this.points()
+      .map((point) => ({ ...point, compared: this.store.compareIds().includes(point.rope.id) }))
+      .sort((a, b) => layer(a) - layer(b));
+  });
+  protected readonly shownCategories = computed(() =>
+    CATEGORIES.filter(({ code }) => this.points().some((p) => p.rope.values.category === code)),
   );
   /** Many ropes share the same rounded values, so one spot can hold several. */
   protected readonly active = computed(() => {
