@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { ApiError } from '@api/client';
-import type { FieldMetadataResponse } from '@api/types';
+import type { FieldMetadataResponse, SubmissionResponse } from '@api/types';
 import { routes } from './app.routes';
 import { ROPE_API } from './rope-store';
 import { rope } from './testing';
@@ -34,11 +34,16 @@ const current = rope(7, 'B', 'Old name', { dropsBeforeBreak80kgOneStrand: 6 });
 const problem = (code: string, errors: Record<string, string[]> | null = null) =>
   new ApiError({ type: '', title: '', status: 409, code, detail: 'Detail.', traceId: '', errors });
 
-async function open(path: string, send: (...args: unknown[]) => Promise<{ changed: boolean }>) {
+async function open(
+  path: string,
+  send: (...args: unknown[]) => Promise<{ changed: boolean }>,
+  waiting: readonly SubmissionResponse[] = [],
+) {
   const api = {
     getMetadata: async () => ({ fields }),
     getBrands: async () => [current.brand, { id: 2, name: 'A' }],
     getRope: async () => current,
+    getRopeSubmissions: async () => waiting,
     editRopeSubmission: send,
     createRopeSubmission: send,
   };
@@ -135,6 +140,34 @@ describe('RopeForm', () => {
     });
     expect(form.page.textContent).toContain('Nothing has changed');
     expect(form.control('Name')!.value).toBe('Old name');
+  });
+
+  it('lists the edits already waiting for the rope', async () => {
+    const edit = (id: number, field: string, now: unknown, proposed: unknown) => ({
+      id,
+      groupId: null,
+      ropeId: 7,
+      expectedVersion: current.version,
+      changes: [{ field, current: now, proposed }],
+    });
+    const form = await open('/rope/7/edit', vi.fn(), [
+      edit(1, 'diameterMm', 9.5, 9.54),
+      edit(2, 'brandId', current.brand.id, 2),
+      edit(3, 'dropsBeforeBreak80kgOneStrand', 6, null),
+    ]);
+    const items = [...form.page.querySelectorAll('.waiting li')].map((li) =>
+      li.textContent!.replace(/\s+/g, ' ').trim(),
+    );
+    expect(items).toEqual([
+      'Diameter 9.5 mm → changes to 9.54 mm',
+      'Brand B → changes to A',
+      'Drops, 80 kg, one strand 6 → changes to not given',
+    ]);
+  });
+
+  it('shows no waiting list when there are none', async () => {
+    const form = await open('/rope/7/edit', vi.fn());
+    expect(form.page.querySelector('.waiting')).toBeNull();
   });
 
   it('keeps the edit and explains when the server refuses it', async () => {

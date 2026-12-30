@@ -30,6 +30,7 @@ type RopeApi = Pick<
   RopeParisonV1Client,
   | 'getRopeSeries'
   | 'getRope'
+  | 'getRopeSubmissions'
   | 'getBrands'
   | 'getMetadata'
   | 'createRopeSubmission'

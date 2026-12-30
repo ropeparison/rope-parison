@@ -735,6 +735,23 @@ app-rope-table {
   border: 1px solid var(--line);
   border-radius: 14px;
 }
+.waiting ul {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.waiting li {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.waiting dt {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.waiting dd + dt {
+  margin-top: 6px;
+}
 .ropeform .field input {
   width: 100%;
   font-weight: 400;

@@ -18,8 +18,9 @@ import type {
   FieldMetadataResponse,
   RopeResponse,
   RopeValues,
+  SubmissionResponse,
 } from '@api/types';
-import { CATEGORIES, MEASURES, MEASURE_GROUPS, Measure } from '../measures';
+import { CATEGORIES, MEASURES, MEASURE_BY_KEY, MEASURE_GROUPS, Measure } from '../measures';
 import { ROPE_API, describe } from '../rope-store';
 
 type Texts = Readonly<Record<string, string | undefined>>;
@@ -67,6 +68,30 @@ type Texts = Readonly<Record<string, string | undefined>>;
             Use the manufacturer’s figures where you can. A moderator checks every
             {{ id() ? 'edit' : 'rope' }}.
           </p>
+          @if (waiting().length) {
+            <section class="waiting">
+              <h2>Edits already waiting</h2>
+              <p class="quiet">
+                These are waiting for a moderator, so there’s no need to send them again.
+              </p>
+              <ul>
+                @for (edit of waiting(); track edit.id) {
+                  <li>
+                    <dl>
+                      @for (change of edit.changes; track change.field) {
+                        <dt>{{ change.label }}</dt>
+                        <dd>
+                          {{ change.current }}<span aria-hidden="true"> → </span
+                          ><span class="sr"> changes to </span
+                          ><strong>{{ change.proposed }}</strong>
+                        </dd>
+                      }
+                    </dl>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
           <section>
             <label class="field">
               Name
@@ -177,7 +202,21 @@ export class RopeForm implements OnInit {
   protected readonly texts = signal<Texts>({});
   protected readonly errors = signal<Texts>({});
   private readonly fields = signal<ReadonlyMap<string, FieldMetadataResponse>>(new Map());
+  private readonly submissions = signal<readonly SubmissionResponse[]>([]);
   private rope?: RopeResponse;
+
+  /** Edits other people have sent for this rope, in words. */
+  protected readonly waiting = computed(() =>
+    this.submissions().map(({ id, changes }) => ({
+      id,
+      changes: changes.map(({ field, current, proposed }) => ({
+        field,
+        label: this.label(field),
+        current: this.words(field, current),
+        proposed: this.words(field, proposed),
+      })),
+    })),
+  );
 
   protected readonly groups = computed(() =>
     MEASURE_GROUPS.map((group) => ({
@@ -197,11 +236,13 @@ export class RopeForm implements OnInit {
     this.stale.set(false);
     try {
       // The list may have been open for a while, so an edit starts from the rope as it is now.
-      const [metadata, brands, rope] = await Promise.all([
+      const [metadata, brands, rope, submissions] = await Promise.all([
         this.api.getMetadata(),
         this.api.getBrands(),
         this.id() ? this.api.getRope(Number(this.id())) : undefined,
+        this.id() ? this.api.getRopeSubmissions(Number(this.id())) : [],
       ]);
+      this.submissions.set(submissions);
       this.fields.set(new Map(metadata.fields.map((field) => [field.field, field])));
       this.brands.set([...brands].sort((a, b) => a.name.localeCompare(b.name, 'en')));
       this.rope = rope;
@@ -254,6 +295,25 @@ export class RopeForm implements OnInit {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  private label(field: string): string {
+    const m = MEASURE_BY_KEY.get(field);
+    if (m) return m.test ? `${m.label}, ${m.test}` : m.label;
+    return field === 'brandId' ? 'Brand' : field === 'category' ? 'Category' : 'Name';
+  }
+
+  /** Numbers are shown as sent, because rounding could hide a small correction. */
+  private words(field: string, value: unknown): string {
+    if (value === null) return 'not given';
+    if (field === 'brandId') {
+      return this.brands().find((brand) => brand.id === value)?.name ?? 'another brand';
+    }
+    if (field === 'category') {
+      return this.categories.find((category) => category.code === value)?.label ?? `${value}`;
+    }
+    const unit = MEASURE_BY_KEY.get(field)?.unit;
+    return unit === '%' ? `${value}%` : unit ? `${value} ${unit}` : `${value}`;
   }
 
   private applies(m: Measure): boolean {

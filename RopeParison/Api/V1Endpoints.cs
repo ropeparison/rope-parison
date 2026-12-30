@@ -45,6 +45,12 @@ public static class V1Endpoints
             await Ropes(c).AddRopeAsync(rope, c.RequestAborted);
             return new SubmissionAcceptedResponse(true);
         }, 202);
+        Get<SubmissionResponse[]>(api, "/ropes/{id}/submissions", "getRopeSubmissions", async c =>
+        {
+            var id = Id(c);
+            var rope = await Ropes(c).GetRopeById_IncEditSuggestionsAsync(id, c.RequestAborted);
+            return rope.Verified ? V1RopeMapper.Moderate(rope).Submissions : throw new RopeNotFoundException(id);
+        });
         Post<EditRopeSubmissionRequest, SubmissionAcceptedResponse>(api, "/ropes/{id}/submissions", "editRopeSubmission", async (c, r) =>
         {
             var current = await Ropes(c).GetRopeByIdAsync(Id(c), c.RequestAborted);
