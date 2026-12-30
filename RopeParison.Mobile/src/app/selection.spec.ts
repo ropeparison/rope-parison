@@ -1,5 +1,5 @@
 import type { RopeResponse } from '@api/types';
-import { MEASURES, format, measure, orderLabels, read, shortTest } from './measures';
+import { MEASURES, format, measure, orderLabels, read, shortTest, stepFrom } from './measures';
 import { Filters, NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
 import { niceScale } from './scale';
 import { rope } from './testing';
@@ -95,6 +95,19 @@ describe('measures', () => {
     expect(orderLabels('brand')[1]).toBe('Z to A');
     expect(shortTest(measure('impactForce80kgTwoStrandKn'))).toBe('80 kg, 2 strands');
     expect(shortTest(measure('diameterMm'))).toBe('');
+  });
+
+  it('steps to the next round limit, and never below zero', () => {
+    const step = (key: Parameters<typeof measure>[0], from: number) => [
+      stepFrom(measure(key), from, false),
+      stepFrom(measure(key), from, true),
+    ];
+    expect(step('diameterMm', 6.9)).toEqual([6.8, 7]);
+    expect(step('massPerMetreGrams', 84)).toEqual([83, 85]);
+    expect(step('dynamicElongation55kgOneStrandPercentage', 7.6)).toEqual([7.5, 8]);
+    expect(step('radialSheathThicknessMm', 1.43)).toEqual([1.4, 1.45]);
+    expect(step('densityGramsPerMm3', 0.71)).toEqual([0.7, 0.72]);
+    expect(step('sheathSlippage', 0)).toEqual([0, 0.1]);
   });
 
   it('converts density to g/cm³', () => {
