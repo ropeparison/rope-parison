@@ -22,6 +22,7 @@ import {
   measure,
   read,
 } from '../measures';
+import { syncAddress } from '../link';
 import { CompareToggle } from '../parts/compare-toggle';
 import { FilterBar } from '../parts/filter-bar';
 import { RopeSymbols } from '../parts/rope-symbols';
@@ -260,6 +261,7 @@ export class Chart {
   });
 
   constructor() {
+    syncAddress('chart');
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       const element = this.plot().nativeElement;

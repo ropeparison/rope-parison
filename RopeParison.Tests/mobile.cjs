@@ -227,6 +227,73 @@ async function check(browser, name, options) {
     await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
     await until(points, n => n === total, 'expected every point again');
 
+    // The address follows the list and chart, so a copied link opens the same view for someone else.
+    const query = () => decodeURIComponent(new URL(page.url()).search);
+    async function address(expected) {
+        for (const end = Date.now() + 8000; query() !== expected; await page.waitForTimeout(50))
+            assert.ok(Date.now() < end, `${name}: expected ${expected}, found ${query()}`);
+    }
+    async function openShared() {
+        await page.evaluate(() => {
+            window.shared = null;
+            const keep = url => { window.shared = url; };
+            Object.defineProperty(navigator, 'share', { configurable: true, value: async data => keep(data.url) });
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async url => keep(url) } });
+        });
+        await page.getByRole('button', { name: 'Share' }).click();
+        const link = await page.waitForFunction(() => window.shared).then(h => h.jsonValue());
+        assert.equal(link, page.url());
+        if (name === 'desktop') {
+            await page.getByText('Link copied').waitFor();
+            await screen('shared');
+        }
+        const other = await browser.newContext(options);
+        const visitor = await other.newPage();
+        visitor.on('pageerror', e => issues.push(name + ' shared: ' + e.message));
+        await visitor.goto(link);
+        return { visitor, close: () => other.close() };
+    }
+    await tab('Ropes').click();
+    await until(cards, n => n === total, 'expected every rope');
+    await page.getByRole('button', { name: /^Filters/ }).click();
+    await sheet.getByLabel('Sort by').selectOption('massPerMetreGrams');
+    await sheet.getByRole('button', { name: 'Heaviest first' }).click();
+    await range(/^Diameter/).getByLabel('To', { exact: true }).fill('9.5');
+    await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
+    await page.getByRole('button', { name: 'Single', exact: true }).click();
+    // Typing isn't disturbed while the address catches up, and stays on the same place in history.
+    const visits = await page.evaluate(() => history.length);
+    await search.click();
+    await page.keyboard.type('pro dry ', { delay: 40 });
+    await address('?q=pro dry&category=single&diameter=-9.5&sort=weight-desc');
+    assert.equal(await search.inputValue(), 'pro dry ');
+    await search.fill('');
+    await address('?category=single&diameter=-9.5&sort=weight-desc');
+    assert.equal(await page.evaluate(() => history.length), visits);
+    // The ropes and their order. The comparison buttons differ, because a link to the list doesn't carry those.
+    const links = where => where.locator('.card a').allInnerTexts();
+    const listed = await links(page);
+    assert.ok(listed.length > 0 && listed.length < singles);
+    let shared = await openShared();
+    await shared.visitor.locator('.card').first().waitFor();
+    assert.deepEqual(await links(shared.visitor), listed);
+    await shared.close();
+    // The chart takes the same filters and adds its axes.
+    await tab('Chart').click();
+    await page.getByLabel('Up').selectOption('impactForce80kgOneStrandKn');
+    await address('?category=single&diameter=-9.5&y=impact-80');
+    const drawn = await points.count();
+    shared = await openShared();
+    await shared.visitor.locator('.plot .point').first().waitFor();
+    assert.equal(await shared.visitor.locator('.plot .point').count(), drawn);
+    assert.equal(await shared.visitor.getByLabel('Up').inputValue(), 'impactForce80kgOneStrandKn');
+    await shared.close();
+    // Back returns to the list as it was, in its order.
+    await page.goBack();
+    await cards.first().waitFor();
+    await address('?category=single&diameter=-9.5&sort=weight-desc');
+    assert.deepEqual(await links(page), listed);
+
     // Each site links to the other. The chart has to return through a full page load.
     await page.getByRole('link', { name: 'Classic site' }).click();
     await page.waitForURL(base + '/ropes');
