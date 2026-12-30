@@ -27,7 +27,8 @@ Added on 30 December 2026, after the first version. Both forms send to the exist
 - The form asks only for the tests that apply to the chosen category. It gets those rules from `GET /api/v1/metadata` instead of copying them.
 - An edit loads the rope again when the form opens. If the rope changes before the edit is sent, the form says so and offers the latest values.
 - Mistakes are shown beside each field, and the first one gets focus. What was typed is kept after any refusal or lost connection.
-- Moderation stays on the classic site. The classic edit page also lists edits already waiting for a rope. The new form doesn't, because the public API doesn't return them.
+- The edit form lists edits already waiting for the rope, so people don't send the same correction twice. They come from `GET /api/v1/ropes/{id}/submissions`, which needs no password because the classic edit page already shows them to everyone. Numbers appear as they were sent, because rounding could hide a small correction.
+- Moderation stays on the classic site.
 
 ## Filtering by any measurement
 
@@ -105,6 +106,8 @@ With the filters, chart colours, classic chart changes and rope end marks combin
 Shareable links add five Angular tests (28 in total). `mobile.cjs` also shares a list and a chart at each size, opens each link as a new visitor, and checks that the same ropes appear in the same order. The share menu and clipboard are replaced with stand-ins there. It passed at all three sizes. No C# code changed, so the .NET tests were not run again.
 
 The table adds four Angular tests, and the rope opening fix adds one (33 in total). `mobile.cjs` now also sorts the table, chooses columns, scrolls, uses Back, ticks ropes and shares a link at 1280 × 800, and checks that phones keep the cards. It passed three times in a row at all three sizes. A separate Edge check with slowed page code opened a rope straight after a search: 0 of 6 times before the fix and 6 of 6 after. No C# code changed, so the .NET tests were not run again.
+
+The waiting edits add two Angular tests (35 in total) and one SQL test. All 367 .NET tests passed with SQL enabled. `mobile.cjs` also opens the edit form for rope 1060, which has an edit waiting in the imported dataset, and passed at all three sizes.
 
 ## Open points
 

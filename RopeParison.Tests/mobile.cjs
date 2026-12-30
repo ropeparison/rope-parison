@@ -150,6 +150,12 @@ async function check(browser, name, options) {
     await screen('edit');
     await send.click();
     await page.getByText('Nothing has changed').waitFor();
+    // Rope 1060 has an edit waiting in the imported dataset. Rope 1035 has none.
+    assert.equal(await page.getByRole('heading', { name: 'Edits already waiting' }).count(), 0);
+    await page.goto(base + '/rope/1060/edit');
+    await page.getByRole('heading', { name: 'Edits already waiting' }).waitFor();
+    assert.ok(await page.locator('.waiting dd').count() > 0);
+    await screen('waiting');
     // Correcting a rope that isn't there, then a new rope: the category decides which tests are asked for.
     await page.goto(base + '/rope/999999/edit');
     await page.getByRole('heading', { name: 'The form didn’t load' }).waitFor();

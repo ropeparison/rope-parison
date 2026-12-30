@@ -145,7 +145,7 @@ public sealed partial class SqlApprovalTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var root = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
         Assert.Equal("3.1.0", root.GetProperty("openapi").GetString());
-        Assert.Equal(13, root.GetProperty("paths").EnumerateObject().Sum(p => p.Value.EnumerateObject().Count()));
+        Assert.Equal(14, root.GetProperty("paths").EnumerateObject().Sum(p => p.Value.EnumerateObject().Count()));
         var schemas = root.GetProperty("components").GetProperty("schemas");
         Assert.False(schemas.GetProperty("RopeValues").GetProperty("additionalProperties").GetBoolean());
         Assert.DoesNotContain("RopeDto", schemas.EnumerateObject().Select(p => p.Name));
@@ -209,6 +209,39 @@ public sealed partial class SqlApprovalTests
         Assert.Equal(0, f.ReadAudit.SyncReads);
         Assert.Equal(0, f.ReadAudit.TrackedCount);
         Assert.True(f.ReadAudit.AsyncReads > 0);
+    }
+
+    [SqlServerFact]
+    public async Task Http_waiting_edits_are_listed_for_published_ropes()
+    {
+        using var f = new SqlFixture();
+        await using var host = await HttpHost.Start(f);
+        var c = host.Client;
+        var path = $"/api/v1/ropes/{f.RopeId}/submissions";
+        using (var db = f.CreateDbContext())
+        {
+            db.Ropes.Single(r => r.RopeId == f.RopeId).Verified = false;
+            db.SaveChanges();
+        }
+        await Problem(await c.GetAsync(path), 404, "not_found");
+        using (var db = f.CreateDbContext())
+        {
+            db.Ropes.Single(r => r.RopeId == f.RopeId).Verified = true;
+            db.SaveChanges();
+        }
+        var legacy = Assert.Single((await c.GetFromJsonAsync<SubmissionResponse[]>(path))!);
+        Assert.Equal(f.SuggestionId, legacy.Id);
+        var current = await f.Data.GetRopeByIdAsync(f.RopeId);
+        var request = new EditRopeSubmissionRequest { ExpectedVersion = VersionToken.Encode(current.RowVersion), Values = Values(current) with { DiameterMm = 11, SheathPercentage = null } };
+        Assert.Equal(HttpStatusCode.Accepted, (await c.PostAsJsonAsync(path, request)).StatusCode);
+        var waiting = (await c.GetFromJsonAsync<SubmissionResponse[]>(path))!;
+        Assert.Equal(2, waiting.Length);
+        Assert.Equal(new[] { "diameterMm", "sheathPercentage" }, waiting[1].Changes.Select(x => x.Field).Order());
+        var diameter = waiting[1].Changes.Single(x => x.Field == "diameterMm");
+        Assert.Equal(current.Diameter, diameter.Current.GetDouble());
+        Assert.Equal(11, diameter.Proposed.GetDouble());
+        Assert.Equal(JsonValueKind.Null, waiting[1].Changes.Single(x => x.Field == "sheathPercentage").Proposed.ValueKind);
+        await Problem(await c.GetAsync("/api/v1/ropes/9999/submissions"), 404, "not_found");
     }
 
     [SqlServerFact]

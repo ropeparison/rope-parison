@@ -15,6 +15,7 @@ These routes are registered. `GET /api/v1/openapi.json` exports OpenAPI 3.1 from
 | `POST /api/v1/ropes/series` | `RopeSeriesRequest` / `RopeSeriesResponse` | Complete bounded selection for charts; never truncate silently. |
 | `GET /api/v1/ropes/options?includeUnverified=false` | Array of `RopeOptionResponse` | Lightweight bounded public choices. |
 | `POST /api/v1/ropes/submissions` | `CreateRopeSubmissionRequest` / `SubmissionAcceptedResponse` | Public creation; always unverified, pending moderation. |
+| `GET /api/v1/ropes/{id}/submissions` | Array of `SubmissionResponse` | Public list of the edits waiting for a published rope; an unverified or missing rope is 404. |
 | `POST /api/v1/ropes/{id}/submissions` | `EditRopeSubmissionRequest` / `SubmissionAcceptedResponse` | Public complete proposed values; one atomic grouped submission. |
 | `POST /api/v1/moderation/query` | `ModerationQueryRequest` / `ModerationPageResponse` | Password-protected page of ropes with complete pending groups. |
 | `POST /api/v1/moderation/ropes/{id}/verify` | `VerifyRopeRequest` | Verify password and expected rope version; success 204. |
