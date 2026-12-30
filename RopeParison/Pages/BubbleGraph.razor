@@ -28,6 +28,7 @@
             <h3>Bubble</h3>
         </div>
 
+        <RP_CategoryPaint />
         <comparison-chart class="grid-dimensions">
                 <SfChart @key="chartRevision" Width="100%" Height="100%">
                     <RP_ChartTooltip></RP_ChartTooltip>
@@ -50,8 +51,10 @@
                                 YName=@series.YName
                                 Size="@series.Size"
                                 Fill="@series.Fill"
+                                ZOrder="@series.Layer"
                                 YAxisName="@series.YAxisName"
                                 XAxisName="@series.XAxisName">
+                                <ChartSeriesBorder Width="1" Color="white"></ChartSeriesBorder>
                                 <ChartMarker>
                                     <RP_ChartDataLabel Visible="@displayOptions.ChartDataLabelVisible"></RP_ChartDataLabel>
                                 </ChartMarker>
@@ -204,7 +207,8 @@
                     Size = nameof(ChartPoint.BubbleSizeDouble),
                     XAxisName = "XAxis1",
                     YAxisName = "YAxis1",
-                    Fill = SeriesColors.GetSeriesColor(category),
+                    Fill = CategoryMark.Fill(category),
+                    Layer = CategoryMark.Layer(category),
                 }
             );
         }

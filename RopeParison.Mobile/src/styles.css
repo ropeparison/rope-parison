@@ -9,12 +9,7 @@
   --accent: light-dark(#0b5cad, #8cc3ff);
   --on-accent: light-dark(#ffffff, #0d2136);
   --tint: light-dark(#e4effb, #1d3650);
-  --point: light-dark(#257de0, #338ced);
-  /* Every pair stays distinct with the common kinds of colour blindness. */
-  --single: var(--point);
-  --half: light-dark(#c4278a, #e449a5);
-  --twin: light-dark(#b18406, #b39a27);
-  --triple: light-dark(#14641b, #00814a);
+  --point: var(--rope-single);
   --error: light-dark(#b3261e, #ffb4ab);
   --tabs: 60px;
 }
@@ -679,18 +674,18 @@ app-compare > h1 {
   stroke-linejoin: round;
 }
 .plot .single {
-  fill: var(--single);
+  fill: var(--rope-single);
 }
 .plot .half,
 .plot .halfTwin {
-  fill: var(--half);
+  fill: var(--rope-half);
 }
 .plot .twin,
 .plot .oftwin {
-  fill: var(--twin);
+  fill: var(--rope-twin);
 }
 .plot .triple {
-  fill: var(--triple);
+  fill: var(--rope-triple);
 }
 .plot .chosen .edge,
 .plot .ring {
@@ -712,23 +707,23 @@ app-compare > h1 {
   border-radius: 50%;
 }
 .dot.single {
-  background: var(--single);
+  background: var(--rope-single);
 }
 .dot.half {
-  background: var(--half);
+  background: var(--rope-half);
 }
 .dot.twin {
-  background: var(--twin);
+  background: var(--rope-twin);
 }
 .dot.halfTwin {
-  background: linear-gradient(90deg, var(--half) 50%, var(--twin) 50%);
+  background: linear-gradient(90deg, var(--rope-half) 50%, var(--rope-twin) 50%);
 }
 .dot.triple {
   width: 14px;
   height: 12px;
   border-radius: 0;
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
-  background: var(--triple);
+  background: var(--rope-triple);
 }
 .dot.chosen {
   width: 12px;
