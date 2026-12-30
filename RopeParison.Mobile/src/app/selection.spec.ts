@@ -1,6 +1,6 @@
 import type { RopeResponse } from '@api/types';
 import { MEASURES, format, measure, orderLabels, read, shortTest } from './measures';
-import { NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
+import { Filters, NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
 import { niceScale } from './scale';
 import { rope } from './testing';
 
@@ -33,11 +33,38 @@ describe('select', () => {
         select(ropes, {
           ...NO_FILTERS,
           brandIds: [ropes[1].brand.id],
-          diameterMin: 8,
-          diameterMax: 8,
+          ranges: { diameterMm: { min: 8, max: 8 } },
         }),
       ),
     ).toEqual(['Alpine']);
+  });
+
+  it('limits any measurement and leaves out ropes without that figure', () => {
+    const only = (min: number | null, max: number | null) =>
+      names(select(ropes, { ...NO_FILTERS, ranges: { sheathPercentage: { min, max } } }));
+    expect(only(41, null)).toEqual(['Alpine']);
+    expect(only(null, 50)).toEqual(['Alpine', 'Joker']);
+    expect(only(0, null)).toEqual(['Alpine', 'Joker']);
+  });
+
+  it('keeps each test separate', () => {
+    const tested = [
+      rope(1, 'A', 'One strand', { impactForce80kgOneStrandKn: 8 }),
+      rope(2, 'A', 'Two strands', { impactForce80kgTwoStrandKn: 8 }),
+    ];
+    const ranges = { impactForce80kgTwoStrandKn: { min: 7, max: 9 } };
+    expect(names(select(tested, { ...NO_FILTERS, ranges }))).toEqual(['Two strands']);
+  });
+
+  it('matches calculated values as shown, in the unit shown', () => {
+    const calculated = [
+      rope(1, 'A', 'B', {}, { radialSheathThicknessMm: 0.8838, densityGramsPerMm3: 0.000842 }),
+    ];
+    const found = (ranges: Filters['ranges']) =>
+      select(calculated, { ...NO_FILTERS, ranges }).length;
+    expect(found({ radialSheathThicknessMm: { min: 0.88, max: 0.88 } })).toBe(1);
+    expect(found({ radialSheathThicknessMm: { min: 0.89, max: null } })).toBe(0);
+    expect(found({ densityGramsPerMm3: { min: 0.84, max: 0.84 } })).toBe(1);
   });
 
   it('keeps unknown values last in both directions', () => {
@@ -51,9 +78,8 @@ describe('select', () => {
   });
 
   it('counts a range once', () => {
-    expect(sheetFilterCount({ ...NO_FILTERS, diameterMin: 8, diameterMax: 9, search: 'x' })).toBe(
-      1,
-    );
+    const ranges = { diameterMm: { min: 8, max: 9 } };
+    expect(sheetFilterCount({ ...NO_FILTERS, ranges, search: 'x' })).toBe(1);
   });
 });
 

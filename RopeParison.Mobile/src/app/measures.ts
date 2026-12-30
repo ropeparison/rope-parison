@@ -116,6 +116,10 @@ export function format(m: Measure, value: number | null): string {
   return m.unit === '%' ? `${text}%` : m.unit ? `${text} ${m.unit}` : text;
 }
 
+/** The number people see, for matching a typed limit against a calculated value. */
+export const rounded = (m: Measure, value: number): number =>
+  Number(value.toLocaleString('en-GB', { maximumFractionDigits: m.decimals, useGrouping: false }));
+
 /** Fits on one line in a list card. */
 export const shortTest = (m: Measure): string =>
   (m.test ?? '').replace('one strand', '1 strand').replace('two strands', '2 strands');
@@ -136,6 +140,9 @@ export function orderLabels(sort: string): readonly [string, string] {
 }
 
 export const fullLabel = (m: Measure): string => (m.test ? `${m.label}, ${m.test}` : m.label);
+
+export const axisLabel = (m: Measure): string =>
+  m.unit ? `${fullLabel(m)} (${m.unit})` : fullLabel(m);
 
 export const CATEGORIES: readonly { code: ApiCategory; label: string }[] = [
   { code: 'single', label: 'Single' },

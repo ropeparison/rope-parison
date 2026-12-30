@@ -2,7 +2,7 @@ import { Injectable, InjectionToken, computed, inject, signal } from '@angular/c
 import { ApiError, RopeParisonV1Client } from '@api/client';
 import type { RopeResponse } from '@api/types';
 import { MeasureKey } from './measures';
-import { Filters, NO_FILTERS, parseIds, select, sheetFilterCount } from './selection';
+import { Filters, NO_FILTERS, Range, parseIds, select, sheetFilterCount } from './selection';
 
 export const COMPARE_LIMIT = 4;
 const STORAGE_KEY = 'ropeparison.compare';
@@ -89,6 +89,12 @@ export class RopeStore {
 
   setFilters(change: Partial<Filters>): void {
     this.filters.update((current) => ({ ...current, ...change }));
+  }
+
+  setRange(key: MeasureKey, range: Range): void {
+    const { [key]: _, ...ranges } = this.filters().ranges;
+    const empty = range.min === null && range.max === null;
+    this.setFilters({ ranges: empty ? ranges : { ...ranges, [key]: range } });
   }
 
   clearFilters(): void {
