@@ -35,10 +35,11 @@ async function check(browser, name, options) {
     }
 
     // List, search, category and sheet filters.
-    await page.goto(base + '/m/');
+    await page.goto(base + '/');
     await cards.first().waitFor();
     const total = await cards.count();
     assert.ok(total > 100);
+    if (name === 'phone') assert.ok((await cards.first().boundingBox()).height < 145, 'test notes should fit on one line');
     await screen('list');
     const search = page.getByRole('searchbox');
     await search.fill('core protect');
@@ -52,9 +53,11 @@ async function check(browser, name, options) {
     const sheet = page.getByRole('dialog');
     await sheet.getByLabel('Sort by').selectOption('diameterMm');
     await sheet.getByLabel('To', { exact: true }).first().fill('9.5');
+    await sheet.getByRole('button', { name: 'Thickest first' }).click();
     await screen('filters');
     await sheet.getByRole('button', { name: /^Show \d+ rope/ }).click();
     await until(cards, n => n > 0 && n < singles, 'expected thin single ropes');
+    assert.match(await cards.first().innerText(), /9\.5 mm/);
     await screen('filtered');
     await page.getByRole('button', { name: 'Clear filters' }).click();
 
@@ -66,16 +69,20 @@ async function check(browser, name, options) {
     await page.goBack();
     await cards.first().waitFor();
     await page.waitForFunction(y => Math.abs(scrollY - y) < 200, before);
-    await page.goto(base + '/m/ropes/1035');
+    await page.goto(base + '/rope/1035');
     await page.getByText('0.88 mm').waitFor();
     assert.equal(await page.getByRole('link', { name: 'Suggest an edit' }).getAttribute('href'), '/editRope/1/1035');
     await screen('rope');
-    await page.goto(base + '/m/ropes/999999');
+    await page.goto(base + '/rope/999999');
     await page.getByRole('heading', { name: 'Rope not found' }).waitFor();
 
     // A shared comparison, its limit and its address.
-    await page.goto(base + '/m/compare?ropes=1192,1193,1035,1072');
+    await page.goto(base + '/compare?ropes=1192,1193,1035,1072');
     await page.locator('.compare thead th').nth(3).waitFor();
+    // The names stay in view, and leave most of a small screen for the numbers.
+    await page.getByText('Density').scrollIntoViewIfNeeded();
+    const names = await page.locator('.compare thead th').first().boundingBox();
+    assert.ok(Math.abs(names.y) < 2 && names.height < 100, `${name}: names at ${names.y}, ${names.height} high`);
     await screen('compare4');
     await tab('Ropes').click();
     await cards.first().waitFor();
@@ -102,6 +109,15 @@ async function check(browser, name, options) {
     await page.getByLabel('Up').selectOption('impactForce80kgOneStrandKn');
     await page.getByText(/without both values are left out/).waitFor();
     await until(points, n => n > 0 && n < total, 'expected fewer points');
+
+    // Each site links to the other. The chart has to return through a full page load.
+    await page.getByRole('link', { name: 'Classic site' }).click();
+    await page.waitForURL(base + '/ropes');
+    await page.locator('.e-grid .e-row').first().waitFor();
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.getByRole('link', { name: 'New site' }).click();
+    await page.waitForURL(base + '/');
+    await until(cards, n => n === total, 'expected the new site');
     await context.close();
 }
 

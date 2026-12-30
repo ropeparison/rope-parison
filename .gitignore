@@ -366,4 +366,4 @@ FodyWeavers.xsd
 deployment/private/
 
 # Angular build output, produced from RopeParison.Mobile
-RopeParison/wwwroot/m/
+RopeParison/wwwroot/app/

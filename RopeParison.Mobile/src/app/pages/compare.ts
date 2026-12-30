@@ -25,7 +25,7 @@ import { parseIds } from '../selection';
       </p>
     }
     @if (ropes().length) {
-      <table class="compare">
+      <table class="compare" [class.many]="ropes().length > 2">
         <caption class="sr">
           Measurements side by side. Bars show each value against the highest in its row.
         </caption>
@@ -34,7 +34,15 @@ import { parseIds } from '../selection';
             @for (rope of ropes(); track rope.id) {
               <th scope="col">
                 <span class="quiet">{{ rope.brand.name }}</span>
-                <a [routerLink]="['/ropes', rope.id]">{{ rope.values.name }}</a>
+                <a [routerLink]="['/rope', rope.id]">{{ rope.values.name }}</a>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            @for (rope of ropes(); track rope.id) {
+              <td class="actions">
                 <span class="quiet">{{ category(rope.values.category) }}</span>
                 <button
                   type="button"
@@ -44,10 +52,10 @@ import { parseIds } from '../selection';
                 >
                   Remove
                 </button>
-              </th>
+              </td>
             }
           </tr>
-        </thead>
+        </tbody>
         @for (group of groups(); track group.name) {
           <tbody>
             @for (row of group.rows; track row.key) {

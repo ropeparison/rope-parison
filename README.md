@@ -15,7 +15,7 @@ ASP.NET Core Blazor Server
 Entity Framework Core  
 SQL Server  
 Syncfusion Blazor (thanks to Syncfusion for their community licence)  
-Angular for the [mobile UI](RopeParison.Mobile/README.md) at `/m/`  
+Angular for the [default, mobile-first site](RopeParison.Mobile/README.md)  
 
 ## Development
 

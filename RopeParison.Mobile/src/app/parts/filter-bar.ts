@@ -2,12 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  computed,
   inject,
   input,
   viewChild,
 } from '@angular/core';
 import type { ApiCategory } from '@api/types';
-import { CATEGORIES, MEASURE_GROUPS, fullLabel } from '../measures';
+import { CATEGORIES, MEASURE_GROUPS, fullLabel, orderLabels } from '../measures';
 import { RopeStore } from '../rope-store';
 import { Filters } from '../selection';
 
@@ -72,14 +73,17 @@ type Bound = 'diameterMin' | 'diameterMax' | 'weightMin' | 'weightMax';
               }
             </select>
           </label>
-          <label class="check">
-            <input
-              type="checkbox"
-              [checked]="store.filters().descending"
-              (change)="store.setFilters({ descending: checked($event) })"
-            />
-            Highest first, or Z to A
-          </label>
+          <div class="order" role="group" aria-label="Order">
+            @for (name of orders(); track $index) {
+              <button
+                type="button"
+                [attr.aria-pressed]="store.filters().descending === ($index === 1)"
+                (click)="store.setFilters({ descending: $index === 1 })"
+              >
+                {{ name }}
+              </button>
+            }
+          </div>
         }
         @for (range of ranges; track range.name) {
           <fieldset class="range">
@@ -134,6 +138,7 @@ export class FilterBar {
   protected readonly categories = CATEGORIES;
   protected readonly groups = MEASURE_GROUPS;
   protected readonly label = fullLabel;
+  protected readonly orders = computed(() => orderLabels(this.store.filters().sort));
   protected readonly basics = [
     { key: 'name', label: 'Name' },
     { key: 'brand', label: 'Brand' },
@@ -155,10 +160,6 @@ export class FilterBar {
 
   protected text(event: Event): string {
     return (event.target as HTMLInputElement | HTMLSelectElement).value;
-  }
-
-  protected checked(event: Event): boolean {
-    return (event.target as HTMLInputElement).checked;
   }
 
   protected setBound(bound: Bound, event: Event): void {

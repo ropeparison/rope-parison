@@ -8,7 +8,7 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/rope-list').then((m) => m.RopeList),
   },
   {
-    path: 'ropes/:id',
+    path: 'rope/:id',
     title: 'Rope · RopeParison',
     loadComponent: () => import('./pages/rope-detail').then((m) => m.RopeDetail),
   },

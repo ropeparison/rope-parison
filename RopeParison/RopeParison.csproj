@@ -26,9 +26,9 @@
     <ProjectReference Include="..\RopeParison.Security\RopeParison.Security.csproj" />
   </ItemGroup>
 
-  <!-- The Angular build in RopeParison.Mobile writes to wwwroot/m, which is not in source control. -->
+  <!-- The Angular build in RopeParison.Mobile writes to wwwroot/app, which is not in source control. -->
   <Target Name="RequireMobileUi" BeforeTargets="PrepareForPublish">
-    <Error Condition="!Exists('wwwroot/m/index.html')" Text="Build the mobile UI before publishing: run npm ci and npm run build in RopeParison.Mobile." />
+    <Error Condition="!Exists('wwwroot/app/index.html')" Text="Build the mobile UI before publishing: run npm ci and npm run build in RopeParison.Mobile." />
   </Target>
 
 </Project>
