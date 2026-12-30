@@ -1,0 +1,92 @@
+@page "/ropeHistory"
+@using System.Globalization
+@using RopeParison.Logic.Services
+@using RopeParison.Protocol
+@implements IDisposable
+@inject IRopeService RopeService
+
+<div class="maincontent">
+    <h3>Rope History</h3>
+    <p>Every rope and edit submitted since this record began, and what was decided. Moderators share a password, so it doesn't show who made a change.</p>
+    <form @onsubmit="() => Load(0)">
+        <ModeratorPassword @bind-Value="password" Disabled="busy" />
+        <button type="submit" class="btn btn-primary" disabled="@busy">Show history</button>
+    </form>
+    @if (message != null) { <div role="alert" class="alert alert-warning mt-3">@message</div> }
+    @if (page != null)
+    {
+        <p class="mt-3" role="status">@(page.TotalCount == 0 ? "Nothing has been recorded yet." : $"{skip + 1} to {skip + page.Items.Count} of {page.TotalCount}, newest first")</p>
+        @foreach (var entry in page.Items)
+        {
+            <section class="card mb-3" @key="entry.Id">
+                <div class="card-body">
+                    <h4>@Title(entry.Action): @entry.RopeName</h4>
+                    <p>
+                        @entry.OccurredAtUtc.ToString("d MMMM yyyy, HH:mm", CultureInfo.InvariantCulture) UTC, rope @entry.RopeId@(entry.SubmissionId is { } id ? $", edit {id.ToString()[..8]}" : "")
+                    </p>
+                    @if (entry.Changes.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead><tr><th scope="col">Property</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+                                <tbody>
+                                    @foreach (var change in entry.Changes)
+                                    {
+                                        <tr><th scope="row">@RopeFormDisplay.Label(change.Field)</th><td>@(change.From ?? "Not specified")</td><td>@(change.To ?? "Not specified")</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </section>
+        }
+        @if (skip > 0) { <button type="button" class="btn btn-outline-secondary mr-2" disabled="@busy" @onclick="() => Load(skip - PageSize)">Newer</button> }
+        @if (skip + PageSize < page.TotalCount) { <button type="button" class="btn btn-outline-secondary" disabled="@busy" @onclick="() => Load(skip + PageSize)">Older</button> }
+    }
+</div>
+
+@code {
+    private const int PageSize = 50;
+    private readonly CancellationTokenSource closed = new();
+    private string password = "";
+    private string? message;
+    private bool busy;
+    private int skip;
+    private RopeHistoryPageDto? page;
+
+    private async Task Load(int from)
+    {
+        if (busy) return;
+        busy = true;
+        message = null;
+        try
+        {
+            page = await RopeService.GetHistoryAsync(from, PageSize, password, closed.Token);
+            skip = from;
+        }
+        catch (OperationCanceledException) when (closed.IsCancellationRequested) { }
+        catch (UnauthorizedAccessException) { page = null; message = "Password incorrect. Use the password for processing edits."; }
+        catch (Exception ex)
+        {
+            Serilog.Log.Error(ex, "Rope history failed to load");
+            message = "The history could not be loaded. Try again.";
+        }
+        finally { busy = false; }
+    }
+
+    private static string Title(RopeHistoryAction action) => action switch
+    {
+        RopeHistoryAction.RopeAdded => "Rope added",
+        RopeHistoryAction.RopeVerified => "Rope verified",
+        RopeHistoryAction.RopeUpdated => "Rope updated",
+        RopeHistoryAction.RopeDeleted => "Rope deleted",
+        RopeHistoryAction.EditSubmitted => "Edit submitted",
+        RopeHistoryAction.EditApproved => "Edit approved",
+        RopeHistoryAction.EditRejected => "Edit rejected",
+        RopeHistoryAction.EditDiscarded => "Edit discarded with its rope",
+        _ => action.ToString()
+    };
+
+    public void Dispose() { closed.Cancel(); closed.Dispose(); }
+}

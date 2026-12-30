@@ -22,7 +22,7 @@ These routes are registered. `GET /api/v1/openapi.json` exports OpenAPI 3.1 from
 | `POST /api/v1/moderation/submissions/{id}/approve` | `ApproveSubmissionRequest` | Approve-edit password and expected rope version; atomic group approval; success 204. |
 | `POST /api/v1/moderation/submissions/{id}/reject` | `RejectSubmissionRequest` | Approve-edit password; remove the complete group; success 204. |
 
-Read-only query POSTs allow typed arrays and selection objects without depending on a grid library's URL syntax. They do not change state. Normal reads return 200. Public submissions return 202 after persistence succeeds, indicating that moderation is still pending; `changed:false` reports an unchanged edit without creating a group. There is no durable submission receipt/history in this stage.
+Read-only query POSTs allow typed arrays and selection objects without depending on a grid library's URL syntax. They do not change state. Normal reads return 200. Public submissions return 202 after persistence succeeds, indicating that moderation is still pending; `changed:false` reports an unchanged edit without creating a group. The response has no receipt. The server keeps a [history](../../reviews/ROPE_HISTORY.md), which has no HTTP route.
 
 ## JSON and write ownership
 
@@ -102,4 +102,4 @@ Python 3, Node 22 or later, and pnpm 11.25.0 are the generation/test tools; Type
 
 Next: build an Angular read-only rope-list pilot alongside Blazor using the generated client. Start with publication defaults, selection semantics, paging/sorting and visible request/error/loading behavior before expanding into editing or moderation.
 
-Compatible optional response additions can stay in v1. Renaming/removing fields, changing units/null/full-replacement semantics, changing existing category codes or request requirements needs a new version once published. These local contracts may still be refined before the coordinated major release. Angular follows endpoint and generated-client verification; shared-password sign-in replacement and durable moderation history remain separate deferred work.
+Compatible optional response additions can stay in v1. Renaming/removing fields, changing units/null/full-replacement semantics, changing existing category codes or request requirements needs a new version once published. These local contracts may still be refined before the coordinated major release. Angular follows endpoint and generated-client verification; shared-password sign-in replacement remains separate deferred work.

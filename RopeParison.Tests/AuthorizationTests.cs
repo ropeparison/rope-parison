@@ -16,7 +16,7 @@ public class AuthorizationTests
 
     public static IEnumerable<object?[]> DeniedCases()
     {
-        foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject" })
+        foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject", "History" })
         foreach (var password in new[] { null, "", " ", "wrong", TestFixture.EditPassword, TestFixture.VerifyPassword, TestFixture.DeletePassword })
             if (password != RequiredPassword(operation)) yield return new object?[] { operation, password };
     }
@@ -28,6 +28,7 @@ public class AuthorizationTests
         "Update" => service.UpdateRopeAsync(TestFixture.Rope(), password),
         "Approve" => service.ApproveRopeEditSuggestionAsync(83, 10, TestFixture.Version, password),
         "Reject" => service.DeleteRopeEditSuggestionAsync(83, password),
+        "History" => service.GetHistoryAsync(0, 50, password),
         _ => throw new ArgumentException(nameof(operation))
     };
 
@@ -48,6 +49,7 @@ public class AuthorizationTests
     [InlineData("Update", "Update:10")]
     [InlineData("Approve", "Implement:83")]
     [InlineData("Reject", "DeleteSuggestion:83")]
+    [InlineData("History", "History:0:50")]
     public async Task Correct_operation_password_allows_the_command(string operation, string expectedCall)
     {
         var data = new RecordingRopeDataService { RopeAfterApproval = TestFixture.Rope() };
@@ -61,7 +63,7 @@ public class AuthorizationTests
         var data = new RecordingRopeDataService();
         var passwords = new PasswordService(new PasswordSecurityServiceSettingsBased(new ConfigurationBuilder().Build()));
         var service = new RopeService(data, new CategoryService(), passwords);
-        foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject" })
+        foreach (var operation in new[] { "Verify", "Remove", "Update", "Approve", "Reject", "History" })
             await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Invoke(service, operation, "anything"));
         Assert.Empty(data.Calls);
         await service.AddRopeAsync(TestFixture.Rope());

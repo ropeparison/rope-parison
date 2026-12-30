@@ -15,7 +15,14 @@ public partial class RopeDataService
                 UpdateRope(rope, ropeDto);
                 db.Ropes.Add(rope);
 
+                // The first save assigns the rope's ID, which its history entry needs.
+                await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
                 await SaveChangesAsync(db, cancellationToken);
+                await db.Entry(rope).Reference(r => r.Brand).LoadAsync(cancellationToken);
+                Record(db, RopeHistoryAction.RopeAdded, rope.RopeId, rope.Name, null,
+                    HistoryValues(rope).Where(v => v.Value != null).Select(v => new RopeHistoryChange(v.Key, null, v.Value)));
+                await SaveChangesAsync(db, cancellationToken);
+                await transaction.CommitAsync(cancellationToken);
             }
         }
 
@@ -28,7 +35,10 @@ public partial class RopeDataService
                     ?? throw new RopeNotFoundException(ropeDto.RopeId);
                 CheckVersion(db, rope, ropeDto.RowVersion);
 
+                var before = HistoryValues(rope);
                 UpdateRope(rope, ropeDto);
+                rope.Brand = await db.Brands.SingleAsync(b => b.BrandId == rope.BrandId, cancellationToken);
+                Record(db, RopeHistoryAction.RopeUpdated, rope.RopeId, rope.Name, null, Differences(before, HistoryValues(rope)));
                 // Even a no-op update must advance/check the parent version.
                 db.Entry(rope).Property(r => r.Name).IsModified = true;
                 await SaveChangesAsync(db, cancellationToken);
@@ -48,6 +58,7 @@ public partial class RopeDataService
                     ?? throw new RopeNotFoundException(ropeId);
                 CheckVersion(db, rope, expectedVersion);
                 await CheckPendingSubmissionLimitAsync(db, ropeId, cancellationToken);
+                await db.Entry(rope).Reference(r => r.Brand).LoadAsync(cancellationToken);
                 var submissionId = Guid.NewGuid();
                 foreach (var dto in suggestions)
                 {
@@ -57,6 +68,8 @@ public partial class RopeDataService
                     suggestion.SubmissionId = submissionId;
                     rope.RopeEditSuggestions.Add(suggestion);
                 }
+                Record(db, RopeHistoryAction.EditSubmitted, ropeId, rope.Name, submissionId,
+                    await ProposedChangesAsync(db, rope, rope.RopeEditSuggestions.ToList(), cancellationToken));
                 await SaveChangesAsync(db, cancellationToken);
                 return true;
             }, cancellationToken);
@@ -75,17 +88,19 @@ public partial class RopeDataService
         {
             await using (var db = await _dbContextFactory.CreateDbContextAsync(cancellationToken))
             {
-                var rope = await db.Ropes.FirstOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken);
-                if (rope == null) throw new RopeNotFoundException(ropeId);
+                var rope = await db.Ropes.Include(r => r.Brand).FirstOrDefaultAsync(r => r.RopeId == ropeId, cancellationToken)
+                    ?? throw new RopeNotFoundException(ropeId);
                 CheckVersion(db, rope, expectedVersion);
-                if (rope != null)
-                {
-                    var rES = await db.RopeEditSuggestions.Where(x => x.RopeId == ropeId).ToListAsync(cancellationToken);
-                    db.RopeEditSuggestions.RemoveRange(rES);
-
-                    db.Ropes.Remove(rope);
-                    await SaveChangesAsync(db, cancellationToken);
-                }
+                var pending = await db.RopeEditSuggestions.Where(x => x.RopeId == ropeId).OrderBy(x => x.RopeEditSuggestionId).ToListAsync(cancellationToken);
+                // Legacy suggestions have no submission id and are separate edits.
+                foreach (var submission in pending.GroupBy(s => (s.SubmissionId, Legacy: s.SubmissionId == null ? s.RopeEditSuggestionId : 0)))
+                    Record(db, RopeHistoryAction.EditDiscarded, ropeId, rope.Name, submission.Key.SubmissionId,
+                        await ProposedChangesAsync(db, rope, submission.ToList(), cancellationToken));
+                Record(db, RopeHistoryAction.RopeDeleted, ropeId, rope.Name, null,
+                    HistoryValues(rope).Where(v => v.Value != null).Select(v => new RopeHistoryChange(v.Key, v.Value, null)));
+                db.RopeEditSuggestions.RemoveRange(pending);
+                db.Ropes.Remove(rope);
+                await SaveChangesAsync(db, cancellationToken);
             }
         }
 
@@ -100,6 +115,7 @@ public partial class RopeDataService
                 {
                     rope.Verified = true;
                     db.Entry(rope).Property(r => r.Verified).IsModified = true;
+                    Record(db, RopeHistoryAction.RopeVerified, ropeId, rope.Name, null, []);
                     await SaveChangesAsync(db, cancellationToken);
                 }
             }
@@ -121,12 +137,16 @@ public partial class RopeDataService
             CheckVersion(db, rope, expectedVersion);
 
             var submission = await GetSubmissionAsync(db, suggestion, cancellationToken);
+            var before = HistoryValues(rope);
             foreach (var change in submission) UpdateRope(rope, change);
             // An approved brand edit changes the FK before EF relationship fixup.
             rope.Brand = await db.Brands.SingleAsync(b => b.BrandId == rope.BrandId, cancellationToken);
             var candidate = ToDto(rope);
             await prepareForWrite(candidate, cancellationToken);
             UpdateRope(rope, candidate);
+            // Records what was applied, which can include measurements cleared by a category change.
+            Record(db, RopeHistoryAction.EditApproved, rope.RopeId, rope.Name, suggestion.SubmissionId,
+                Differences(before, HistoryValues(rope), submission.Select(s => s.RopeProperty)));
             db.Entry(rope).Property(r => r.Name).IsModified = true;
             db.RopeEditSuggestions.RemoveRange(submission);
             await SaveChangesAsync(db, cancellationToken);
@@ -139,7 +159,11 @@ public partial class RopeDataService
             await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
             var suggestion = await db.RopeEditSuggestions.SingleOrDefaultAsync(r => r.RopeEditSuggestionId == ropeEditSuggestionId, cancellationToken)
                 ?? throw new SubmissionNotFoundException();
-            db.RopeEditSuggestions.RemoveRange(await GetSubmissionAsync(db, suggestion, cancellationToken));
+            var submission = await GetSubmissionAsync(db, suggestion, cancellationToken);
+            var rope = await db.Ropes.AsNoTracking().Include(r => r.Brand).SingleAsync(r => r.RopeId == suggestion.RopeId, cancellationToken);
+            Record(db, RopeHistoryAction.EditRejected, rope.RopeId, rope.Name, suggestion.SubmissionId,
+                await ProposedChangesAsync(db, rope, submission, cancellationToken));
+            db.RopeEditSuggestions.RemoveRange(submission);
             await SaveChangesAsync(db, cancellationToken);
             await transaction.CommitAsync(cancellationToken);
         }

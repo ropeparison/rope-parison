@@ -75,5 +75,6 @@ internal sealed class RecordingRopeDataService : IRopeDataService
     public Task<List<object?>> GetRopeColumnValuesAsync(RopeFilterADto filter, RopeTableQuery page, string field, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<List<RopeOptionDto>> GetRopeOptionsAsync(RopeLookupMode mode, CancellationToken cancellationToken = default) => throw new NotSupportedException();
     public Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    public Task<RopeHistoryPageDto> GetHistoryAsync(int skip, int take, CancellationToken cancellationToken = default) { Calls.Add($"History:{skip}:{take}"); return Task.FromResult(new RopeHistoryPageDto([], 0)); }
     public Task<int> GetSubmissionRopeIdAsync(int submissionId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
 }

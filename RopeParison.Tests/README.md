@@ -67,6 +67,10 @@ Set NODE_PATH to the parent node_modules directory if Playwright is installed ou
 
 SqlPendingEditLimitTests seeds backlogs at and above the 5,000-change limit in disposable databases, and runs an approval against an open read. SqlPendingEditCapTests covers the limit of 50 waiting submissions per rope. See [the evidence](../reviews/PENDING_EDIT_LIMITS.md).
 
+## Rope history
+
+SqlHistoryTests covers what each action records, entries outliving their rope, paging, and no entry after a failed change. The release scripts, including `Add-RopeHistory.sql`, are exercised by SqlComputedMeasurementsTests. See [the notes](../reviews/ROPE_HISTORY.md).
+
 ## Computed measurements
 
 SqlComputedMeasurementsTests exercises the checked-in release and legacy-table removal scripts on disposable SQL databases. The Edge comparison suite expects the [local migration](../deployment/COMPUTED_MEASUREMENTS.md) and sample rope 1035 with estimated thickness 0.88 mm.

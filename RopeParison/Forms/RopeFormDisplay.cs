@@ -17,10 +17,12 @@ public static class RopeFormDisplay
         !m.LogicalName.StartsWith("RopeCalculatedParameterSet.") &&
         (!Enum.TryParse<RopeProperty>(m.LogicalName, out var field) || !CategoryMeasurements.Contains(field) || CategoryRules.Supports(rope.Category?.Category, field)));
 
-    public static string Label(RopeEditSuggestionDto change) =>
-        Metadata.All.FirstOrDefault(m => m.LogicalName == change.RopeProperty.ToString() ||
-            (change.RopeProperty == RopeProperty.Brand && m.LogicalName == "Brand.Name") ||
-            (change.RopeProperty == RopeProperty.Category && m.LogicalName == "Category.Name"))?.Label() ?? change.RopeProperty.ToString();
+    public static string Label(RopeEditSuggestionDto change) => Label(change.RopeProperty);
+
+    public static string Label(RopeProperty field) =>
+        Metadata.All.FirstOrDefault(m => m.LogicalName == field.ToString() ||
+            (field == RopeProperty.Brand && m.LogicalName == "Brand.Name") ||
+            (field == RopeProperty.Category && m.LogicalName == "Category.Name"))?.Label() ?? field.ToString();
 
     public static string Value(RopeDto rope, string path)
     {

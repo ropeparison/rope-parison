@@ -19,6 +19,7 @@ public interface IRopeDataService
     Task<List<RopeOptionDto>> GetRopeOptionsAsync(RopeLookupMode mode, CancellationToken cancellationToken = default);
 
     Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, CancellationToken cancellationToken = default);
+    Task<RopeHistoryPageDto> GetHistoryAsync(int skip, int take, CancellationToken cancellationToken = default);
     Task<int> GetSubmissionRopeIdAsync(int submissionId, CancellationToken cancellationToken = default);
 
     // Commands used by HTTP and Blazor. Preparation stays inside approval's transaction.

@@ -29,6 +29,6 @@ The down migration drops the grouping identifier. Do not downgrade with pending 
 
 ## Remaining work
 
-Individual sign-in and durable submission/decision history remain deferred. Submission rows are still deleted on approval/rejection; grouping is not an audit log. A submission does not preserve a historical before-image: moderators compare against the current rope, and the reviewed rowversion prevents changes between review and approval. Sustained concurrent-load/deadlock testing remains separate work.
+Individual sign-in remains deferred. Submission rows are still deleted on approval/rejection. Since 30 December 2026 the [rope history](ROPE_HISTORY.md) keeps a lasting record of them. A submission does not preserve a historical before-image: moderators compare against the current rope, and the reviewed rowversion prevents changes between review and approval. Sustained concurrent-load/deadlock testing remains separate work.
 
 The sheath-percentage interpretation and bulk correction of stored thicknesses remain unresolved. This change does not repair that dataset, introduce HTTP API contracts, Terraform or Angular.

@@ -26,6 +26,7 @@ namespace RopeParison.Logic.Services
         Task<List<RopeOptionDto>> GetRopeOptionsAsync(RopeLookupMode mode, CancellationToken cancellationToken = default);
 
         Task<RopePageDto> GetModerationPageAsync(RopeTableQuery page, string? password, CancellationToken cancellationToken = default);
+        Task<RopeHistoryPageDto> GetHistoryAsync(int skip, int take, string? password, CancellationToken cancellationToken = default);
         Task ApproveSubmissionAsync(int submissionId, byte[] expectedVersion, string? password, CancellationToken cancellationToken = default);
 
         Task AddRopeAsync(RopeDto rope, CancellationToken cancellationToken = default);
@@ -83,6 +84,12 @@ namespace RopeParison.Logic.Services
         {
             RequirePassword(password, _passwordService.CheckPassword_Edit);
             return _ropeDataService.GetModerationPageAsync(page, cancellationToken);
+        }
+
+        public Task<RopeHistoryPageDto> GetHistoryAsync(int skip, int take, string? password, CancellationToken cancellationToken = default)
+        {
+            RequirePassword(password, _passwordService.CheckPassword_Edit);
+            return _ropeDataService.GetHistoryAsync(skip, take, cancellationToken);
         }
 
         public async Task ApproveSubmissionAsync(int submissionId, byte[] expectedVersion, string? password, CancellationToken cancellationToken = default)
