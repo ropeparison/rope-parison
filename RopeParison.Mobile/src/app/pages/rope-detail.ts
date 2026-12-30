@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MEASURE_GROUPS, categoryLabel, format, read } from '../measures';
-import { CompareToggle } from '../parts/compare-toggle';
+import { PickToggle } from '../parts/pick-toggle';
 import { RopeSymbols } from '../parts/rope-symbols';
 import { RopeStore } from '../rope-store';
 
 @Component({
   selector: 'app-rope-detail',
-  imports: [CompareToggle, RopeSymbols, RouterLink],
+  imports: [PickToggle, RopeSymbols, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <p class="back"><a routerLink="/">‹ All ropes</a></p>
@@ -20,7 +20,7 @@ import { RopeStore } from '../rope-store';
           </p>
           <h1>{{ rope.values.name }}</h1>
         </div>
-        <app-compare-toggle [rope]="rope" />
+        <app-pick-toggle [rope]="rope" />
       </div>
       <div class="groups">
         @for (group of groups(); track group.name) {

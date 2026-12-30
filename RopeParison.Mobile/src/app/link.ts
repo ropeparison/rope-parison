@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import type { ApiCategory } from '@api/types';
 import { COLUMNS, ColumnKey } from './columns';
 import { CATEGORIES, MEASURES, MeasureKey } from './measures';
-import { RopeStore } from './rope-store';
+import { PICK_LIMIT, RopeStore } from './rope-store';
 import { Filters, NO_FILTERS, Range, parseIds } from './selection';
 
 /**
@@ -45,19 +45,22 @@ export interface View {
   readonly y: MeasureKey;
   /** Table columns, or null for the usual ones. */
   readonly columns: readonly ColumnKey[] | null;
+  /** The picks, when the chart shows only those. */
+  readonly ropes: readonly number[] | null;
 }
 export const DEFAULT_VIEW: View = {
   filters: NO_FILTERS,
   x: 'diameterMm',
   y: 'massPerMetreGrams',
   columns: null,
+  ropes: null,
 };
 
 export type Page = 'list' | 'chart';
 type Params = Record<string, string>;
 
 /** The settings that differ from the defaults, in a fixed order. */
-export function toParams({ filters, x, y, columns }: View, page: Page): Params {
+export function toParams({ filters, x, y, columns, ropes }: View, page: Page): Params {
   const params: Params = {};
   const search = filters.search.trim();
   if (search) params['q'] = search;
@@ -71,6 +74,7 @@ export function toParams({ filters, x, y, columns }: View, page: Page): Params {
   if (page === 'chart') {
     if (x !== DEFAULT_VIEW.x) params['x'] = NAMES[x];
     if (y !== DEFAULT_VIEW.y) params['y'] = NAMES[y];
+    if (ropes?.length) params['ropes'] = ropes.join();
   } else {
     if (filters.sort !== NO_FILTERS.sort || filters.descending) {
       params['sort'] = columnName(filters.sort) + (filters.descending ? '-desc' : '');
@@ -103,6 +107,7 @@ export function fromParams(
   const sortKey = sort === 'name' ? sort : COLUMNS.find((key) => columnName(key) === sort);
   const names = (page === 'list' && get('columns')?.split(',')) || [];
   const columns = COLUMNS.filter((key) => names.includes(columnName(key)));
+  const ropes = page === 'chart' ? parseIds(get('ropes'), PICK_LIMIT) : [];
   return {
     filters: {
       search: (get('q') ?? '').slice(0, 100),
@@ -117,6 +122,7 @@ export function fromParams(
     x: (page === 'chart' && KEYS.get(get('x') ?? '')) || DEFAULT_VIEW.x,
     y: (page === 'chart' && KEYS.get(get('y') ?? '')) || DEFAULT_VIEW.y,
     columns: columns.length || names[0] === 'none' ? columns : null,
+    ropes: ropes.length ? ropes : null,
   };
 }
 

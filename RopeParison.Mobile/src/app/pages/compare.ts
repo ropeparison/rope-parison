@@ -10,7 +10,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { MEASURE_GROUPS, categoryLabel, format, read } from '../measures';
 import { RopeSymbols } from '../parts/rope-symbols';
-import { COMPARE_LIMIT, RopeStore } from '../rope-store';
+import { COMPARE_LIMIT, PICK_LIMIT, RopeStore } from '../rope-store';
 import { parseIds } from '../selection';
 
 @Component({
@@ -24,6 +24,27 @@ import { parseIds } from '../selection';
         {{ missing() === 1 ? 'One rope in this link is' : missing() + ' ropes in this link are' }}
         no longer available.
       </p>
+    }
+    @if (others().length) {
+      <details class="others">
+        <summary>Showing {{ limit }} of your {{ store.pickedRopes().length }} picks</summary>
+        <ul>
+          @for (rope of others(); track rope.id) {
+            <li>
+              <span
+                ><span class="quiet">{{ rope.brand.name }}</span> {{ rope.values.name }}</span
+              >
+              <button
+                type="button"
+                [attr.aria-label]="'Show ' + rope.values.name"
+                (click)="store.showPick(rope.id)"
+              >
+                Show
+              </button>
+            </li>
+          }
+        </ul>
+      </details>
     }
     @if (ropes().length) {
       <table class="compare" [class.many]="ropes().length > 2">
@@ -50,7 +71,7 @@ import { parseIds } from '../selection';
                   type="button"
                   class="link"
                   [attr.aria-label]="'Remove ' + rope.values.name"
-                  (click)="store.toggleCompare(rope.id)"
+                  (click)="store.togglePick(rope.id)"
                 >
                   Remove
                 </button>
@@ -85,13 +106,14 @@ import { parseIds } from '../selection';
         – means not recorded, or not tested for that type of rope. Only compare results from the
         same test.
       </p>
-      @if (ropes().length < limit) {
-        <a class="button" routerLink="/">Add another rope</a>
-      }
+      <p class="buttons">
+        <a class="button" routerLink="/">Pick more ropes</a>
+        <button type="button" (click)="store.setPicks([])">Clear picks</button>
+      </p>
     } @else {
       <section class="message">
-        <p>Choose up to {{ limit }} ropes to see them side by side.</p>
-        <a class="button primary" routerLink="/">Choose ropes</a>
+        <p>Pick ropes to see them side by side, up to {{ limit }} at a time.</p>
+        <a class="button primary" routerLink="/">Pick ropes</a>
       </section>
     }
   `,
@@ -104,7 +126,10 @@ export class Compare {
   protected readonly limit = COMPARE_LIMIT;
   protected readonly category = categoryLabel;
   protected readonly ropes = this.store.compared;
-  protected readonly missing = computed(() => this.store.compareIds().length - this.ropes().length);
+  protected readonly missing = computed(
+    () => this.store.picks().length - this.store.pickedRopes().length,
+  );
+  protected readonly others = computed(() => this.store.pickedRopes().slice(COMPARE_LIMIT));
 
   protected readonly groups = computed(() =>
     MEASURE_GROUPS.map((group) => ({
@@ -131,11 +156,11 @@ export class Compare {
   constructor() {
     // The address wins when it changes. Otherwise the address follows the selection.
     effect(() => {
-      const ids = parseIds(this.ropesParam(), COMPARE_LIMIT);
-      if (ids.length) untracked(() => this.store.setCompare(ids));
+      const ids = parseIds(this.ropesParam(), PICK_LIMIT);
+      if (ids.length) untracked(() => this.store.setPicks(ids));
     });
     effect(() => {
-      const ropes = this.store.compareParam();
+      const ropes = this.store.picksParam();
       if (ropes !== (untracked(this.ropesParam) ?? null)) {
         void this.router.navigate(['/compare'], { queryParams: { ropes }, replaceUrl: true });
       }

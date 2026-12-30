@@ -30,6 +30,7 @@ describe('links', () => {
     x: DEFAULT_VIEW.x,
     y: DEFAULT_VIEW.y,
     columns: ['category', 'massPerMetreGrams'],
+    ropes: null,
   };
 
   it('uses short names and leaves out the defaults', () => {
@@ -57,6 +58,7 @@ describe('links', () => {
         x: key,
         y: key,
         columns: null,
+        ropes: [7, 3],
       };
       const query = new URLSearchParams(toParams(view, 'chart')).toString();
       expect(read(query, 'chart')).toEqual(view);
@@ -111,6 +113,22 @@ describe('addresses', () => {
     await harness.fixture.whenStable();
     expect(store.results().map((r) => r.id)).toEqual([2]);
     await vi.waitFor(() => expect(url()).toBe('/?category=single&sort=diameter-desc'));
+  });
+
+  it('opens a chart of someone’s picks, and drops them when the switch is off', async () => {
+    const { store, harness, url } = await open('/chart?ropes=2,1');
+    expect(store.picks()).toEqual([2, 1]);
+    expect(store.onlyPicks()).toBe(true);
+    store.togglePick(1);
+    await vi.waitFor(() => expect(url()).toBe('/chart?ropes=2'));
+    expect(harness.routeNativeElement!.textContent).toContain('1 rope shown');
+    store.setFilters({ categories: ['half'] });
+    await harness.fixture.whenStable();
+    expect(harness.routeNativeElement!.textContent).toContain('The filters hide 1 of your picks');
+    store.clearFilters();
+    store.setPicks([]);
+    await vi.waitFor(() => expect(url()).toBe('/chart'));
+    expect(harness.routeNativeElement!.textContent).toContain('2 ropes shown');
   });
 
   it('never cancels a page that is opening', async () => {
