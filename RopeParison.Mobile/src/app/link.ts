@@ -149,6 +149,11 @@ export function syncAddress(page: Page): void {
     clearTimeout(timer);
     if (same) return;
     const write = () => {
+      // Writing now would cancel a page that is still opening. If it opens, this page goes away.
+      if (router.currentNavigation()) {
+        timer = setTimeout(write, 50);
+        return;
+      }
       written = wanted;
       last = Date.now();
       void router.navigate([], {
@@ -160,6 +165,6 @@ export function syncAddress(page: Page): void {
     };
     const wait = last + WRITE_GAP - Date.now();
     if (wait > 0) timer = setTimeout(write, wait);
-    else write();
+    else untracked(write);
   });
 }
