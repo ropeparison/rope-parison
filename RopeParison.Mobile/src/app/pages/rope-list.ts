@@ -52,7 +52,7 @@ import { RopeStore } from '../rope-store';
         <li class="message">No ropes match. Try removing a filter.</li>
       }
     </ul>
-    <p class="summary">Missing a rope? <a href="/addRope">Add it on the classic site</a>.</p>
+    <p class="summary">Missing a rope? <a routerLink="/add">Add it</a>.</p>
     <p class="summary"><a href="/about">About RopeParison</a></p>
   `,
 })

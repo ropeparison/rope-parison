@@ -34,8 +34,7 @@ import { RopeStore } from '../rope-store';
         }
       </div>
       <p class="summary">
-        Something wrong?
-        <a [href]="'/editRope/1/' + rope.id">Suggest an edit on the classic site</a>.
+        Something wrong? <a [routerLink]="['/rope', rope.id, 'edit']">Suggest an edit</a>.
       </p>
     } @else {
       <section class="message">

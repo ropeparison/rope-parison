@@ -4,7 +4,7 @@
 
 ## Addresses
 
-- Angular has `/`, `/rope/1035`, `/compare` and `/chart`. The list is in `RopeParison/Api/MobileUi.cs` and must match `app.routes.ts`.
+- Angular has `/`, `/rope/1035`, `/rope/1035/edit`, `/add`, `/compare` and `/chart`. The list is in `RopeParison/Api/MobileUi.cs` and must match `app.routes.ts`.
 - Blazor has every other page address, unchanged. Its table is at `/ropes`, which was already its main link.
 - The Blazor table was also the home page, so older shared comparisons can start with `/?v=1`. Those redirect to `/ropes` with their settings.
 - The new site links to the classic site in its header, and the classic site's menu links back.
@@ -16,7 +16,18 @@
 - **Compare** (`/compare?ropes=1192,1193`): up to four ropes side by side, with their names always in view. The address can be shared, and the choice is remembered in the browser.
 - **Chart** (`/chart`): any measurement against any other. Tap a point to see its ropes. The values are also available as a table.
 
-It only reads data. Adding and editing link to the existing Blazor pages. Unverified ropes are never shown.
+- **Add a rope** (`/add`) and **suggest an edit** (`/rope/1035/edit`): see below.
+
+Unverified ropes are never shown.
+
+## Adding and editing
+
+Added on 30 December 2026, after the first version. Both forms send to the existing public API, so the server's rules are unchanged: a moderator checks everything, a rope can have 50 edits waiting, and an unchanged edit says "Nothing has changed" and saves nothing.
+
+- The form asks only for the tests that apply to the chosen category. It gets those rules from `GET /api/v1/metadata` instead of copying them.
+- An edit loads the rope again when the form opens. If the rope changes before the edit is sent, the form says so and offers the latest values.
+- Mistakes are shown beside each field, and the first one gets focus. What was typed is kept after any refusal or lost connection.
+- Moderation stays on the classic site. The classic edit page also lists edits already waiting for a rope. The new form doesn't, because the public API doesn't return them.
 
 ## Decisions
 
@@ -35,8 +46,10 @@ It only reads data. Adding and editing link to the existing Blazor pages. Unveri
 - `RopeParison.Tests/mobile.cjs` passed in Edge at 390 × 844, 320 × 640 dark and 1280 × 800. It checks every screen, sideways scrolling, 44-pixel touch targets, browser errors, and moving between the two sites.
 - The existing Blazor browser suite, `comparisons.cjs`, passed on the same build.
 
-It has not been tried on a physical phone, in Safari, or on Azure. The changed GitHub workflow has not run.
+These are the checks from the first version. It has been live since 30 December 2026.
+
+The forms add four Angular tests (18 in total) and four hosting cases. `mobile.cjs` now also opens both forms at each size, sends an unchanged edit and checks the category rules. A separate Edge check sent a real edit and a new rope to [a throwaway database](ROPE_HISTORY.md), and confirmed that a duplicate name is refused with the form kept.
 
 ## Open points
 
-- Adding and editing ropes, line and bubble charts, and unverified ropes are only on the Blazor site.
+- Moderation, line and bubble charts, and unverified ropes are only on the Blazor site.

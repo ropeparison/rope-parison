@@ -71,8 +71,32 @@ async function check(browser, name, options) {
     await page.waitForFunction(y => Math.abs(scrollY - y) < 200, before);
     await page.goto(base + '/rope/1035');
     await page.getByText('0.88 mm').waitFor();
-    assert.equal(await page.getByRole('link', { name: 'Suggest an edit' }).getAttribute('href'), '/editRope/1/1035');
     await screen('rope');
+
+    // The edit form starts from the rope's values. Sending it unchanged saves nothing.
+    await page.getByRole('link', { name: 'Suggest an edit' }).click();
+    await page.waitForURL(base + '/rope/1035/edit');
+    const send = page.getByRole('button', { name: /^Send/ });
+    await send.waitFor();
+    assert.notEqual(await page.getByLabel('Diameter').inputValue(), '');
+    await screen('edit');
+    await send.click();
+    await page.getByText('Nothing has changed').waitFor();
+    // Correcting a rope that isn't there, then a new rope: the category decides which tests are asked for.
+    await page.goto(base + '/rope/999999/edit');
+    await page.getByRole('heading', { name: 'The form didn’t load' }).waitFor();
+    issues.splice(0, issues.length, ...issues.filter(i => !/^\S+: Failed to load resource.*404/.test(i)));
+    await page.goto(base + '/');
+    await page.getByRole('link', { name: 'Add it' }).click();
+    await page.waitForURL(base + '/add');
+    await page.getByLabel('Category').selectOption('half');
+    await until(page.getByRole('group', { name: 'Impact force' }).getByRole('textbox'), n => n === 1, 'expected one half rope test');
+    await page.getByLabel('Category').selectOption('triple');
+    await until(page.getByRole('group', { name: 'Impact force' }).getByRole('textbox'), n => n === 3, 'expected three triple rope tests');
+    await send.click();
+    await page.getByText('Enter a name.').waitFor();
+    await page.waitForFunction(() => document.activeElement?.getAttribute('aria-describedby') === 'name-error');
+    await screen('add');
     await page.goto(base + '/rope/999999');
     await page.getByRole('heading', { name: 'Rope not found' }).waitFor();
 
