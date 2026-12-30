@@ -579,10 +579,10 @@ app-compare > h1 {
 .plot .grid {
   stroke: var(--line);
 }
-.plot circle,
+/* The border keeps overlapping marks apart. Wider, it cuts too much from those underneath. */
 .plot .edge {
   stroke: var(--surface);
-  stroke-width: 2;
+  stroke-width: 1;
   stroke-linejoin: round;
 }
 .plot .single {
@@ -599,12 +599,13 @@ app-compare > h1 {
 .plot .triple {
   fill: var(--triple);
 }
-.plot .chosen .edge {
+.plot .chosen .edge,
+.plot .ring {
   stroke: var(--ink);
+  stroke-width: 2;
 }
 .plot .ring {
   fill: none;
-  stroke: var(--ink);
 }
 .legend {
   display: flex;
