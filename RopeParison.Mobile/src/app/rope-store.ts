@@ -7,13 +7,23 @@ import { Filters, NO_FILTERS, parseIds, select, sheetFilterCount } from './selec
 export const COMPARE_LIMIT = 4;
 const STORAGE_KEY = 'ropeparison.compare';
 
-export const ROPE_API = new InjectionToken<Pick<RopeParisonV1Client, 'getRopeSeries'>>('Rope API', {
+type RopeApi = Pick<
+  RopeParisonV1Client,
+  | 'getRopeSeries'
+  | 'getRope'
+  | 'getBrands'
+  | 'getMetadata'
+  | 'createRopeSubmission'
+  | 'editRopeSubmission'
+>;
+
+export const ROPE_API = new InjectionToken<RopeApi>('Rope API', {
   providedIn: 'root',
   // Browsers reject fetch when it is called as a method of another object, so wrap it.
   factory: () => new RopeParisonV1Client('', (input, init) => fetch(input, init)),
 });
 
-function describe(error: unknown): string {
+export function describe(error: unknown): string {
   if (error instanceof ApiError) {
     return error.retryAfterSeconds
       ? `Too many requests. Try again in ${error.retryAfterSeconds} seconds.`

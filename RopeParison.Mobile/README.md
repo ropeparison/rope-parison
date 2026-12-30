@@ -1,6 +1,6 @@
 # RopeParison mobile-first UI
 
-An Angular 21 app for browsing and comparing ropes on a phone. ASP.NET Core serves it as the default site. The Blazor site is linked as the classic site. See [the design notes and evidence](../reviews/MOBILE_UI.md).
+An Angular 21 app for browsing, comparing, adding and correcting ropes on a phone. ASP.NET Core serves it as the default site. The Blazor site is linked as the classic site. See [the design notes and evidence](../reviews/MOBILE_UI.md).
 
 Use Node 22.12 or later, or 24. From this folder:
 

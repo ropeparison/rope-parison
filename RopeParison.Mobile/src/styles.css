@@ -11,6 +11,7 @@
   --tint: light-dark(#e4effb, #1d3650);
   --point: light-dark(#257de0, #338ced);
   --chosen: light-dark(#f47230, #e76624);
+  --error: light-dark(#b3261e, #ffb4ab);
   --tabs: 60px;
 }
 * {
@@ -430,6 +431,34 @@ li.message {
 }
 .rows > div:last-child {
   padding-bottom: 0;
+}
+
+.ropeform {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.ropeform section {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.ropeform .field input {
+  width: 100%;
+  font-weight: 400;
+}
+.ropeform .field [aria-invalid='true'] {
+  border-color: var(--error);
+}
+.error {
+  color: var(--error);
+  font-size: 0.9375rem;
+}
+.ropeform section .error {
+  min-height: 12px;
+  padding: 2px 0;
 }
 
 app-compare > h1 {

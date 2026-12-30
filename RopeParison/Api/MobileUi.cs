@@ -12,7 +12,7 @@ public static class MobileUi
     private const string RopeData = "/api/v1/ropes/series";
 
     // Keep in step with RopeParison.Mobile/src/app/app.routes.ts.
-    private static readonly string[] Pages = ["/", "/rope/{id}", "/compare", "/chart"];
+    private static readonly string[] Pages = ["/", "/rope/{id}", "/rope/{id}/edit", "/add", "/compare", "/chart"];
 
     // Compression over HTTPS is safe here because only public files and public rope data use it.
     public static IServiceCollection AddMobileUi(this IServiceCollection services) =>

@@ -44,6 +44,8 @@ public sealed class MobileUiTests : IAsyncLifetime
     [InlineData("/")]
     [InlineData("/?utm_source=example")]
     [InlineData("/rope/1035")]
+    [InlineData("/rope/1035/edit")]
+    [InlineData("/add")]
     [InlineData("/compare?ropes=1192,1193")]
     [InlineData("/chart")]
     public async Task Angular_addresses_return_the_mobile_page_uncached(string path)
@@ -59,6 +61,8 @@ public sealed class MobileUiTests : IAsyncLifetime
     [InlineData("/ropes?v=1&ropes=1192")]
     [InlineData("/scatter")]
     [InlineData("/editRope/1/1035")]
+    [InlineData("/addRope")]
+    [InlineData("/ropeHistory")]
     [InlineData("/verifyRope/1")]
     [InlineData("/missing")]
     public async Task Other_addresses_still_reach_Blazor(string path) =>
