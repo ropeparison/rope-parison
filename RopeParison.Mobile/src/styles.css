@@ -431,6 +431,17 @@ app-range-field {
   width: 100%;
   font-size: 1rem;
 }
+/* A limit that has been set looks chosen, like a category button. The rest only suggest a number. */
+.range input::placeholder {
+  color: light-dark(#6b7783, #8b97a4);
+  font-style: italic;
+  opacity: 1;
+}
+.range input:not(:placeholder-shown) {
+  border-color: var(--accent);
+  background: var(--tint);
+  font-weight: 700;
+}
 .brands {
   display: grid;
   grid-template-columns: 1fr 1fr;
