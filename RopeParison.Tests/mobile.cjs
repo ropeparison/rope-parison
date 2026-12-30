@@ -199,6 +199,9 @@ async function check(browser, name, options) {
         .map(s => getComputedStyle(document.querySelector('.plot ' + s)).fill));
     assert.equal(new Set(fills.slice(0, 4)).size, 4);
     assert.deepEqual(fills.slice(4), fills.slice(1, 3));
+    // The rope end marks in the legend use the same colours.
+    const ends = await legend.locator('app-rope-symbols svg').evaluateAll(all => all.map(e => getComputedStyle(e).stroke));
+    assert.deepEqual(ends, [0, 1, 2, 1, 2, 3, 3, 3].map(i => fills[i]));
     assert.equal(await page.locator('.plot .chosen').count(), 2);
     const box = await points.nth(40).boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);

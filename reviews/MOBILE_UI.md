@@ -73,7 +73,8 @@ The forms add four Angular tests (18 in total) and four hosting cases. `mobile.c
 
 The measurement ranges add four Angular tests (22 in total). `mobile.cjs` also adds, empties and clears ranges on the list and chart, uses the arrows by keyboard and mouse, and corrects a decimal key by key. It passed at all three sizes. The test server had no Syncfusion key, so that run used a temporary copy of the script that removed the licence banner covering the classic site's menu. No C# code changed, so the .NET tests were not run again.
 
-The rope end marks add one Angular test (23 in total). `mobile.cjs` also checks the marks for each category, that the buttons keep their names, and that they fit without scrolling. It passed at all three sizes. No C# code or classic page changed, so the .NET tests and `comparisons.cjs` were not run again.
+The rope end marks add one Angular test (23 in total). `mobile.cjs` also checks the marks for each category, that the buttons keep their names, and that they fit without scrolling. It passed at all three sizes. 
+With the filters, chart colours, classic chart changes and rope end marks combined, all 366 .NET tests passed with SQL enabled, along with the 23 Angular tests, `mobile.cjs` at all three sizes and `comparisons.cjs`. `mobile.cjs` now also checks that the marks use the chart's colours.
 
 ## Open points
 

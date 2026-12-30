@@ -284,16 +284,16 @@ app-rope-symbols .bold {
   stroke-width: 1.7;
 }
 app-rope-symbols .single {
-  color: var(--single);
+  color: var(--rope-single);
 }
 app-rope-symbols .half {
-  color: var(--half);
+  color: var(--rope-half);
 }
 app-rope-symbols .twin {
-  color: var(--twin);
+  color: var(--rope-twin);
 }
 app-rope-symbols .triple {
-  color: var(--triple);
+  color: var(--rope-triple);
 }
 .chip app-rope-symbols svg {
   width: 20px;
