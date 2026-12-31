@@ -9,9 +9,6 @@ const issues = [];
 
 async function check(browser, name, options) {
     const context = await browser.newContext(options);
-    // The first part uses the cards, which every size has. The table is checked at the end.
-    const cardLayout = () => localStorage.getItem('ropeparison.layout') ?? localStorage.setItem('ropeparison.layout', 'cards');
-    await context.addInitScript(cardLayout);
     const page = await context.newPage();
     page.setDefaultTimeout(12000);
     page.on('pageerror', e => issues.push(name + ': ' + e.message));
@@ -278,7 +275,7 @@ async function check(browser, name, options) {
             await screen('shared');
         }
         const other = await browser.newContext(options);
-        if (layout === 'cards') await other.addInitScript(cardLayout);
+        if (layout === 'table') await other.addInitScript(() => localStorage.setItem('ropeparison.layout', 'table'));
         const visitor = await other.newPage();
         visitor.on('pageerror', e => issues.push(name + ' shared: ' + e.message));
         await visitor.goto(link);
@@ -325,15 +322,14 @@ async function check(browser, name, options) {
     await address('?category=single&diameter=-9.5&sort=weight-desc');
     assert.deepEqual(await links(page), listed);
 
-    // Wide screens can show the list as a table, which is what a new visitor gets.
-    // Phones start with cards, whatever a wide screen chose, and have a link to the table below them.
+    // Every screen starts with cards. Wide ones have buttons for the table, and phones a link below the list.
     const layouts = page.getByRole('group', { name: 'Layout' });
     if (name !== 'desktop') {
         assert.equal(await layouts.count(), 0);
         await page.evaluate(() => localStorage.setItem('ropeparison.layout', 'table'));
         await page.goto(base + '/?columns=brand,area');
         await until(cards, n => n === total, 'expected cards on a phone');
-        await page.evaluate(() => localStorage.setItem('ropeparison.layout', 'cards'));
+        await page.evaluate(() => localStorage.removeItem('ropeparison.layout'));
         const rows = page.locator('.ropes tbody tr');
         await page.getByRole('button', { name: 'Show ropes as a table' }).click();
         await until(rows, n => n === total, 'expected the table on a phone');
@@ -353,6 +349,7 @@ async function check(browser, name, options) {
         await page.getByRole('button', { name: 'Show ropes as cards' }).click();
         await until(cards, n => n === total, 'expected cards from the link too');
     } else {
+        assert.deepEqual(await layouts.getByRole('button').allInnerTexts(), ['Cards', 'Table']);
         await layouts.getByRole('button', { name: 'Table' }).click();
         await page.getByRole('button', { name: 'Clear filters' }).click();
         const rows = page.locator('.ropes tbody tr');

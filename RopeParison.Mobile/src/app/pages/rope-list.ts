@@ -51,17 +51,17 @@ const WIDE = '(min-width: 900px)';
         <div class="layouts" role="group" aria-label="Layout">
           <button
             type="button"
-            [attr.aria-pressed]="store.layout() === 'table'"
-            (click)="store.setLayout('table')"
-          >
-            Table
-          </button>
-          <button
-            type="button"
             [attr.aria-pressed]="store.layout() === 'cards'"
             (click)="store.setLayout('cards')"
           >
             Cards
+          </button>
+          <button
+            type="button"
+            [attr.aria-pressed]="store.layout() === 'table'"
+            (click)="store.setLayout('table')"
+          >
+            Table
           </button>
         </div>
       } @else if (table()) {
