@@ -325,7 +325,8 @@ async function check(browser, name, options) {
     await address('?category=single&diameter=-9.5&sort=weight-desc');
     assert.deepEqual(await links(page), listed);
 
-    // Wide screens can show the list as a table, which is what a new visitor gets. Phones only have cards.
+    // Wide screens can show the list as a table, which is what a new visitor gets.
+    // Phones start with cards, whatever a wide screen chose, and have a link to the table below them.
     const layouts = page.getByRole('group', { name: 'Layout' });
     if (name !== 'desktop') {
         assert.equal(await layouts.count(), 0);
@@ -333,6 +334,24 @@ async function check(browser, name, options) {
         await page.goto(base + '/?columns=brand,area');
         await until(cards, n => n === total, 'expected cards on a phone');
         await page.evaluate(() => localStorage.setItem('ropeparison.layout', 'cards'));
+        const rows = page.locator('.ropes tbody tr');
+        await page.getByRole('button', { name: 'Show ropes as a table' }).click();
+        await until(rows, n => n === total, 'expected the table on a phone');
+        assert.equal(await page.evaluate(() => scrollY), 0);
+        await screen('small-table');
+        // Names leave room for the figures, and stay in view beside them.
+        const table = page.getByRole('region', { name: 'Ropes table' });
+        const first = page.locator('.ropes thead th').first();
+        await table.evaluate(e => e.scrollTo(80, 400));
+        const [edge, rope] = [await table.boundingBox(), await first.boundingBox()];
+        assert.ok(Math.abs(rope.x - edge.x) < 2 && rope.width < edge.width * 0.65);
+        await page.reload();
+        await until(rows, n => n === total, 'expected the choice to be remembered');
+        await page.getByRole('button', { name: 'Cards', exact: true }).click();
+        await until(cards, n => n === total, 'expected cards again');
+        await page.getByRole('button', { name: 'Show ropes as a table' }).click();
+        await page.getByRole('button', { name: 'Show ropes as cards' }).click();
+        await until(cards, n => n === total, 'expected cards from the link too');
     } else {
         await layouts.getByRole('button', { name: 'Table' }).click();
         await page.getByRole('button', { name: 'Clear filters' }).click();

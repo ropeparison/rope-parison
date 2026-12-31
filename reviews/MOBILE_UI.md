@@ -60,7 +60,8 @@ Added on 30 December 2026. Before this, only comparisons and rope pages could be
 
 Added on 30 December 2026, because the classic table was the main reason to go back to the classic site on a computer.
 
-- From 900 pixels wide, the list is a table with one row for each rope. Buttons switch between table and cards, and the browser remembers the choice. Narrower screens always use cards.
+- From 900 pixels wide, the list is a table with one row for each rope. Buttons switch between table and cards, and the browser remembers the choice.
+- Narrower screens start with cards. A small link at the bottom of the list shows the table instead, and a button above the table returns to cards. That choice is remembered separately, so choosing the table on a wide window doesn't change a narrow one.
 - **Columns:** at first, every recorded figure that ropes in the chosen categories have. For single ropes that is 11 columns, which fit in 1280 pixels. "Columns" changes them and adds the calculated figures. A column used to sort or filter always shows.
 - **Order:** choosing a heading sorts by it, choosing it again reverses, and a third time returns to the usual order by name. Unknown values stay last. The classic table can sort by several columns, but this one can't.
 - **Links** carry chosen columns, such as `columns=brand,weight`. The names match the classic site's.
@@ -112,6 +113,8 @@ The waiting edits add two Angular tests (35 in total) and one SQL test. All 367 
 The picks add one Angular test (36 in total). `mobile.cjs` also picks a fifth rope, brings it into the comparison, charts only the picks and reloads that chart, and ticks six ropes in the table. It passed at all three sizes. This part changes no C# code.
 
 After Holly's first look, "Only my picks" moved onto the same line as the rope count, a third choice of a table heading removes the order, and the table and cards leave the same gap under the layout buttons. `mobile.cjs` checks all three and passed at all three sizes, along with the 36 Angular tests.
+
+The table link for small screens came next. `mobile.cjs` uses it at both phone sizes, checks that the names leave room for the figures, and reloads to check that the choice is remembered.
 
 ## Picking ropes
 

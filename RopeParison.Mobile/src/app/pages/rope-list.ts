@@ -44,10 +44,10 @@ const WIDE = '(min-width: 900px)';
           <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
         }
       </p>
+      @if (table()) {
+        <app-column-picker />
+      }
       @if (wide()) {
-        @if (store.layout() === 'table') {
-          <app-column-picker />
-        }
         <div class="layouts" role="group" aria-label="Layout">
           <button
             type="button"
@@ -64,9 +64,11 @@ const WIDE = '(min-width: 900px)';
             Cards
           </button>
         </div>
+      } @else if (table()) {
+        <button type="button" (click)="switchSmall()">Cards</button>
       }
     </div>
-    @if (wide() && store.layout() === 'table') {
+    @if (table()) {
       <app-rope-table [restore]="back" />
     } @else {
       <ul class="cards">
@@ -99,6 +101,11 @@ const WIDE = '(min-width: 900px)';
     }
     <p class="summary">Missing a rope? <a routerLink="/add">Add it</a>.</p>
     <p class="summary"><a href="/about">About RopeParison</a></p>
+    @if (!wide()) {
+      <button type="button" class="link layoutlink" (click)="switchSmall()">
+        {{ table() ? 'Show ropes as cards' : 'Show ropes as a table' }}
+      </button>
+    }
   `,
 })
 export class RopeList {
@@ -113,6 +120,9 @@ export class RopeList {
   });
 
   protected readonly wide = signal(false);
+  protected readonly table = computed(
+    () => (this.wide() ? this.store.layout() : this.store.smallLayout()) === 'table',
+  );
   /** The router restores the page's own scrolling on Back, but not scrolling inside the table. */
   protected readonly back = inject(Router).currentNavigation()?.trigger === 'popstate';
 
@@ -125,6 +135,12 @@ export class RopeList {
       query.addEventListener('change', update);
       inject(DestroyRef).onDestroy(() => query.removeEventListener('change', update));
     }
+  }
+
+  /** The two layouts differ greatly in length, so start again from the top. */
+  protected switchSmall(): void {
+    this.store.setSmallLayout(this.table() ? 'cards' : 'table');
+    globalThis.scrollTo(0, 0);
   }
 
   /** The headline figures, plus any others that explain why the rope is here. */
