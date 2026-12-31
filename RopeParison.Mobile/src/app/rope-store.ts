@@ -12,6 +12,8 @@ export const COMPARE_LIMIT = 4;
 export const PICK_LIMIT = 100;
 const STORAGE_KEY = 'ropeparison.compare';
 const LAYOUT_KEY = 'ropeparison.layout';
+const SMALL_LAYOUT_KEY = 'ropeparison.layout.small';
+export type Layout = 'cards' | 'table';
 
 function saved(key: string): string | null {
   try {
@@ -75,8 +77,10 @@ export class RopeStore {
   readonly chartY = signal<MeasureKey>(DEFAULT_VIEW.y);
   /** Chosen table columns, or null for the usual ones. */
   readonly columns = signal<readonly ColumnKey[] | null>(null);
-  /** Wide screens start with the table. Narrow ones always use cards. */
-  readonly layout = signal<'cards' | 'table'>(saved(LAYOUT_KEY) === 'cards' ? 'cards' : 'table');
+  /** Wide screens start with the table. */
+  readonly layout = signal<Layout>(saved(LAYOUT_KEY) === 'cards' ? 'cards' : 'table');
+  /** Small screens start with cards, whatever was chosen on a wide one. */
+  readonly smallLayout = signal<Layout>(saved(SMALL_LAYOUT_KEY) === 'table' ? 'table' : 'cards');
   /** Where the table was scrolled to, for coming back to it. */
   tableScroll = { left: 0, top: 0 };
 
@@ -175,9 +179,14 @@ export class RopeStore {
     if (!ids.length) this.onlyPicks.set(false);
   }
 
-  setLayout(layout: 'cards' | 'table'): void {
+  setLayout(layout: Layout): void {
     this.layout.set(layout);
     save(LAYOUT_KEY, layout);
+  }
+
+  setSmallLayout(layout: Layout): void {
+    this.smallLayout.set(layout);
+    save(SMALL_LAYOUT_KEY, layout);
   }
 
   togglePick(id: number): void {

@@ -471,17 +471,11 @@ li.message {
   display: flex;
   align-items: center;
   gap: 12px;
-}
-@media (min-width: 900px) {
-  .listhead {
-    padding: 10px 0;
-  }
-  .listhead .summary {
-    padding: 0;
-  }
+  padding: 10px 0;
 }
 .listhead .summary {
   margin-right: auto;
+  padding: 0;
 }
 .layouts {
   display: flex;
@@ -618,6 +612,23 @@ app-rope-table {
   max-width: 260px;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+/* On a phone, long names take two lines so that the figures get most of the width. */
+@media (max-width: 899px) {
+  .ropename a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    width: 112px;
+    font-size: 0.875rem;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+.link.layoutlink {
+  padding: 0;
+  font-size: 0.875rem;
 }
 .ropes tbody tr:hover > *,
 .ropes .chosen > * {
