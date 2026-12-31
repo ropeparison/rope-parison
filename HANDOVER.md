@@ -5,7 +5,7 @@
 Continue in this checkout on **`codex/moderation-history-editing`**. Check `git status --short --branch` and `git log -6 --oneline` first.
 
 - **Live** — remote main (`b7c6159`): the cleanup, limits, [rope history](reviews/ROPE_HISTORY.md) and the [mobile-first Angular site](reviews/MOBILE_UI.md), which is the default at `/` and can add and edit ropes. Blazor is the classic site from `/ropes`. The owner confirmed that visitors get separate rate limits.
-- **Awaiting push** — `codex/fix-rope-opening`: a rope chosen right after a filter change always opens. `codex/wide-table` includes it and adds [the table for wide screens](reviews/MOBILE_UI.md#table-for-wide-screens).
+- **Awaiting merge** — `codex/pending-edits-and-chart-picks`: an optional [table](reviews/MOBILE_UI.md#table-for-wide-screens), [picking more ropes and charting only those](reviews/MOBILE_UI.md#picking-ropes), edits already waiting on the new edit form, and a rope chosen right after a filter change always opens. It has no database step.
 - **Database ready** — the owner ran [Add-RopeHistory.sql](deployment/Add-RopeHistory.sql) on `RopeParisonData` on 30 December 2026, so production has migration 15. Production has no required reviewer, so a merge to main deploys by itself while `ROPEPARISON_PRODUCTION_DEPLOYMENT_ENABLED` is `true`.
 - **Next** — individual sign-in, which would let the history show who made each change. Moderation is only on the classic site.
 

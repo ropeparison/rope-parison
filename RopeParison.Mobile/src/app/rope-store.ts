@@ -77,9 +77,8 @@ export class RopeStore {
   readonly chartY = signal<MeasureKey>(DEFAULT_VIEW.y);
   /** Chosen table columns, or null for the usual ones. */
   readonly columns = signal<readonly ColumnKey[] | null>(null);
-  /** Wide screens start with the table. */
-  readonly layout = signal<Layout>(saved(LAYOUT_KEY) === 'cards' ? 'cards' : 'table');
-  /** Small screens start with cards, whatever was chosen on a wide one. */
+  /** Every screen starts with cards. Wide and small ones remember their own choice. */
+  readonly layout = signal<Layout>(saved(LAYOUT_KEY) === 'table' ? 'table' : 'cards');
   readonly smallLayout = signal<Layout>(saved(SMALL_LAYOUT_KEY) === 'table' ? 'table' : 'cards');
   /** Where the table was scrolled to, for coming back to it. */
   tableScroll = { left: 0, top: 0 };
