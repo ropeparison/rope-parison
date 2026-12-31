@@ -56,30 +56,32 @@ const PAD = { top: 12, right: 16, bottom: 28, left: 40 };
         </label>
       }
     </div>
-    <label class="check">
-      <input
-        type="checkbox"
-        [checked]="store.onlyPicks()"
-        [disabled]="!store.picks().length"
-        (change)="store.onlyPicks.set(!store.onlyPicks())"
-      />
-      Only my picks
-      <span class="quiet">
-        {{
-          store.picks().length ? '(' + store.picks().length + ')' : 'Pick ropes in the list first'
-        }}
-      </span>
-    </label>
-    <p class="summary" role="status">
-      {{ points().length }} {{ points().length === 1 ? 'rope' : 'ropes' }} shown.
-      @if (shown().length - points().length; as hidden) {
-        {{ hidden }} without both values {{ hidden === 1 ? 'is' : 'are' }} left out.
-      }
-      @if (filteredOut(); as hidden) {
-        The filters hide {{ hidden }} of your picks.
-        <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
-      }
-    </p>
+    <div class="charthead">
+      <p class="summary" role="status">
+        {{ points().length }} {{ points().length === 1 ? 'rope' : 'ropes' }} shown.
+        @if (shown().length - points().length; as hidden) {
+          {{ hidden }} without both values {{ hidden === 1 ? 'is' : 'are' }} left out.
+        }
+        @if (filteredOut(); as hidden) {
+          The filters hide {{ hidden }} of your picks.
+          <button type="button" class="link" (click)="store.clearFilters()">Clear filters</button>
+        }
+      </p>
+      <label
+        class="check"
+        [title]="store.picks().length ? '' : 'Pick ropes in the list or on the chart first'"
+      >
+        <input
+          type="checkbox"
+          [checked]="store.onlyPicks()"
+          [disabled]="!store.picks().length"
+          (change)="store.onlyPicks.set(!store.onlyPicks())"
+        />
+        <span>
+          Only my picks <span class="quiet">({{ store.picks().length }})</span>
+        </span>
+      </label>
+    </div>
     <div class="chartarea">
       <div>
         <p class="axisname">{{ axisLabel(y()) }}</p>

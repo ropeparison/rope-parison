@@ -14,6 +14,7 @@ import type { RopeResponse } from '@api/types';
 import { ColumnKey } from '../columns';
 import { MEASURE_BY_KEY, Measure, categoryLabel, read, rounded, shortTest } from '../measures';
 import { PICK_LIMIT, RopeStore } from '../rope-store';
+import { NO_FILTERS } from '../selection';
 import { RopeSymbols } from './rope-symbols';
 
 interface Column {
@@ -165,8 +166,13 @@ export class RopeTable {
     return order ? (order === 'ascending' ? '▲' : '▼') : '';
   }
 
+  /** Ascending, then descending, then back to the usual order. */
   protected sort(key: string): void {
     const { sort, descending } = this.store.filters();
-    this.store.setFilters({ sort: key, descending: sort === key && !descending });
+    const cleared = sort === key && descending;
+    this.store.setFilters({
+      sort: cleared ? NO_FILTERS.sort : key,
+      descending: sort === key && !descending,
+    });
   }
 }

@@ -62,7 +62,7 @@ Added on 30 December 2026, because the classic table was the main reason to go b
 
 - From 900 pixels wide, the list is a table with one row for each rope. Buttons switch between table and cards, and the browser remembers the choice. Narrower screens always use cards.
 - **Columns:** at first, every recorded figure that ropes in the chosen categories have. For single ropes that is 11 columns, which fit in 1280 pixels. "Columns" changes them and adds the calculated figures. A column used to sort or filter always shows.
-- **Order:** choosing a heading sorts by it, and choosing it again reverses. Unknown values stay last. The classic table can sort by several columns, but this one can't.
+- **Order:** choosing a heading sorts by it, choosing it again reverses, and a third time returns to the usual order by name. Unknown values stay last. The classic table can sort by several columns, but this one can't.
 - **Links** carry chosen columns, such as `columns=brand,weight`. The names match the classic site's.
 - **Scrolling:** the table scrolls inside its own box, so the headings and rope names stay in view. Back returns to the same place.
 - The tick boxes pick ropes. See [picking ropes](#picking-ropes).
@@ -110,6 +110,8 @@ The table adds four Angular tests, and the rope opening fix adds one (33 in tota
 The waiting edits add two Angular tests (35 in total) and one SQL test. All 367 .NET tests passed with SQL enabled. `mobile.cjs` also opens the edit form for rope 1060, which has an edit waiting in the imported dataset, and passed at all three sizes.
 
 The picks add one Angular test (36 in total). `mobile.cjs` also picks a fifth rope, brings it into the comparison, charts only the picks and reloads that chart, and ticks six ropes in the table. It passed at all three sizes. This part changes no C# code.
+
+After Holly's first look, "Only my picks" moved onto the same line as the rope count, a third choice of a table heading removes the order, and the table and cards leave the same gap under the layout buttons. `mobile.cjs` checks all three and passed at all three sizes, along with the 36 Angular tests.
 
 ## Picking ropes
 

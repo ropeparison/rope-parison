@@ -226,6 +226,9 @@ async function check(browser, name, options) {
     await screen('chart');
     // Only the picked ropes, then all of them again.
     const only = page.getByRole('checkbox', { name: /^Only my picks/ });
+    // It shares a line with the count.
+    const [count, tick] = [await page.locator('.charthead .summary').boundingBox(), await only.boundingBox()];
+    assert.ok(tick.x > count.x + count.width && tick.y < count.y + count.height && tick.y + tick.height > count.y);
     await only.check();
     await until(points, n => n === 2, 'expected only the picks');
     await page.waitForURL(url => decodeURIComponent(url.search) === '?ropes=1192,1193');
@@ -351,6 +354,17 @@ async function check(browser, name, options) {
             assert.ok(known.every((v, i) => !i || (v - known[i - 1]) * sign >= 0));
             assert.ok(values.slice(known.length).every(v => v === '–'), 'unknown values should be last');
         };
+        // Both layouts leave the same gap under the buttons.
+        const gap = async below => {
+            const [top, bottom] = [await page.locator('.layouts').boundingBox(), await page.locator(below).first().boundingBox()];
+            return Math.round(bottom.y - top.y - top.height);
+        };
+        const tableGap = await gap('.tablebox');
+        await page.getByRole('button', { name: 'Cards', exact: true }).click();
+        await page.locator('.cards .card').first().waitFor();
+        assert.equal(await gap('.cards'), tableGap);
+        await page.getByRole('button', { name: 'Table', exact: true }).click();
+        await rows.first().waitFor();
         await heading('Impact force').getByRole('button').click();
         await address('?category=single&sort=impact-80');
         isSorted(await column('Impact force'), 1);
@@ -358,6 +372,15 @@ async function check(browser, name, options) {
         await heading('Impact force').getByRole('button').click();
         await address('?category=single&sort=impact-80-desc');
         isSorted(await column('Impact force'), -1);
+        // A third choice removes the order, and one more starts again.
+        await heading('Impact force').getByRole('button').click();
+        await address('?category=single');
+        assert.equal(await heading('Impact force').getAttribute('aria-sort'), null);
+        assert.equal(await page.locator('.ropes thead th').first().getAttribute('aria-sort'), 'ascending');
+        await heading('Impact force').getByRole('button').click();
+        await address('?category=single&sort=impact-80');
+        await heading('Impact force').getByRole('button').click();
+        await address('?category=single&sort=impact-80-desc');
         // Choose columns. The one used to sort can't be removed.
         await page.getByRole('button', { name: 'Columns' }).click();
         const picker = page.getByRole('dialog', { name: 'Columns' });

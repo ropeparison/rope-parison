@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RopeTable } from './parts/rope-table';
 import { ROPE_API, RopeStore } from './rope-store';
+import { NO_FILTERS } from './selection';
 import { rope } from './testing';
 
 async function show() {
@@ -39,8 +40,8 @@ async function show() {
 describe('RopeTable', () => {
   beforeEach(() => localStorage.clear());
 
-  it('sorts by a heading, then reverses', async () => {
-    const { header, names, settle } = await show();
+  it('sorts by a heading, then reverses, then returns to the usual order', async () => {
+    const { header, names, settle, store } = await show();
     expect(names()).toEqual(['Joker', 'Tango']);
     header('Diameter')!.querySelector('button')!.click();
     await settle();
@@ -50,6 +51,10 @@ describe('RopeTable', () => {
     await settle();
     expect(names()).toEqual(['Joker', 'Tango']);
     expect(header('Category')!.getAttribute('aria-sort')).toBeNull();
+    header('Diameter')!.querySelector('button')!.click();
+    await settle();
+    expect(header('Diameter')!.getAttribute('aria-sort')).toBeNull();
+    expect(store.filters()).toEqual(NO_FILTERS);
   });
 
   it('lines up decimals and marks what is unknown', async () => {
